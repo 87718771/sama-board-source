@@ -1,0 +1,9 @@
+{
+  "routes": [
+    { "path": "/", "title": "تخته هوشمند ریاضی دبستان" },
+    { "path": "/board", "title": "تخته آزاد سما سروستان" },
+    { "path": "/samasarv", "title": "تخته آزاد سما سروستان" },
+    { "path": "/tool/:toolId", "title": "ابزار تعاملی ریاضی" },
+    { "path": "/grade/:gradeId/tool/:toolId", "title": "تخته تعاملی ریاضی" }
+  ]
+}

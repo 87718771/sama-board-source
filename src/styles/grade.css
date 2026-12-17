@@ -1,0 +1,753 @@
+/* Grade welcome page */
+
+.grade-page {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 0%, var(--soft) 0, transparent 34%),
+    linear-gradient(180deg, var(--tint) 0%, var(--paper) 74%);
+}
+
+.grade-page .site-header {
+  background: color-mix(in srgb, var(--tint) 84%, transparent);
+}
+
+.grade-main {
+  position: relative;
+  z-index: 1;
+  padding: 25px 0 68px;
+}
+
+.grade-page__blob {
+  position: absolute;
+  border-radius: 46% 54% 60% 40% / 52% 44% 56% 48%;
+  pointer-events: none;
+}
+
+.grade-page__blob--one {
+  top: 15%;
+  left: -170px;
+  width: 420px;
+  height: 380px;
+  background: var(--soft);
+  opacity: 0.68;
+  rotate: 20deg;
+}
+
+.grade-page__blob--two {
+  right: -110px;
+  bottom: -150px;
+  width: 380px;
+  height: 360px;
+  border: 1px dashed var(--border);
+  opacity: 0.8;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 21px;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 5px;
+  border-radius: 7px;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.breadcrumb a:hover {
+  background: rgba(255, 255, 255, 0.58);
+  color: var(--accent-strong);
+}
+
+.breadcrumb span[aria-current="page"] {
+  color: var(--accent-strong);
+}
+
+.grade-welcome {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.03fr) minmax(350px, 0.97fr);
+  gap: clamp(28px, 4.6vw, 56px);
+  align-items: center;
+  padding: clamp(24px, 3.8vw, 45px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 38px;
+  background: rgba(255, 253, 248, 0.75);
+  box-shadow:
+    0 24px 65px rgba(44, 61, 54, 0.1),
+    0 2px 0 rgba(255, 255, 255, 0.92) inset;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: rise-in 0.62s var(--ease-out) both;
+}
+
+.grade-welcome::before {
+  position: absolute;
+  top: -50px;
+  left: -40px;
+  width: 170px;
+  height: 170px;
+  border: 1px dashed var(--border);
+  border-radius: 50%;
+  content: "";
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.grade-welcome__content {
+  position: relative;
+  z-index: 2;
+}
+
+.grade-welcome__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--accent-strong);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.grade-welcome__pill-number {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.grade-welcome__pill > svg {
+  margin-right: 1px;
+}
+
+.grade-welcome__kicker {
+  margin-top: 19px;
+  color: var(--accent-strong);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+.grade-welcome h1 {
+  max-width: 12ch;
+  margin: 2px 0 11px;
+  color: var(--ink);
+  font-size: clamp(2.75rem, 4.8vw, 4.25rem);
+  line-height: 1.28;
+}
+
+.grade-welcome__text {
+  max-width: 38em;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 2.05;
+}
+
+.focus-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 21px 0 23px;
+  padding: 12px 13px;
+  border: 1px dashed var(--border);
+  border-radius: 18px;
+  background: var(--tint);
+  flex-wrap: wrap;
+}
+
+.focus-card__icon {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--soft);
+  color: var(--accent-strong);
+}
+
+.focus-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.5;
+}
+
+.focus-card__copy small {
+  color: var(--ink-soft);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+.focus-card__copy strong {
+  color: var(--accent-strong);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.focus-card__mascot {
+  margin-right: auto;
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-soft);
+  font-size: 9.5px;
+  line-height: 1.7;
+}
+
+.focus-card__mascot b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.grade-welcome__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.grade-page .button {
+  min-height: 50px;
+  padding: 0 17px;
+  border-radius: 15px;
+  font-size: 12.5px;
+}
+
+.grade-page .button--primary {
+  background: var(--accent-strong);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--accent-strong) 68%, #000);
+}
+
+.grade-page .button--primary:hover {
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--accent-strong) 68%, #000);
+}
+
+.grade-page .button--primary:active {
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent-strong) 68%, #000);
+}
+
+.grade-page .button--soft {
+  border-color: var(--border);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--accent-strong);
+}
+
+.grade-page .button--soft:hover {
+  border-color: var(--accent);
+  background: #fff;
+}
+
+/* Welcome artwork */
+
+.grade-welcome__visual {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 410px;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 4px;
+}
+
+.grade-welcome__dots {
+  position: absolute;
+  right: 3%;
+  bottom: 4%;
+  width: 108px;
+  height: 98px;
+  background-image: radial-gradient(color-mix(in srgb, var(--accent) 40%, transparent) 1.8px, transparent 1.8px);
+  background-size: 14px 14px;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.grade-welcome__frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 500px;
+  padding: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  border-radius: 32px;
+  background: rgba(255, 253, 248, 0.8);
+  box-shadow:
+    0 22px 44px rgba(44, 61, 54, 0.13),
+    0 2px 0 rgba(255, 255, 255, 0.9) inset;
+  rotate: 1.8deg;
+}
+
+.grade-welcome__frame img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 24px;
+  background: var(--soft);
+  object-fit: cover;
+}
+
+.grade-welcome__sticker {
+  position: absolute;
+  right: 1%;
+  bottom: 8%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 14px;
+  background: var(--accent-strong);
+  box-shadow: 0 9px 18px color-mix(in srgb, var(--accent-strong) 25%, transparent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  rotate: -3deg;
+}
+
+.grade-welcome__sticker svg {
+  color: var(--sun);
+}
+
+.grade-welcome__spark {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 13px;
+  box-shadow: 0 6px 14px rgba(44, 61, 54, 0.1);
+  font-family: var(--font-display);
+  font-size: 25px;
+  line-height: 1;
+  animation: float-soft 5.7s ease-in-out infinite;
+}
+
+.grade-welcome__spark--one {
+  top: 8%;
+  left: 3%;
+  background: var(--sun-soft);
+  color: #8d6508;
+  rotate: -8deg;
+}
+
+.grade-welcome__spark--two {
+  bottom: 18%;
+  left: 0;
+  background: #e5f0ff;
+  color: #3b6e9e;
+  rotate: 8deg;
+  animation-delay: -2.3s;
+}
+
+.coming-soon {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 23px;
+  padding: 16px 19px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 22px;
+  background: rgba(255, 253, 248, 0.76);
+  box-shadow: 0 9px 25px rgba(44, 61, 54, 0.055);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: rise-in 0.58s 0.15s var(--ease-out) both;
+}
+
+.coming-soon__icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--soft);
+  color: var(--accent-strong);
+}
+
+.coming-soon__copy h2 {
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.coming-soon__copy p {
+  margin-top: 1px;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  line-height: 1.9;
+}
+
+.coming-soon__badge {
+  margin-right: auto;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--accent-strong);
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 404 */
+
+.not-found-page {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 15% 10%, #ffe8dc 0, transparent 28%),
+    radial-gradient(circle at 90% 65%, #e6f4ef 0, transparent 30%),
+    var(--paper);
+}
+
+.not-found-header {
+  padding: 21px 0;
+}
+
+.not-found-main {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 25px 0 65px;
+}
+
+.not-found-card {
+  width: min(100%, 630px);
+  padding: clamp(28px, 5vw, 45px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 36px;
+  background: rgba(255, 253, 248, 0.8);
+  box-shadow: var(--shadow-soft);
+  text-align: center;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: rise-in 0.55s var(--ease-out) both;
+}
+
+.not-found-art {
+  position: relative;
+  width: 220px;
+  height: 165px;
+  margin: 0 auto 4px;
+}
+
+.not-found-art__number {
+  position: absolute;
+  inset: 0;
+  color: var(--teal-soft);
+  font-family: var(--font-display);
+  font-size: 9.5rem;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+
+.not-found-art__board {
+  position: absolute;
+  top: 23px;
+  left: 50%;
+  display: grid;
+  width: 112px;
+  height: 112px;
+  place-items: center;
+  border: 8px solid #fff;
+  border-radius: 34px;
+  background: var(--teal);
+  box-shadow: 0 12px 25px rgba(47, 158, 143, 0.2);
+  color: #fff;
+  transform: translateX(-50%) rotate(-4deg);
+}
+
+.not-found-art__star {
+  position: absolute;
+  top: 1px;
+  right: 24px;
+  color: var(--sun);
+  filter: drop-shadow(0 4px 4px rgba(150, 110, 24, 0.14));
+  rotate: 12deg;
+}
+
+.not-found-art__plus {
+  position: absolute;
+  bottom: 8px;
+  left: 22px;
+  display: grid;
+  width: 39px;
+  height: 39px;
+  place-items: center;
+  border: 1px solid #fff;
+  border-radius: 12px;
+  background: #ffe8df;
+  box-shadow: 0 5px 12px rgba(128, 72, 52, 0.1);
+  color: #a44d39;
+  font-family: var(--font-display);
+  font-size: 27px;
+  rotate: -8deg;
+}
+
+.not-found-card .eyebrow {
+  font-size: 11px;
+}
+
+.not-found-card h1 {
+  max-width: 14ch;
+  margin: 11px auto 8px;
+  color: var(--ink);
+  font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+  line-height: 1.35;
+}
+
+.not-found-card > p:not(.eyebrow) {
+  max-width: 32em;
+  margin: 0 auto 23px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 2;
+}
+
+.not-found-card .button__icon {
+  transform: rotate(180deg);
+}
+
+/* Responsive grade pages */
+
+@media (max-width: 1040px) {
+  .grade-welcome {
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 0.9fr);
+    gap: 28px;
+  }
+
+  .grade-welcome__visual {
+    min-height: 350px;
+  }
+
+  .grade-welcome h1 {
+    font-size: clamp(2.65rem, 4.7vw, 3.7rem);
+  }
+}
+
+@media (max-width: 900px) {
+  .grade-welcome {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .grade-welcome__visual {
+    order: -1;
+    min-height: 0;
+    padding: 5px 10px 15px;
+  }
+
+  .grade-welcome__frame {
+    max-width: 570px;
+  }
+
+  .grade-welcome__frame img {
+    aspect-ratio: 16 / 10;
+  }
+
+  .grade-welcome h1 {
+    max-width: 15ch;
+  }
+
+  .grade-welcome__content {
+    max-width: 680px;
+  }
+
+  .grade-welcome__sticker {
+    right: 5%;
+    bottom: 3%;
+  }
+
+  .grade-welcome__spark--one {
+    top: 5%;
+    left: 5%;
+  }
+
+  .grade-welcome__spark--two {
+    bottom: 13%;
+    left: 3%;
+  }
+}
+
+@media (max-width: 700px) {
+  .grade-main {
+    padding-top: 17px;
+    padding-bottom: 45px;
+  }
+
+  .breadcrumb {
+    margin-bottom: 14px;
+    font-size: 10.5px;
+  }
+
+  .grade-welcome {
+    padding: 15px 15px 22px;
+    border-radius: 27px;
+  }
+
+  .grade-welcome__visual {
+    padding: 4px 0 12px;
+  }
+
+  .grade-welcome__frame {
+    padding: 6px;
+    border-radius: 24px;
+    rotate: 1deg;
+  }
+
+  .grade-welcome__frame img {
+    aspect-ratio: 16 / 11;
+    border-radius: 18px;
+  }
+
+  .grade-welcome__sticker {
+    right: 2%;
+    bottom: 2%;
+    padding: 6px 9px;
+    font-size: 9.5px;
+  }
+
+  .grade-welcome__dots {
+    width: 72px;
+    height: 70px;
+    right: 0;
+  }
+
+  .grade-welcome__spark {
+    width: 33px;
+    height: 33px;
+    border-radius: 10px;
+    font-size: 21px;
+  }
+
+  .grade-welcome__spark--one {
+    top: 3%;
+    left: 1%;
+  }
+
+  .grade-welcome__spark--two {
+    bottom: 8%;
+    left: 0;
+  }
+
+  .grade-welcome__content {
+    padding: 0 2px;
+  }
+
+  .grade-welcome__kicker {
+    margin-top: 16px;
+  }
+
+  .grade-welcome h1 {
+    max-width: none;
+    margin-bottom: 8px;
+    font-size: clamp(2.5rem, 11vw, 3.3rem);
+  }
+
+  .grade-welcome__text {
+    font-size: 13px;
+    line-height: 2;
+  }
+
+  .focus-card {
+    align-items: flex-start;
+    margin: 17px 0;
+    padding: 11px;
+  }
+
+  .focus-card__mascot {
+    margin-right: 49px;
+    padding: 3px 8px;
+    width: fit-content;
+  }
+
+  .grade-welcome__actions {
+    gap: 8px;
+  }
+
+  .grade-welcome__actions .button {
+    width: 100%;
+  }
+
+  .coming-soon {
+    align-items: flex-start;
+    margin-top: 16px;
+    padding: 13px;
+    border-radius: 19px;
+  }
+
+  .coming-soon__icon {
+    width: 41px;
+    height: 41px;
+    border-radius: 13px;
+  }
+
+  .coming-soon__copy h2 {
+    font-size: 20px;
+  }
+
+  .coming-soon__copy p {
+    font-size: 10.5px;
+  }
+
+  .coming-soon__badge {
+    display: none;
+  }
+
+  .not-found-main {
+    padding: 15px 0 45px;
+  }
+
+  .not-found-card {
+    border-radius: 27px;
+  }
+
+  .not-found-art {
+    width: 180px;
+    height: 145px;
+  }
+
+  .not-found-art__number {
+    font-size: 8rem;
+  }
+
+  .not-found-art__board {
+    top: 24px;
+    width: 94px;
+    height: 94px;
+    border-width: 6px;
+    border-radius: 28px;
+  }
+
+  .not-found-art__board svg {
+    width: 43px;
+    height: 43px;
+  }
+}

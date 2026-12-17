@@ -1,0 +1,114 @@
+/* Controls stay attached to the selected object; unselected objects remain clean. */
+.board-instrument__visual-stage{position:relative;}
+.board-instrument__rotating-visual{position:relative;}
+.board-instrument__rotate-handle,.board-instrument__resize,.board-instrument__remove-handle{
+  position:absolute;z-index:5;display:grid;place-items:center;width:26px;height:26px;padding:0;
+  border:2px solid #fff;border-radius:50%;background:linear-gradient(145deg,#8172e2,#5d4ec1);color:#fff;
+  box-shadow:0 3px 9px #28354b35,0 0 0 1px #5d4ec133;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+.board-instrument__rotate-handle{top:3px;right:34px;cursor:grab;touch-action:none;}
+.board-instrument__rotate-handle:active{cursor:grabbing;}
+.board-instrument__resize{right:3px;bottom:3px;border-radius:8px;cursor:nwse-resize;touch-action:none;}
+.board-instrument__resize:after{position:absolute;right:4px;bottom:4px;width:8px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;content:"";}
+.board-instrument__remove-handle{top:3px;right:3px;background:linear-gradient(145deg,#e88399,#cb5676);cursor:pointer;}
+.board-instrument--cuisenaire .board-instrument__resize,.board-instrument--cuisenaire .board-instrument__rotate-handle{background:linear-gradient(145deg,#f28a43,#d85e1c);box-shadow:0 3px 9px #7e3c1838,0 0 0 1px #d85e1c33;}
+.board-instrument.is-selected .board-instrument__rotate-handle,.board-instrument.is-selected .board-instrument__resize,.board-instrument.is-selected .board-instrument__remove-handle{opacity:1;visibility:visible;pointer-events:auto;}
+.board-instrument__rotate-handle:hover,.board-instrument__resize:hover,.board-instrument__remove-handle:hover{box-shadow:0 4px 12px #28354b45,0 0 0 3px #8172e233;}
+.whiteboard-duplicate-selected:disabled{opacity:.42;cursor:not-allowed;}
+
+/* Clock and fraction manipulatives added to the whiteboard. */
+.board-instrument--clock,.board-instrument--fraction{min-width:260px;}
+.instrument-clock-board{display:grid;justify-items:center;gap:5px;width:100%;padding:4px 7px;color:#334155;}
+.interactive-clock{display:grid;justify-items:center;gap:5px;width:min(228px,100%);}
+.interactive-clock__face{display:block;width:100%;height:auto;overflow:visible;touch-action:none;}
+.interactive-clock__rim{fill:#fffdf5;stroke:#6275a8;stroke-width:5;}
+.interactive-clock__inner{fill:#fff;stroke:#d8e0f0;stroke-width:1.5;}
+.interactive-clock__tick{stroke:#7f8ea6;stroke-width:1.4;}
+.interactive-clock__tick.is-major{stroke:#475569;stroke-width:2.8;}
+.interactive-clock__number{fill:#35466d;font-family:var(--font-body);font-size:15px;font-weight:800;}
+.interactive-clock__hand{stroke-linecap:round;cursor:grab;pointer-events:stroke;touch-action:none;}
+.interactive-clock__hand:active{cursor:grabbing;}
+.interactive-clock__hand--hour{stroke-width:7;}
+.interactive-clock__hand--minute{stroke-width:4.5;}
+.interactive-clock__hand--second{stroke-width:2.2;}
+.interactive-clock__hand-hit{stroke:#000;stroke-width:18;opacity:.001;pointer-events:stroke;touch-action:none;cursor:grab;}
+.interactive-clock__center{fill:#f4ba51;stroke:#344663;stroke-width:2;pointer-events:none;}
+.interactive-clock__digital{color:#263d69;font-size:1.1rem;font-variant-numeric:tabular-nums;font-weight:900;letter-spacing:.06em;}
+.instrument-clock-board__reading{margin:0;color:#6456a2;font-size:.68rem;font-weight:900;text-align:center;}
+.instrument-clock-board__controls{display:grid;gap:5px;width:100%;padding-top:6px;border-top:1px solid #e5e2ef;}
+.instrument-clock-board__inputs,.instrument-clock-board__presets,.instrument-clock-board__actions,.instrument-clock-board__advance{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;}
+.instrument-clock-board__inputs label{display:grid;gap:2px;color:#68758a;font-size:.56rem;font-weight:800;text-align:center;}
+.instrument-clock-board__inputs input{width:43px;height:28px;padding:2px;border:1px solid #dce1eb;border-radius:6px;background:#fff;color:#334155;text-align:center;font-size:.7rem;}
+.instrument-clock-board__controls button{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:27px;padding:4px 6px;border:1px solid #e1deed;border-radius:7px;background:#fff;color:#5b5582;cursor:pointer;font-size:.56rem;font-weight:800;}
+.instrument-clock-board__controls button:hover{border-color:#b8afe2;background:#f4f1ff;color:#594ab5;}
+.instrument-clock-board__presets button{min-width:42px;background:#f3f0ff;}
+.instrument-clock-board__advance button{background:#eef7f4;color:#367764;}
+.board-instrument--fraction{min-width:265px;}
+.fraction-instrument{display:grid;justify-items:center;gap:6px;width:100%;padding:8px;border:1px solid #e1dcef;border-radius:12px;background:#ffffffbf;color:#34405a;}
+.fraction-instrument__heading{display:flex;align-items:center;justify-content:space-between;width:100%;color:#584c91;font-size:.72rem;}
+.fraction-instrument__heading output{padding:3px 8px;border-radius:999px;background:#f0edff;font-size:.68rem;font-weight:900;}
+.fraction-instrument__model-switch{display:flex;gap:4px;}
+.fraction-instrument__model-switch button,.fraction-instrument__orientation button{padding:4px 9px;border:1px solid #ded9ed;border-radius:7px;background:#fff;color:#6d7080;cursor:pointer;font-size:.6rem;font-weight:800;}
+.fraction-instrument__model-switch button.is-active{border-color:#7665c8;background:#7665c8;color:#fff;}
+.fraction-instrument__circle{display:block;width:174px;max-width:100%;height:auto;overflow:visible;}
+.fraction-instrument__circle path,.fraction-instrument__circle circle{cursor:pointer;touch-action:manipulation;transition:fill .14s ease;}
+.fraction-instrument__circle path:hover,.fraction-instrument__circle circle:hover{filter:brightness(.94);}
+.fraction-instrument__rectangle{display:grid;width:min(230px,100%);height:84px;overflow:hidden;border:2px solid #34405a;border-radius:7px;background:#fff;}
+.fraction-instrument__rectangle--horizontal{grid-template-columns:repeat(var(--fraction-parts,4),1fr);}
+.fraction-instrument__rectangle--vertical{grid-auto-flow:row;grid-template-rows:repeat(var(--fraction-parts,4),1fr);grid-template-columns:1fr;}
+.fraction-instrument__rectangle button{min-width:0;min-height:0;border:0;border-inline-start:1px solid #34405a;cursor:pointer;touch-action:manipulation;}
+.fraction-instrument__rectangle--vertical button{border-inline-start:0;border-bottom:1px solid #34405a;}
+.fraction-instrument__value{display:grid;grid-template-rows:1fr 2px 1fr;justify-items:center;gap:2px;min-width:36px;color:#3e347c;font-size:.76rem;font-weight:900;line-height:1;}
+.fraction-instrument__value i{width:100%;background:#514687;}
+.fraction-instrument__settings{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px;width:100%;padding-top:6px;border-top:1px dashed #e0dcec;}
+.fraction-instrument__settings>label:not(.fraction-instrument__color){display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px;color:#68758a;font-size:.59rem;font-weight:800;}
+.fraction-instrument__settings input[type=range]{width:100%;min-width:0;accent-color:#6b58c9;}
+.fraction-instrument__orientation{display:flex;grid-column:1/-1;align-items:center;justify-content:center;gap:4px;color:#68758a;font-size:.58rem;}
+.fraction-instrument__orientation button[aria-pressed=true]{border-color:#7665c8;background:#f0edff;color:#5d4db7;}
+.fraction-instrument__color{display:flex;align-items:center;justify-content:center;gap:4px;color:#68758a;font-size:.59rem;font-weight:800;}
+.fraction-instrument__color input{width:28px;height:23px;padding:1px;border:1px solid #ddd;border-radius:5px;background:white;cursor:pointer;}
+.fraction-instrument__clear{grid-column:1/-1;justify-self:center;padding:4px 9px;border:1px solid #f0d5dc;border-radius:7px;background:#fff5f7;color:#ae5267;cursor:pointer;font-size:.59rem;font-weight:800;}
+.board-instrument__head button.board-instrument__duplicate-button{background:#f0edff;color:#6555ce;}
+.board-instrument__head button.board-instrument__duplicate-button:hover{background:#e1dcff;}
+.instrument-text__duplicate,.instrument-text__remove{position:absolute;top:-18px;display:grid;place-items:center;width:24px;height:24px;border:2px solid #fff;border-radius:50%;box-shadow:0 2px 7px #28354b40;cursor:pointer;}
+.instrument-text__duplicate{inset-inline-end:12px;background:#6555ce;color:#fff;}
+.instrument-text__remove{inset-inline-end:-18px;}
+.cuisenaire-controls button:not(.board-instrument__move-handle):not(.board-instrument__remove){display:grid;place-items:center;width:25px;height:25px;border:0;border-radius:6px;background:#f0edff;color:#6555ce;cursor:pointer;}
+@media(max-width:560px){.board-instrument--clock,.board-instrument--fraction{min-width:238px;}.interactive-clock{width:min(204px,100%);}.fraction-instrument{padding:6px;}.fraction-instrument__circle{width:154px;}.fraction-instrument__rectangle{height:72px;}}
+@media(prefers-reduced-motion:reduce){.board-instrument__rotate-handle,.board-instrument__resize{transition:none;}}
+
+
+/* Keep manipulation grips on the rotating object itself, not on stage padding. */
+.board-instrument__rotating-visual{position:relative;}
+.board-instrument__resize{right:2px;bottom:2px;}
+.board-instrument__rotate-handle{top:2px;right:32px;}
+.board-instrument__remove-handle{top:2px;right:2px;}
+
+/* Give the fraction model more board area by placing preserved controls beside it. */
+.board-instrument--fraction{min-width:0;}
+.board-instrument--fraction .board-instrument__rotating-visual{width:min(420px,calc(100vw - 48px));max-width:100%;box-sizing:border-box;}
+.board-instrument--fraction .fraction-instrument{
+  display:grid;grid-template-columns:minmax(180px,.9fr) minmax(180px,1.1fr);
+  grid-template-areas:"heading heading" "switch switch" "diagram settings";
+  align-items:center;column-gap:10px;row-gap:6px;width:100%;box-sizing:border-box;
+}
+.board-instrument--fraction .fraction-instrument__heading{grid-area:heading;}
+.board-instrument--fraction .fraction-instrument__model-switch{grid-area:switch;justify-content:center;}
+.board-instrument--fraction .fraction-instrument__diagram{position:relative;grid-area:diagram;display:grid;justify-items:center;align-content:center;gap:5px;width:100%;min-width:0;}
+.board-instrument--fraction .fraction-instrument__circle,
+.board-instrument--fraction .fraction-instrument__rectangle{justify-self:center;width:min(220px,100%);max-width:100%;}
+.board-instrument--fraction .fraction-instrument__rectangle{height:92px;}
+.board-instrument--fraction .fraction-instrument__value{justify-self:center;}
+.board-instrument--fraction .fraction-instrument__diagram .board-instrument__resize{right:2px;bottom:2px;}
+.board-instrument--fraction .fraction-instrument__settings{
+  grid-area:settings;grid-template-columns:1fr 1fr;align-content:center;gap:7px 6px;
+  width:100%;box-sizing:border-box;padding-top:7px;border-top:0;border-inline-start:1px dashed #e0dcec;padding-inline-start:8px;
+}
+@media(max-width:560px){
+  .board-instrument--fraction .board-instrument__rotating-visual{width:min(320px,calc(100vw - 48px));}
+  .board-instrument--fraction .fraction-instrument{grid-template-columns:minmax(108px,.85fr) minmax(126px,1.15fr);column-gap:6px;padding:6px;}
+  .board-instrument--fraction .fraction-instrument__circle,.board-instrument--fraction .fraction-instrument__rectangle{width:min(158px,100%);}
+  .board-instrument--fraction .fraction-instrument__rectangle{height:72px;}
+  .board-instrument--fraction .fraction-instrument__settings{gap:5px 4px;padding-inline-start:5px;}
+}

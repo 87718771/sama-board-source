@@ -1,0 +1,119 @@
+
+/* The board is the paper: keep the SAMA watermark visible behind each instrument. */
+.board-instrument {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.board-instrument.is-focused {
+  border-color: transparent;
+  box-shadow: none;
+}
+.board-instrument--cube,
+.board-instrument--cuisenaire {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.board-instrument__head { background: transparent; }
+
+/* Transparent object layers: keep the SAMA watermark visible. */
+.board-instrument,
+.board-instrument.is-focused,
+.board-instrument--cube,
+.board-instrument--cuisenaire {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.board-instrument__head { background: transparent; }
+.instrument-ruler,
+.instrument-numberline,
+.instrument-pattern,
+.instrument-shapes,
+.instrument-placevalue,
+.instrument-cube,
+.instrument-cube .cube-scene,
+.instrument-base-ten,
+.base-ten-stage,
+.placevalue-title,
+.placevalue-groups,
+.placevalue-cell,
+.placevalue-cell strong {
+  background: transparent;
+}
+.instrument-placevalue { box-shadow: none; }
+.placevalue-groups { color: #6753a3; }
+.placevalue-groups b { border-color: #6753a366; }
+.instrument-pattern,
+.instrument-shapes { padding-inline: 0; }
+
+/* تایپ فارسی روی کاغذ تخته؛ نام فونت بی‌کودک در صورت نصب بودن سیستم استفاده می‌شود. */
+.board-instrument--text,
+.board-instrument--text .board-instrument__visual-stage,
+.board-instrument--text .board-instrument__rotating-visual,
+.instrument-text {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.instrument-text { position: relative; min-width: 240px; min-height: 92px; }
+.instrument-text textarea {
+  display: block;
+  width: 100%;
+  min-height: 92px;
+  resize: both;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #28354b;
+  direction: rtl;
+  text-align: right;
+  line-height: 1.55;
+  font-family: "B Koodak", "B Koodak Outline", Tahoma, sans-serif;
+  font-weight: 700;
+}
+.instrument-text textarea::placeholder { color: #28354b; opacity: .58; }
+.instrument-text__remove {
+  position: absolute;
+  top: -18px;
+  inset-inline-end: -18px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,.78);
+  color: #8d3b4b;
+}
+
+/* ابزار تقسیم چکشی با ورودی‌های قابل پاک‌کردن و ویرایش */
+.board-instrument--division { min-width: 300px; }
+.division-tool {
+  display: grid;
+  gap: 9px;
+  min-width: 280px;
+  padding: 14px;
+  border: 2px solid #d7c8ef;
+  border-radius: 16px;
+  background: rgba(255,255,255,.78);
+  color: #35445d;
+  direction: rtl;
+}
+.division-tool__title { color: #5b4cc2; font-weight: 900; text-align: center; }
+.division-tool__inputs { display: flex; align-items: end; justify-content: center; gap: 8px; }
+.division-tool__inputs label,
+.division-tool__notes { display: grid; gap: 4px; color: #68758b; font-size: .68rem; font-weight: 800; }
+.division-tool input,
+.division-tool textarea { width: 100%; border: 1px solid #cfd5e3; border-radius: 8px; padding: 7px; background: #fff; color: #263750; font: inherit; font-weight: 800; box-sizing: border-box; }
+.division-tool input { min-width: 88px; direction: ltr; text-align: center; }
+.division-tool textarea { min-height: 58px; resize: both; direction: rtl; text-align: right; }
+.division-tool__sign { padding-bottom: 7px; color: #7056a7; font-size: 1.35rem; font-weight: 900; }
+.division-tool__answer { display: flex; justify-content: space-around; gap: 8px; padding: 7px; border-radius: 9px; background: #f0ecfb; color: #55458f; font-size: .72rem; }
+.division-tool__answer b { color: #2e7d65; font-size: .95rem; }
+.division-tool__long { display: grid; grid-template-columns: 1fr auto 1fr; gap: 5px 10px; align-items: center; padding: 8px 14px; border-inline-start: 3px solid #7056a7; border-bottom: 2px solid #7056a7; font-size: .9rem; text-align: center; }
+.division-tool__long strong { grid-column: 1 / -1; color: #7056a7; font-size: 1.05rem; }
+.division-tool__long i { color: #7056a7; font-style: normal; }

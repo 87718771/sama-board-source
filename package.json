@@ -1,0 +1,39 @@
+{
+  "name": "mathboard",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "تخته هوشمند ریاضی دبستان",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://7f0548f6b28a1758d9bf7be630d36cb4.artifacts.cloudflare.net/git/prod/wdp_3171dc8f19f18376f1447686.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/vazirmatn": "^5.3.1",
+    "@fontsource/lalezar": "^5.3.1",
+    "html-to-image": "1.11.13",
+    "lucide-react": "^1.91.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  },
+  "packageManager": "npm@10.9.9"
+}

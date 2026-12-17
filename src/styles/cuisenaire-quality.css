@@ -1,0 +1,231 @@
+/* Load after whiteboard.css and geometry-instruments.css. */
+.board-instrument--cuisenaire {
+  width: 304px;
+  min-width: 304px;
+  border-color: #e9a35e;
+  background: linear-gradient(145deg, #fff, #fff7ed);
+}
+.board-instrument--cuisenaire .board-instrument__rotating-visual {
+  pointer-events: auto;
+}
+.board-instrument--cuisenaire .board-instrument__visual-stage {
+  min-height: 182px;
+}
+.instrument-base-ten {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #edc299;
+  border-radius: 12px;
+  background: #fff7eb;
+  color: #873e14;
+}
+.base-ten-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 104px;
+  max-height: 220px;
+  padding: 8px 5px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+.base-ten-block {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 30px;
+  min-height: 32px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #813910;
+  font-size: .62rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.base-ten-block:hover,
+.base-ten-block[aria-pressed="true"] {
+  border-color: #df8d44;
+  background: #ffe8ca;
+}
+.base-ten-block:focus-visible,
+.base-ten-open:focus-visible {
+  outline: 3px solid #168f94;
+  outline-offset: 2px;
+}
+.base-ten-solid {
+  position: relative;
+  display: block;
+  flex: none;
+  border: 1px solid #a94713;
+  background-color: #ef792a;
+  background-image:
+    linear-gradient(to right, #a94713a6 1px, transparent 1px),
+    linear-gradient(to bottom, #a94713a6 1px, transparent 1px);
+  box-shadow: 2px 3px 0 #ad471b;
+}
+.base-ten-solid--100 {
+  width: 56px;
+  height: 56px;
+  background-size: 10% 10%;
+}
+.base-ten-solid--10 {
+  width: 80px;
+  height: 9px;
+  background-size: 10% 100%;
+}
+.base-ten-solid--1 {
+  width: 13px;
+  height: 13px;
+  background-image: linear-gradient(135deg, #ffac62, #ef792a);
+  box-shadow: 3px 3px 0 #ad471b;
+}
+.base-ten-solid--1000 {
+  width: 90px;
+  height: 82px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.base-ten-cube-face {
+  position: absolute;
+  display: block;
+  width: 56px;
+  height: 56px;
+  border: 1px solid #a94713;
+  background-color: #ef792a;
+  background-image:
+    linear-gradient(to right, #a9471380 1px, transparent 1px),
+    linear-gradient(to bottom, #a9471380 1px, transparent 1px);
+  background-size: 10% 10%;
+}
+.base-ten-cube-face--front { left: 4px; top: 24px; }
+.base-ten-cube-face--top {
+  left: 4px;
+  top: 0;
+  height: 24px;
+  transform: skewX(-48deg);
+  transform-origin: left bottom;
+  background-color: #ffae61;
+}
+.base-ten-cube-face--right {
+  left: 60px;
+  top: 24px;
+  width: 27px;
+  transform: skewY(-42deg);
+  transform-origin: left top;
+  background-color: #d35c1b;
+}
+.base-ten-caption,
+.base-ten-count-note {
+  margin: 0;
+  text-align: center;
+  font-size: .61rem;
+  line-height: 1.8;
+}
+.base-ten-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #fff0dc;
+  color: #874014;
+  text-align: center;
+  font-size: .62rem;
+  line-height: 1.8;
+}
+.base-ten-summary__counts { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 10px; }
+.base-ten-equivalence { font-variant-numeric: tabular-nums; unicode-bidi: isolate; font-size: .6rem; }
+.base-ten-open {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid #ca6b26;
+  border-radius: 8px;
+  background: #ed7928;
+  color: #fff;
+  font: inherit;
+  font-size: .68rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.base-ten-open:disabled { opacity: .65; cursor: default; }
+/* A mathematical axis ascends left to right, independently of the page's RTL. */
+.instrument-numberline { direction: ltr; justify-content: space-between; }
+.instrument-numberline i { direction: ltr; unicode-bidi: isolate; flex: 1; text-align: center; }
+.instrument-numberline::before { content: none; }
+@media (max-width: 560px) {
+  .board-instrument--cuisenaire { width: 284px; min-width: 284px; }
+  .base-ten-stage { max-height: 180px; gap: 6px; }
+}
+
+/* Separate packages with no containing card; keep the actual colored blocks visible. */
+.board-instrument--cuisenaire,
+.instrument-base-ten,
+.base-ten-stage {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.base-ten-stage { gap: 16px; padding: 12px 8px; }
+.base-ten-block,
+.base-ten-block:hover,
+.base-ten-block[aria-pressed="true"] { background: transparent !important; }
+.base-ten-block:hover,
+.base-ten-block[aria-pressed="true"] { border-color: #df8d44; }
+@media (max-width: 560px) { .base-ten-stage { gap: 11px; padding-inline: 4px; } }
+
+/* کنترل‌های مستقل هر کوییزنر: حرکت، حذف و دستگیرهٔ اندازهٔ موجود. */
+.cuisenaire-controls {
+  position: absolute;
+  top: -12px;
+  inset-inline-start: -12px;
+  z-index: 4;
+  display: flex;
+  gap: 4px;
+}
+.cuisenaire-controls button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 7px;
+  color: #fff;
+  box-shadow: 0 2px 7px #28354b40;
+  cursor: pointer;
+}
+.board-instrument__move-handle { background: #6555ce; cursor: grab !important; touch-action: none; }
+.board-instrument__move-handle:active { cursor: grabbing !important; }
+.board-instrument__remove { background: #d86686; }
+
+/* تمام بسته‌های تبدیل‌شده باید داخل کارت دیده شوند؛ به اسکرول داخلی وابسته نباشند. */
+.board-instrument--cuisenaire .base-ten-stage {
+  max-height: none;
+  height: auto;
+  min-height: 104px;
+  overflow: visible;
+  align-content: flex-start;
+}
+.board-instrument--cuisenaire .instrument-base-ten { overflow: visible; }
+@media (max-width: 560px) {
+  .board-instrument--cuisenaire .base-ten-stage { min-height: 92px; gap: 8px; }
+}

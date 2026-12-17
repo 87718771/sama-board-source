@@ -1,0 +1,179 @@
+/* Higher specificity than the legacy rules in whiteboard.css, regardless of
+   stylesheet import order. Geometry lives on the image, not its toolbar. */
+.whiteboard-image-item.whiteboard-image-item {
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: none;
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  overflow: visible;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+.whiteboard-image-item.whiteboard-image-item.is-interactive {
+  pointer-events: auto;
+  cursor: grab;
+  outline-color: #b6abe8;
+}
+
+.whiteboard-image-item.whiteboard-image-item.is-interactive:active {
+  cursor: grabbing;
+}
+
+.whiteboard-image-item.whiteboard-image-item.is-interactive:focus-visible,
+.whiteboard-image-item.whiteboard-image-item.is-interactive:focus-within {
+  outline-color: #6555ce;
+  box-shadow: 0 0 0 2px #6555ce1f;
+}
+
+.whiteboard-image-item.whiteboard-image-item > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: inherit;
+  border: 0;
+  border-radius: 2px;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 3 × 34px buttons + 2 × 4px gaps = the 110px reserved control width. */
+.whiteboard-image-item .whiteboard-image-controls {
+  position: absolute;
+  top: -42px;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  direction: ltr;
+  align-items: center;
+  gap: 4px;
+  width: 110px;
+  height: 34px;
+  padding: 0;
+  touch-action: none;
+}
+
+.whiteboard-image-item .whiteboard-image-controls > button {
+  position: static;
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  box-sizing: border-box;
+  width: 34px;
+  min-width: 0;
+  height: 34px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #d8d1ee;
+  border-radius: 8px;
+  background: #fff;
+  color: #5948b6;
+  box-shadow: 0 2px 5px #28354b20;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.whiteboard-image-item .whiteboard-image-controls > button:hover {
+  border-color: #9b8edb;
+  background: #f2effc;
+}
+
+.whiteboard-image-item .whiteboard-image-controls > .whiteboard-image-remove {
+  border-color: #edd0da;
+  background: #fff4f7;
+  color: #b93f65;
+}
+
+.whiteboard-image-item .whiteboard-image-controls > .whiteboard-image-remove:hover {
+  border-color: #dc9eb2;
+  background: #ffe6ee;
+}
+
+.whiteboard-image-item .whiteboard-image-resize {
+  position: absolute;
+  right: -12px;
+  bottom: -12px;
+  z-index: 3;
+  display: block;
+  box-sizing: border-box;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 9px;
+  background: #6555ce;
+  box-shadow: 0 2px 5px #28354b30;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.whiteboard-image-item .whiteboard-image-resize:hover {
+  background: #5140b6;
+}
+
+.whiteboard-image-item .whiteboard-image-resize::after {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  content: "";
+}
+
+.whiteboard-image-item .whiteboard-image-controls > button:focus-visible,
+.whiteboard-image-item .whiteboard-image-resize:focus-visible {
+  outline: 2px solid #443493;
+  outline-offset: 2px;
+}
+
+.whiteboard-image-item.whiteboard-image-item:not(.is-interactive) .whiteboard-image-controls,
+.whiteboard-image-item.whiteboard-image-item:not(.is-interactive) .whiteboard-image-resize {
+  display: none;
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .whiteboard-image-item.whiteboard-image-item.is-interactive {
+    outline-color: Highlight;
+  }
+
+  .whiteboard-image-item .whiteboard-image-resize {
+    background: Highlight;
+    border-color: Canvas;
+    forced-color-adjust: none;
+  }
+
+  .whiteboard-image-item .whiteboard-image-resize::after {
+    border-color: HighlightText;
+  }
+}

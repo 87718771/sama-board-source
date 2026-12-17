@@ -1,0 +1,8 @@
+import { useState } from "react";
+import { Rotate3D, ZoomIn } from "lucide-react";
+import { ResetButton } from "./ToolControls";
+export function GeometryNetsTool() {
+  const [shape, setShape] = useState<"cube" | "prism" | "pyramid">("cube"); const [net, setNet] = useState(false); const [rotation, setRotation] = useState(0);
+  const labels = { cube: "مکعب", prism: "منشور", pyramid: "هرم" };
+  return <div className="tool-workbench geometry-workbench"><div className="tool-toolbar"><div className="tool-toolbar__group">{(Object.keys(labels) as Array<keyof typeof labels>).map((item) => <button key={item} type="button" className={`tool-choice ${shape === item ? "is-active" : ""}`} onClick={() => { setShape(item); setNet(false); }}>{labels[item]}</button>)}</div><ResetButton onClick={() => { setRotation(0); setNet(false); }} /></div><div className="geometry-stage" onDoubleClick={() => setNet((value) => !value)}><div className={`solid-shape solid-shape--${shape} ${net ? "is-unfolded" : ""}`} style={{ transform: `rotateY(${rotation}deg) rotateX(${rotation / 2}deg)` }}><span className="solid-face solid-face--front" /><span className="solid-face solid-face--top" /><span className="solid-face solid-face--side" />{net && <div className="net-faces"><i /><i /><i /><i /><i /><i /></div>}</div><span className="geometry-stage__hint"><ZoomIn size={16} /> دوبار کلیک: {net ? "بستن گسترده" : "بازکردن گسترده"}</span></div><label className="range-field"><span className="range-field__top"><span><Rotate3D size={15} /> چرخش شکل</span><output>{rotation}°</output></span><input type="range" min="-35" max="35" value={rotation} onChange={(event) => setRotation(Number(event.target.value))} /></label></div>;
+}

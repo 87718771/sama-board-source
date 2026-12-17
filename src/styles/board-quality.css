@@ -1,0 +1,186 @@
+.whiteboard-topbar__title h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  color: #24354b;
+  line-height: 1.3;
+}
+.whiteboard-class-switcher { cursor: default; }
+.whiteboard-app-tool:disabled { opacity: .45; cursor: default; transform: none; }
+.whiteboard-app-tool--export { background: #e5f3ee; color: #247753; }
+.whiteboard-app-tool--save { background: #e5edf9; color: #3d68a2; }
+.whiteboard-canvas { z-index: 2; }
+.whiteboard-images-layer { z-index: 1; }
+.whiteboard-page--pointer .whiteboard-canvas { pointer-events: none; }
+.whiteboard-watermark { z-index: 0; opacity: .045; }
+.whiteboard-canvas-wrap:after { opacity: .014; }
+.whiteboard-save-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  min-height: 22px;
+  gap: 8px;
+  padding: 4px 6px 0;
+  color: #556579;
+  font-size: .6rem;
+}
+.whiteboard-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: #f7f9fce8;
+  color: #5f52a7;
+  font-weight: 800;
+}
+.whiteboard-page :focus-visible { outline: 3px solid #357fb9; outline-offset: 3px; }
+.whiteboard-canvas__hint { color: #556579; }
+.startup-content { max-width: 720px; margin: 50px auto; padding: 24px; line-height: 1.9; }
+@media(max-width:560px) {
+  .whiteboard-topbar__title h1 { font-size: .9rem; }
+  .whiteboard-size { display: flex; }
+  .whiteboard-size input { width: 62px; }
+  .whiteboard-tools { overflow-x: auto; }
+  .whiteboard-toolbar-actions button:not(.whiteboard-clear) { display: inline-flex; }
+  .whiteboard-save-status { font-size: .52rem; }
+  .whiteboard-save-status span:last-child { display: none; }
+}
+@media(max-height:650px) {
+  .whiteboard-page { min-height: 420px; }
+  .whiteboard-prompt-row { display: none; }
+  .whiteboard-topbar { min-height: 44px; }
+  .whiteboard-main { padding-bottom: 5px; }
+}
+
+.whiteboard-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(24, 35, 52, .58);
+}
+.whiteboard-modal {
+  width: min(680px, 100%);
+  max-height: min(92vh, 820px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid #d8ddea;
+  border-radius: 22px;
+  background: #fffdf9;
+  box-shadow: 0 24px 80px rgba(35, 48, 72, .3);
+  direction: rtl;
+}
+.whiteboard-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
+.whiteboard-modal__head h2 { margin: 3px 0 0; color: #24354b; font-size: 1.25rem; }
+.whiteboard-modal__head > button { display: grid; place-items: center; border: 0; border-radius: 10px; padding: 8px; color: #53647b; background: #eef1f7; cursor: pointer; }
+.whiteboard-modal p { color: #5d6b7d; line-height: 1.8; }
+.crop-preview { display: grid; place-items: center; min-height: 180px; max-height: 360px; overflow: hidden; border-radius: 16px; background: repeating-conic-gradient(#f0f2f6 0 25%, #fff 0 50%) 50% / 20px 20px; }
+.crop-preview img { display: block; max-width: 100%; max-height: 350px; object-fit: contain; }
+.crop-controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px 18px; margin-top: 18px; }
+.crop-controls label { display: grid; grid-template-columns: 42px 1fr 38px; align-items: center; gap: 7px; color: #40536c; font-size: .82rem; font-weight: 700; }
+.crop-controls input { width: 100%; accent-color: #7056a7; }
+.crop-controls output { color: #7056a7; direction: ltr; text-align: left; }
+.whiteboard-modal__actions { display: flex; justify-content: flex-start; gap: 10px; margin-top: 20px; }
+.whiteboard-modal__actions button, .pdf-viewer-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 11px; padding: 10px 14px; font: inherit; font-weight: 800; cursor: pointer; }
+.button-primary { color: white; background: #7056a7; }
+.button-secondary { color: #40536c; background: #e9edf4; }
+.pdf-modal { width: min(980px, 100%); }
+.pdf-modal h2 { max-width: min(70vw, 680px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdf-viewer-page { position: relative; display: grid; place-items: center; min-height: 300px; margin-top: 12px; overflow: auto; padding: 14px; border: 1px solid #dde3ed; border-radius: 15px; background: #e9edf3; }
+.pdf-viewer-page canvas { display: block; max-width: 100%; height: auto; background: white; box-shadow: 0 5px 18px rgba(40, 52, 74, .18); }
+.pdf-viewer-loading { position: absolute; border-radius: 10px; padding: 9px 13px; color: #3d4e68; background: #ffffffdd; font-weight: 800; }
+.pdf-viewer-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; color: #40536c; }
+.pdf-viewer-controls button { color: #40536c; background: #e7edf5; }
+.pdf-viewer-controls button:disabled { opacity: .45; cursor: default; }
+@media(max-width:560px) {
+  .whiteboard-modal-backdrop { padding: 8px; }
+  .whiteboard-modal { padding: 15px; border-radius: 17px; }
+  .crop-controls { grid-template-columns: 1fr; }
+  .pdf-viewer-controls { flex-wrap: wrap; justify-content: center; }
+  .pdf-viewer-controls strong { order: -1; width: 100%; text-align: center; }
+}
+
+.pdf-viewer-zoom { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; color: #40536c; }
+.pdf-viewer-zoom > button:not(.pdf-select-page) { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; color: #40536c; background: #e7edf5; cursor: pointer; }
+.pdf-viewer-zoom output { min-width: 48px; font-weight: 900; text-align: center; }
+.pdf-select-page { display: inline-flex; align-items: center; gap: 7px; margin-right: 9px; border: 0; border-radius: 10px; padding: 9px 13px; color: #fff; background: #7056a7; font: inherit; font-weight: 800; cursor: pointer; }
+.pdf-select-page:disabled { opacity: .5; cursor: default; }
+@media(max-width:560px) { .pdf-viewer-zoom { flex-wrap: wrap; } .pdf-select-page { width: 100%; margin: 3px 0 0; } }
+
+.cuisenaire-menu {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 7px;
+  border: 1px solid #e6e2ef;
+  border-radius: 12px;
+  background: rgba(255,255,255,.58);
+}
+.cuisenaire-menu > span {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #6b5a9b;
+  font-size: .68rem;
+  font-weight: 900;
+}
+.cuisenaire-menu button { min-height: 38px; justify-content: center; }
+
+/* در حالت تعاملی، کارت‌ها و محتوای بازشده نباید در مرز لایه بریده شوند. */
+.whiteboard-instruments-layer { overflow: visible; }
+.board-instrument--text .board-instrument__visual-stage,
+.board-instrument--cuisenaire .board-instrument__visual-stage { overflow: visible; height: auto; }
+.board-instrument--text .board-instrument__rotating-visual,
+.board-instrument--cuisenaire .board-instrument__rotating-visual { overflow: visible; }
+.instrument-text textarea {
+  height: auto;
+  min-height: 92px;
+  max-height: none;
+  overflow: hidden;
+  field-sizing: content;
+}
+.cuisenaire-menu button { min-width: 0; overflow-wrap: anywhere; font-size: .64rem; }
+@media (max-width: 560px) {
+  .cuisenaire-menu { padding: 5px; gap: 5px; }
+  .cuisenaire-menu button { min-height: 34px; padding: 6px 4px; font-size: .59rem; }
+}
+
+/* قلم و پاک‌کن باید روی همهٔ سطح بوم کار کنند؛ انتخاب فقط در حالت «انتخاب» فعال باشد. */
+.whiteboard-page--pen .whiteboard-images-layer,
+.whiteboard-page--pen .whiteboard-instruments-layer,
+.whiteboard-page--eraser .whiteboard-images-layer,
+.whiteboard-page--eraser .whiteboard-instruments-layer {
+  pointer-events: none;
+}
+.whiteboard-page--pen .whiteboard-images-layer > *,
+.whiteboard-page--pen .whiteboard-instruments-layer > *,
+.whiteboard-page--eraser .whiteboard-images-layer > *,
+.whiteboard-page--eraser .whiteboard-instruments-layer > * {
+  pointer-events: none;
+}
+
+/* پنل ابزارها روی گوشی و تبلت نباید از صفحه بیرون بزند. */
+.whiteboard-instrument-panel {
+  box-sizing: border-box;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.cuisenaire-menu {
+  position: relative;
+  z-index: 2;
+  overflow: visible;
+  box-sizing: border-box;
+}
+@media (max-width: 850px) {
+  .whiteboard-instrument-panel { max-height: calc(100vh - 140px); }
+}
+@media (max-width: 560px) {
+  .whiteboard-instrument-panel { max-height: calc(100vh - 140px); }
+}
