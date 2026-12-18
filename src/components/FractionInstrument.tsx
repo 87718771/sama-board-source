@@ -43,7 +43,7 @@ export function FractionInstrument({ model, numerator, denominator, filled, colo
     return <path key={index} d={`M 100 100 L ${x1} ${y1} A 78 78 0 0 1 ${x2} ${y2} Z`} fill={filledSet.has(index) ? color : "#ffffff"} stroke="#334155" strokeWidth="2" role="button" tabIndex={0} aria-label={`قسمت ${fa(index + 1)}`} aria-pressed={filledSet.has(index)} onClick={() => toggle(index)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(index); } }} />;
   });
 
-  return <div className="fraction-instrument" data-instrument-no-drag dir="rtl">
+  return <div className="fraction-instrument" dir="rtl">
     <div className="fraction-instrument__heading"><strong>کسر تصویری</strong><output aria-live="polite">{fa(filledSet.size)} / {fa(denominator)}</output></div>
     <div className="fraction-instrument__model-switch" role="group" aria-label="مدل نمایش کسر" data-export-ignore>
       <button type="button" className={model === "circle" ? "is-active" : ""} aria-pressed={model === "circle"} onClick={() => onChange({ model: "circle" })}>دایره‌ای</button>
