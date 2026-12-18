@@ -37,7 +37,7 @@ function ScrollManager() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/sama-board-source">
       <ScrollManager />
       <Suspense fallback={<div className="whiteboard-loading" role="status">در حال بازکردن صفحه…</div>}>
       <Routes>
