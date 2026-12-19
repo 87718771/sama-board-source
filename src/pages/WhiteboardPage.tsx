@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "../components/BrandMark";
+import { publicAssetUrl } from "../lib/publicAssetUrl";
 import { BoardInstrument, type BoardInstrumentState, type InstrumentKind, type PlaceValueModel } from "../components/BoardInstrument";
 import { BoardImage, type BoardImageState } from "../components/BoardImage";
 import { useBoardHistory } from "../hooks/useBoardHistory";
@@ -495,7 +496,7 @@ export function WhiteboardPage() {
         )}
 
         <section ref={boardSurfaceRef} className="whiteboard-canvas-wrap" aria-label="تخته سفید تعاملی سما سروستان">
-          <div className="whiteboard-watermark"><img src="/images/sama-sarvestan-emblem.png" alt="" aria-hidden="true" /><span>سما سروستان</span></div>
+          <div className="whiteboard-watermark"><img src={publicAssetUrl("images/sama-sarvestan-emblem.png")} alt="" aria-hidden="true" /><span>سما سروستان</span></div>
           <canvas ref={canvasRef} className="whiteboard-canvas" width="1600" height="1050" onPointerDown={(event) => { setSelectedInstrumentId(null); start(event); }} onPointerMove={draw} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} aria-label="بوم تخته سفید قابل رسم" />
           <div className="whiteboard-images-layer" aria-label="تصاویر واردشده روی تخته">
             {boardImages.map((image) => <BoardImage key={image.id} image={image} interactive={mode === "pointer"} onChange={updateBoardImage} onRemove={removeBoardImage} />)}

@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, BookOpen, ChevronLeft, RotateCcw, Sparkles, WandSparkles } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { BrandMark } from "../components/BrandMark";
+import { publicAssetUrl } from "../lib/publicAssetUrl";
 import { toolIcons } from "../components/toolIcons";
 import { getGradeById } from "../data/grades";
 import { getCommonTools, getToolById, getToolsByGrade, tools } from "../data/tools";
@@ -52,7 +53,7 @@ export function ToolPage() {
             </div>
           </div>
           <div className="tool-workspace-canvas">
-            <img className="tool-workspace-watermark" src="/images/sama-sarvestan-emblem.png" alt="" aria-hidden="true" />
+            <img className="tool-workspace-watermark" src={publicAssetUrl("images/sama-sarvestan-emblem.png")} alt="" aria-hidden="true" />
             <div className="tool-workspace-content"><ToolComponent /></div>
           </div>
         </section>

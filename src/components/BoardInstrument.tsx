@@ -1,4 +1,4 @@
-import { RotateCcw, X } from "lucide-react";
+import { Move, RotateCcw, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GeometryVisual } from "./GeometryVisual";
 import { clampScale, normalizeRotation, pointerAngle, scaleFromDrag } from "../lib/instrumentMath";
@@ -84,9 +84,11 @@ export function BoardInstrument({ instrument, selected, onSelect, onChange, onRe
   const resizeDrag = useRef<{ pointerId: number; scale: number; cx: number; cy: number; radius: number } | null>(null);
   const rotateDrag = useRef<{ pointerId: number; rotation: number; cx: number; cy: number; angle: number } | null>(null);
   const animationTimer = useRef<number | null>(null);
+  const handleTimer = useRef<number | null>(null);
   const ensureFitsRef = useRef<() => void>(() => {});
   const [focused, setFocused] = useState(false);
   const [animating, setAnimating] = useState(false);
+  const [handlesVisible, setHandlesVisible] = useState(false);
   const [selectedBlock, setSelectedBlock] = useState<number | null>(null);
   const { id, kind, x, y, scale, rotation, compassAngle, measurementAngle = 60, cubeOpen = false, cuisenaireLevel = 0 } = instrument;
   const displayScale = clampScale(scale);
@@ -104,7 +106,7 @@ export function BoardInstrument({ instrument, selected, onSelect, onChange, onRe
       return { x: safeX, y: safeY, scale: clampScale(requestedScale) };
     }
     const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
-    const boxes = [box, ...Array.from(root.querySelectorAll<HTMLElement>(".board-instrument__rotating-visual, .board-instrument__resize, .board-instrument__rotate-handle, .board-instrument__remove-handle"), (element) => element.getBoundingClientRect())];
+    const boxes = [box, ...Array.from(root.querySelectorAll<HTMLElement>(".board-instrument__rotating-visual, .board-instrument__move-handle, .board-instrument__resize, .board-instrument__rotate-handle, .board-instrument__remove-handle"), (element) => element.getBoundingClientRect())];
     const left = (cx - Math.min(...boxes.map((rect) => rect.left))) / displayScale;
     const right = (Math.max(...boxes.map((rect) => rect.right)) - cx) / displayScale;
     const top = (cy - Math.min(...boxes.map((rect) => rect.top))) / displayScale;
@@ -140,7 +142,21 @@ export function BoardInstrument({ instrument, selected, onSelect, onChange, onRe
   }, [id]);
   useEffect(() => () => {
     if (animationTimer.current !== null) window.clearTimeout(animationTimer.current);
+    if (handleTimer.current !== null) window.clearTimeout(handleTimer.current);
   }, []);
+
+  const showHandles = () => {
+    setHandlesVisible(true);
+    if (handleTimer.current !== null) window.clearTimeout(handleTimer.current);
+  };
+
+  const hideHandlesSoon = () => {
+    if (handleTimer.current !== null) window.clearTimeout(handleTimer.current);
+    handleTimer.current = window.setTimeout(() => {
+      setHandlesVisible(false);
+      handleTimer.current = null;
+    }, 1100);
+  };
 
   useEffect(() => {
     if (kind !== "clock" || !instrument.clockRunning) return;
@@ -176,10 +192,10 @@ export function BoardInstrument({ instrument, selected, onSelect, onChange, onRe
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
     onSelect(id);
+    showHandles();
     const control = target.closest("button, input, label, [data-instrument-no-drag]");
     if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0) || (control && !target.closest("[data-instrument-drag]"))) return;
     event.preventDefault();
-    event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { pointerId: event.pointerId, x, y, startX: event.clientX, startY: event.clientY };
   };
@@ -194,9 +210,13 @@ export function BoardInstrument({ instrument, selected, onSelect, onChange, onRe
     ));
   };
 
-  const stopDrag = () => { drag.current = null; };
+  const stopDrag = () => {
+    drag.current = null;
+    hideHandlesSoon();
+  };
 
   const startResize = (event: React.PointerEvent<HTMLButtonElement>) => {
+    showHandles();
     event.preventDefault();
     event.stopPropagation();
     if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
@@ -216,6 +236,7 @@ export function BoardInstrument({ instrument, selected, onSelect, onChange, onRe
   };
 
   const startRotate = (event: React.PointerEvent<HTMLButtonElement>) => {
+    showHandles();
     event.preventDefault();
     event.stopPropagation();
     if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
@@ -235,6 +256,7 @@ export function BoardInstrument({ instrument, selected, onSelect, onChange, onRe
 
   const stopControl = (event: React.PointerEvent<HTMLButtonElement>) => {
     event.stopPropagation();
+    hideHandlesSoon();
     resizeDrag.current = null;
     rotateDrag.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
@@ -244,7 +266,7 @@ export function BoardInstrument({ instrument, selected, onSelect, onChange, onRe
     <div
       ref={rootRef}
       data-instrument-kind={kind}
-      className={`board-instrument board-instrument--${kind} ${focused ? "is-focused" : ""} ${selected ? "is-selected" : ""} ${animating ? "is-animating" : ""}`}
+      className={`board-instrument board-instrument--${kind} ${focused ? "is-focused" : ""} ${selected ? "is-selected" : ""} ${animating ? "is-animating" : ""} ${handlesVisible ? "is-handles-visible" : ""}`}
       style={{ left: `${x}%`, top: `${y}%`, transform: `translate(-50%, -50%) scale(${displayScale})` }}
       tabIndex={0}
       role="group"
@@ -259,6 +281,7 @@ export function BoardInstrument({ instrument, selected, onSelect, onChange, onRe
       onPointerCancel={stopDrag}
       onLostPointerCapture={stopDrag}
     >
+      <button type="button" className="board-instrument__move-handle" data-instrument-drag data-export-ignore title={`جابه‌جایی ${labels[kind]}`} aria-label={`جابه‌جایی ${labels[kind]}`}><Move size={16} /></button>
       {kind !== "cuisenaire" && kind !== "text" && <div className="board-instrument__head"><strong>{labels[kind]}</strong><span className="board-instrument__hint">{kind === "cube" ? "دوبارکلیک" : ""}</span></div>}
       <div className="board-instrument__visual-stage">
         <div ref={visualRef} className="board-instrument__rotating-visual" style={{ transform: `rotate(${rotation}deg)` }}>

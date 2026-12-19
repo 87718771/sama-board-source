@@ -1,0 +1,83 @@
+"""Run with: python3 tests/test_instrument_movement.py (local Vite server on port 3000)."""
+from playwright.sync_api import sync_playwright
+
+URL = "http://127.0.0.1:3000/samasarv"
+TOOLS = [
+    ("خط‌کش زیبا", "ruler"),
+    ("نقاله", "protractor"),
+    ("گونیا ۴۵–۴۵–۹۰", "triangle"),
+    ("گونیا ۳۰–۶۰–۹۰", "triangle3060"),
+    ("پرگار", "compass"),
+    ("محور اعداد", "numberLine"),
+    ("اشکال الگو", "pattern"),
+    ("مجموعه شکل‌ها", "shapes"),
+    ("مکعب سه‌بعدی", "cube"),
+    ("فقط هزارگان", "cuisenaire"),
+    ("یکان و دهگان", "placeValue"),
+    ("متن با فونت بی‌کودک", "text"),
+    ("تقسیم چکشی", "division"),
+    ("ساعت آموزشی تعاملی", "clock"),
+    ("کسر تصویری", "fraction"),
+]
+
+
+def coords(locator):
+    return locator.evaluate("el => [el.style.left, el.style.top]")
+
+
+def add_tool(page, label):
+    picker = page.locator(".whiteboard-instrument-list")
+    if not picker.is_visible():
+        page.locator(".whiteboard-app-tool--instruments").click()
+    page.locator(".whiteboard-instrument-list").get_by_role("button", name=label, exact=True).click()
+
+
+def drag_grip(page, item, dx=30, dy=20):
+    grip = item.get_by_role("button", name=f"جابه‌جایی {item.get_attribute('aria-label')}", exact=True)
+    # Hover reveals controls on desktop; the grip itself remains part of the instrument.
+    item.hover()
+    page.wait_for_timeout(60)
+    assert grip.is_visible(), f"move grip not visible for {item.get_attribute('data-instrument-kind')}"
+    box = grip.bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    before = coords(item)
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + dx, y + dy, steps=8)
+    page.mouse.up()
+    page.wait_for_timeout(100)
+    after = coords(item)
+    assert before != after, f"move grip did not move {item.get_attribute('data-instrument-kind')}"
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path="/usr/bin/chromium", headless=True, args=["--no-sandbox"])
+    page = browser.new_page(viewport={"width": 1440, "height": 1000})
+    page.goto(URL)
+    page.wait_for_selector(".whiteboard-canvas")
+
+    for label, kind in TOOLS:
+        add_tool(page, label)
+        item = page.locator(f'[data-instrument-kind="{kind}"]').last
+        item.wait_for()
+        drag_grip(page, item)
+        if kind == "fraction":
+            first_piece = item.locator(".fraction-instrument__circle [role=button]").first
+            initial = first_piece.get_attribute("aria-pressed")
+            first_piece.click()
+            assert first_piece.get_attribute("aria-pressed") != initial, "fraction click interaction was blocked by drag handling"
+        if kind == "cuisenaire":
+            blocks = item.locator(".base-ten-block")
+            initial_count = blocks.count()
+            blocks.first.dblclick()
+            page.wait_for_timeout(80)
+            assert blocks.count() > initial_count, "Cuisenaire block expansion stopped working"
+        item.get_by_role("button", name=f"حذف {item.get_attribute('aria-label')}", exact=True).click()
+        print(f"PASS drag grip: {kind}", flush=True)
+
+    # On desktop, grips hide when the pointer leaves the instrument.
+    page.mouse.move(8, 8)
+    page.wait_for_timeout(1200)
+    assert page.locator(".board-instrument__move-handle:visible").count() == 0
+    browser.close()
+print("All instrument movement checks passed.")

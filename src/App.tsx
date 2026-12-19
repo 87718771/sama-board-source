@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { WhiteboardPage } from "./pages/WhiteboardPage";
+import { publicAssetUrl } from "./lib/publicAssetUrl";
 
 const ToolPage = lazy(() => import("./pages/ToolPage").then((module) => ({ default: module.ToolPage })));
 
@@ -36,8 +37,19 @@ function ScrollManager() {
 }
 
 export default function App() {
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--sama-emblem-background",
+      `url("${publicAssetUrl("images/sama-sarvestan-emblem.png")}")`,
+    );
+
+    return () => {
+      document.documentElement.style.removeProperty("--sama-emblem-background");
+    };
+  }, []);
+
   return (
-    <BrowserRouter basename="/sama-board-source">
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <ScrollManager />
       <Suspense fallback={<div className="whiteboard-loading" role="status">در حال بازکردن صفحه…</div>}>
       <Routes>

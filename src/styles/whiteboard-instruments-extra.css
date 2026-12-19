@@ -112,3 +112,60 @@
   .board-instrument--fraction .fraction-instrument__rectangle{height:72px;}
   .board-instrument--fraction .fraction-instrument__settings{gap:5px 4px;padding-inline-start:5px;}
 }
+
+
+/* Unified on-object movement and quiet handles that disappear after use. */
+.board-instrument__move-handle {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 1px solid #fff;
+  border-radius: 7px;
+  background: #6555ce;
+  color: #fff;
+  box-shadow: 0 2px 7px #28354b40;
+  cursor: grab;
+  touch-action: none;
+}
+.board-instrument__move-handle:active { cursor: grabbing; }
+.board-instrument__move-handle,
+.board-instrument__resize,
+.board-instrument__rotate-handle,
+.board-instrument__remove-handle {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .16s ease, visibility .16s ease;
+}
+.board-instrument:hover .board-instrument__move-handle,
+.board-instrument:hover .board-instrument__resize,
+.board-instrument:hover .board-instrument__rotate-handle,
+.board-instrument:hover .board-instrument__remove-handle,
+.board-instrument.is-handles-visible .board-instrument__move-handle,
+.board-instrument.is-handles-visible .board-instrument__resize,
+.board-instrument.is-handles-visible .board-instrument__rotate-handle,
+.board-instrument.is-handles-visible .board-instrument__remove-handle,
+.board-instrument .board-instrument__move-handle:focus-visible,
+.board-instrument .board-instrument__resize:focus-visible,
+.board-instrument .board-instrument__rotate-handle:focus-visible,
+.board-instrument .board-instrument__remove-handle:focus-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Override the older selected-state visibility rule after its brief reveal period. */
+.board-instrument.is-selected:not(:hover):not(.is-handles-visible) .board-instrument__move-handle,
+.board-instrument.is-selected:not(:hover):not(.is-handles-visible) .board-instrument__resize,
+.board-instrument.is-selected:not(:hover):not(.is-handles-visible) .board-instrument__rotate-handle,
+.board-instrument.is-selected:not(:hover):not(.is-handles-visible) .board-instrument__remove-handle {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}

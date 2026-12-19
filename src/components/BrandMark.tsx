@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { publicAssetUrl } from "../lib/publicAssetUrl";
 
 type BrandMarkProps = {
   compact?: boolean;
@@ -8,7 +9,7 @@ type BrandMarkProps = {
 function BrandVisual({ compact = false }: { compact?: boolean }) {
   return (
     <span className={`brand-mark ${compact ? "brand-mark--compact" : ""}`}>
-      <span className="brand-mark__icon" aria-hidden="true"><img src="/images/sama-sarvestan-emblem.png" alt="" /></span>
+      <span className="brand-mark__icon" aria-hidden="true"><img src={publicAssetUrl("images/sama-sarvestan-emblem.png")} alt="" /></span>
       <span className="brand-mark__words">
         <span className="brand-mark__title">تخته هوشمند</span>
         <span className="brand-mark__subtitle">ریاضی دبستان</span>

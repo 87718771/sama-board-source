@@ -17,6 +17,7 @@ with sync_playwright() as p:
     assert fraction.locator('.fraction-instrument__circle path').count() == 4
     circle = fraction.locator('.fraction-instrument__circle')
     circle_before = circle.bounding_box()
+    fraction.hover()
     grip = fraction.locator('.board-instrument__resize').bounding_box()
     assert abs(grip['x'] + grip['width'] - (circle_before['x'] + circle_before['width'])) < 70, 'fraction grip should sit beside its visible diagram'
     x, y = grip['x'] + grip['width']/2, grip['y'] + grip['height']/2
@@ -39,6 +40,7 @@ with sync_playwright() as p:
     assert 'vertical' in fraction.locator('.fraction-instrument__rectangle').get_attribute('class')
     rectangle = fraction.locator('.fraction-instrument__rectangle')
     rectangle_before = rectangle.bounding_box()
+    fraction.hover()
     grip = fraction.locator('.board-instrument__resize').bounding_box()
     x, y = grip['x'] + grip['width']/2, grip['y'] + grip['height']/2
     page.mouse.move(x, y); page.mouse.down(); page.mouse.move(x+35, y+35, steps=8); page.mouse.up()
@@ -47,7 +49,12 @@ with sync_playwright() as p:
     page.get_by_role('button', name='تکثیر وسیله انتخاب‌شده', exact=True).click()
     assert page.locator('[data-instrument-kind="fraction"]').count() == 2
     assert page.locator('.board-instrument__duplicate-button').count() == 0
+    page.mouse.move(20, 20)
+    page.wait_for_timeout(1200)
     assert page.locator('.board-instrument__remove-handle').nth(0).evaluate("el => getComputedStyle(el).visibility") == 'hidden'
+    assert page.locator('.board-instrument__remove-handle').nth(1).evaluate("el => getComputedStyle(el).visibility") == 'hidden'
+    page.locator('[data-instrument-kind="fraction"]').nth(1).hover()
+    page.wait_for_timeout(200)
     assert page.locator('.board-instrument__remove-handle').nth(1).evaluate("el => getComputedStyle(el).visibility") == 'visible'
 
     page.locator('.whiteboard-app-tool--instruments').click()

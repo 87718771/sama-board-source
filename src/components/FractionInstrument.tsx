@@ -50,7 +50,7 @@ export function FractionInstrument({ model, numerator, denominator, filled, colo
       <button type="button" className={model === "rectangle" ? "is-active" : ""} aria-pressed={model === "rectangle"} onClick={() => onChange({ model: "rectangle" })}>مستطیلی</button>
     </div>
     <div className="fraction-instrument__diagram">
-      {model === "circle" ? <svg className="fraction-instrument__circle" viewBox="0 0 200 200" role="group" aria-label={`نمایش ${fa(filledSet.size)} از ${fa(denominator)} قسمت رنگ‌شده`}>
+      {model === "circle" ? <svg className="fraction-instrument__circle" data-instrument-no-drag viewBox="0 0 200 200" role="group" aria-label={`نمایش ${fa(filledSet.size)} از ${fa(denominator)} قسمت رنگ‌شده`}>
         <circle cx="100" cy="100" r="84" fill="#fff" stroke="#334155" strokeWidth="2" />{wedges}
       </svg> : <div className={`fraction-instrument__rectangle fraction-instrument__rectangle--${orientation}`} style={{ "--fraction-parts": denominator } as CSSProperties} role="group" aria-label={`نمایش ${fa(filledSet.size)} از ${fa(denominator)} قسمت رنگ‌شده`}>
         {Array.from({ length: denominator }, (_, index) => <button type="button" key={index} aria-label={`قسمت ${fa(index + 1)}`} aria-pressed={filledSet.has(index)} onClick={() => toggle(index)} style={{ backgroundColor: filledSet.has(index) ? color : "#fff" }} />)}

@@ -77,6 +77,7 @@ with sync_playwright() as p:
                 set_range(item.get_by_label('زاویه نقاله'), angle)
                 page.wait_for_timeout(50)
                 assert item.locator('.board-instrument__angle-control output').inner_text() == str(angle).translate(str.maketrans('0123456789','۰۱۲۳۴۵۶۷۸۹'))+'°'
+        item.hover()
         item.get_by_role('button',name=f'حذف {name}',exact=True).click()
         print('PASS desktop', kind, flush=True)
     page.locator('.whiteboard-app-tool--instruments').click()
@@ -86,6 +87,7 @@ with sync_playwright() as p:
         table = item.locator(f'.instrument-placevalue--{model}')
         assert table.locator('.placevalue-cell').count() == cells, f'{model} column count'
         assert table.locator('.placevalue-cell').first.locator('strong').inner_text() == ('صدگان' if cells > 2 else 'دهگان')
+        item.hover()
         item.get_by_role('button', name='حذف جدول ارزش مکانی', exact=True).click()
         page.locator('.whiteboard-app-tool--instruments').click()
     print('PASS place-value models from ones/tens through billions', flush=True)
