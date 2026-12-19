@@ -6,7 +6,7 @@ import tempfile
 import zlib
 from playwright.sync_api import sync_playwright, expect
 
-URL = os.getenv('BOARD_TEST_URL', 'http://127.0.0.1:3000/samasarv')
+URL = os.getenv('BOARD_TEST_URL', 'http://127.0.0.1:3000/sama-board-source/samasarv')
 
 def ready(page):
     page.goto(URL)

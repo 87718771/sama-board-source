@@ -1,7 +1,7 @@
 """Run with: python3 tests/test_instrument_movement.py (local Vite server on port 3000)."""
 from playwright.sync_api import sync_playwright
 
-URL = "http://127.0.0.1:3000/samasarv"
+URL = "http://127.0.0.1:3000/sama-board-source/samasarv"
 TOOLS = [
     ("خط‌کش زیبا", "ruler"),
     ("نقاله", "protractor"),
@@ -50,6 +50,17 @@ def drag_grip(page, item, dx=30, dy=20):
     assert before != after, f"move grip did not move {item.get_attribute('data-instrument-kind')}"
 
 
+def assert_grips_on_visual(item, kind):
+    anchor = item.locator(".fraction-instrument__graphic" if kind == "fraction" else ".board-instrument__rotating-visual").bounding_box()
+    for name in ("move-handle", "resize", "rotate-handle", "remove-handle"):
+        grip = item.locator(f".board-instrument__{name}")
+        box = grip.bounding_box()
+        assert box, f"missing {name} for {kind}"
+        assert box["x"] >= anchor["x"] - 1 and box["y"] >= anchor["y"] - 1, f"{kind} {name} starts outside its figure"
+        assert box["x"] + box["width"] <= anchor["x"] + anchor["width"] + 1, f"{kind} {name} extends beyond its figure"
+        assert box["y"] + box["height"] <= anchor["y"] + anchor["height"] + 1, f"{kind} {name} extends beyond its figure"
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/chromium", headless=True, args=["--no-sandbox"])
     page = browser.new_page(viewport={"width": 1440, "height": 1000})
@@ -60,12 +71,18 @@ with sync_playwright() as p:
         add_tool(page, label)
         item = page.locator(f'[data-instrument-kind="{kind}"]').last
         item.wait_for()
+        item.hover()
+        assert_grips_on_visual(item, kind)
         drag_grip(page, item)
         if kind == "fraction":
             first_piece = item.locator(".fraction-instrument__circle [role=button]").first
             initial = first_piece.get_attribute("aria-pressed")
             first_piece.click()
             assert first_piece.get_attribute("aria-pressed") != initial, "fraction click interaction was blocked by drag handling"
+            item.get_by_role("button", name="مستطیلی").click()
+            rectangle_piece = item.locator(".fraction-instrument__rectangle button").first
+            rectangle_piece.click()
+            assert rectangle_piece.get_attribute("aria-pressed") == "true", "fraction rectangle segment interaction stopped working"
         if kind == "cuisenaire":
             blocks = item.locator(".base-ten-block")
             initial_count = blocks.count()

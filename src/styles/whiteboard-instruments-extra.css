@@ -78,6 +78,62 @@
 @media(max-width:560px){.board-instrument--clock,.board-instrument--fraction{min-width:238px;}.interactive-clock{width:min(204px,100%);}.fraction-instrument{padding:6px;}.fraction-instrument__circle{width:154px;}.fraction-instrument__rectangle{height:72px;}}
 @media(prefers-reduced-motion:reduce){.board-instrument__rotate-handle,.board-instrument__resize{transition:none;}}
 
+/* Compact controls are overlaid on the actual drawing/card, not its outer card. */
+.board-instrument__move-handle,.board-instrument__resize,.board-instrument__rotate-handle,.board-instrument__remove-handle{
+  z-index:7;width:20px;height:20px;border:1px solid #ffffffc9;border-radius:50%;
+  box-shadow:0 1px 4px #28354b38;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .16s ease,visibility .16s ease,background-color .16s ease;
+}
+.board-instrument__move-handle{left:3px;top:3px;right:auto;bottom:auto;padding:0;background:#6555cedd;color:#fff;cursor:grab;}
+.board-instrument__move-handle:active{cursor:grabbing;}
+.board-instrument__remove-handle{right:3px;top:3px;left:auto;bottom:auto;background:#cb5676e8;color:#fff;}
+.board-instrument__rotate-handle{right:26px;top:3px;left:auto;bottom:auto;background:#6555cedd;color:#fff;cursor:grab;touch-action:none;}
+.board-instrument__rotate-handle:active{cursor:grabbing;}
+.board-instrument__resize{right:3px;bottom:3px;left:auto;top:auto;border-radius:50%;background:#6555cedd;color:#fff;cursor:nwse-resize;touch-action:none;}
+.board-instrument__resize:after{right:5px;bottom:5px;width:6px;height:6px;border-width:1.5px;}
+.board-instrument__move-handle,.board-instrument__resize,.board-instrument__rotate-handle,.board-instrument__remove-handle{transform:rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--cuisenaire .board-instrument__resize,.board-instrument--cuisenaire .board-instrument__rotate-handle{background:#d96827e8;}
+
+/* Geometry silhouettes: place each grip on the outline or inside the drawn shape. */
+.board-instrument--protractor .board-instrument__move-handle{left:20%;top:74%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--protractor .board-instrument__remove-handle{left:39%;top:35%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--protractor .board-instrument__rotate-handle{left:61%;top:35%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--protractor .board-instrument__resize{left:80%;top:74%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--triangle .board-instrument__move-handle{left:24%;top:78%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--triangle .board-instrument__remove-handle{left:29%;top:27%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--triangle .board-instrument__rotate-handle{left:68%;top:78%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--triangle .board-instrument__resize{left:50%;top:55%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--triangle3060 .board-instrument__move-handle{left:16%;top:78%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--triangle3060 .board-instrument__remove-handle{left:20%;top:40%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--triangle3060 .board-instrument__rotate-handle{left:68%;top:78%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--triangle3060 .board-instrument__resize{left:42%;top:55%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--compass .board-instrument__move-handle{left:34%;top:57%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--compass .board-instrument__remove-handle{left:50%;top:15%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--compass .board-instrument__rotate-handle{left:66%;top:57%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--compass .board-instrument__resize{left:50%;top:82%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+
+/* The dial occupies the upper half of the clock panel. */
+.board-instrument--clock .board-instrument__move-handle{left:24%;top:26%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--clock .board-instrument__remove-handle{left:50%;top:3%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--clock .board-instrument__rotate-handle{left:76%;top:26%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--clock .board-instrument__resize{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+
+/* Cuisenaire grips sit on the colored block surface, never in the outer card gap. */
+.board-instrument--cuisenaire .board-instrument__move-handle{left:18%;top:24%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--cuisenaire .board-instrument__remove-handle{left:82%;top:24%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--cuisenaire .board-instrument__rotate-handle{left:18%;top:76%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--cuisenaire .board-instrument__resize{left:82%;top:76%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+
+/* For fractions, all four grips are children of this exact figure wrapper. */
+.fraction-instrument__graphic{position:relative;display:grid;place-items:center;width:100%;min-width:0;}
+.fraction-instrument__graphic .board-instrument__move-handle{left:2px;top:2px;right:auto;bottom:auto;}
+.fraction-instrument__graphic .board-instrument__remove-handle{right:2px;top:2px;left:auto;bottom:auto;}
+.fraction-instrument__graphic .board-instrument__rotate-handle{right:25px;top:2px;left:auto;bottom:auto;}
+.fraction-instrument__graphic .board-instrument__resize{right:2px;bottom:2px;left:auto;top:auto;}
+.fraction-instrument__diagram .fraction-instrument__graphic{grid-area:1/1;}
+.fraction-instrument__diagram .fraction-instrument__value{grid-area:2/1;}
+.fraction-instrument__diagram .board-instrument__resize{right:2px;bottom:2px;}
+
 
 /* Keep manipulation grips on the rotating object itself, not on stage padding. */
 .board-instrument__rotating-visual{position:relative;}
@@ -169,3 +225,24 @@
   visibility: hidden;
   pointer-events: none;
 }
+
+
+/* Final precedence: compact, readable grips stay fully on the real figure. */
+.board-instrument__move-handle,.board-instrument__resize,.board-instrument__rotate-handle,.board-instrument__remove-handle{width:20px;height:20px;border-radius:50%;z-index:9;}
+.board-instrument__move-handle{left:3px;top:3px;right:auto;bottom:auto;}
+.board-instrument__remove-handle{right:3px;top:3px;left:auto;bottom:auto;}
+.board-instrument__rotate-handle{right:26px;top:3px;left:auto;bottom:auto;}
+.board-instrument__resize{right:3px;bottom:3px;left:auto;top:auto;}
+.board-instrument--numberLine .board-instrument__move-handle{left:1px;top:50%;right:auto;bottom:auto;transform:translateY(-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.board-instrument--numberLine .board-instrument__rotate-handle{right:26px;top:1px;left:auto;bottom:auto;}
+.board-instrument--numberLine .board-instrument__remove-handle{right:1px;top:1px;left:auto;bottom:auto;}
+.board-instrument--numberLine .board-instrument__resize{right:1px;bottom:1px;left:auto;top:auto;}
+.fraction-instrument__graphic .board-instrument__move-handle,.fraction-instrument__graphic .board-instrument__resize,.fraction-instrument__graphic .board-instrument__rotate-handle,.fraction-instrument__graphic .board-instrument__remove-handle{width:20px;height:20px;}
+.fraction-instrument__graphic--circle .board-instrument__move-handle{left:8%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.fraction-instrument__graphic--circle .board-instrument__rotate-handle{left:50%;top:8%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.fraction-instrument__graphic--circle .board-instrument__remove-handle{left:92%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.fraction-instrument__graphic--circle .board-instrument__resize{left:50%;top:92%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(var(--instrument-control-counter-rotation,0deg));}
+.fraction-instrument__graphic--rectangle .board-instrument__move-handle{left:2px;top:2px;right:auto;bottom:auto;}
+.fraction-instrument__graphic--rectangle .board-instrument__rotate-handle{right:25px;top:2px;left:auto;bottom:auto;}
+.fraction-instrument__graphic--rectangle .board-instrument__remove-handle{right:2px;top:2px;left:auto;bottom:auto;}
+.fraction-instrument__graphic--rectangle .board-instrument__resize{right:2px;bottom:2px;left:auto;top:auto;}

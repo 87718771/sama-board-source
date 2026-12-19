@@ -1,7 +1,7 @@
 """Run with: python3 tests/test_new_board_tools.py (Vite dev server on port 3000)."""
 from playwright.sync_api import sync_playwright
 
-URL = 'http://127.0.0.1:3000/samasarv'
+URL = 'http://127.0.0.1:3000/sama-board-source/samasarv'
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path='/usr/bin/chromium', headless=True, args=['--no-sandbox'])

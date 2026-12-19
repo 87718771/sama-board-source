@@ -2,7 +2,7 @@
 import math
 from playwright.sync_api import sync_playwright
 
-URL = 'http://127.0.0.1:3000/samasarv'
+URL = 'http://127.0.0.1:3000/sama-board-source/samasarv'
 
 def add(page, name):
     page.locator('.whiteboard-app-tool--instruments').click()
@@ -24,8 +24,19 @@ def drag_mouse(page, handle, dx, dy):
     x, y = box['x'] + box['width']/2, box['y'] + box['height']/2
     page.mouse.move(x, y)
     page.mouse.down()
-    page.mouse.move(x+dx, y+dy, steps=12)
+    page.mouse.move(x+dx,y+dy,steps=12)
     page.mouse.up()
+
+def shrink_mouse(page, item, handle, distance=30):
+    item.hover()
+    page.wait_for_timeout(120)
+    grip = handle.bounding_box()
+    visual = item.locator('.board-instrument__rotating-visual').bounding_box()
+    x, y = grip['x'] + grip['width']/2, grip['y'] + grip['height']/2
+    cx, cy = visual['x'] + visual['width']/2, visual['y'] + visual['height']/2
+    radius = math.hypot(cx-x, cy-y) or 1
+    dx, dy = (cx-x)/radius*distance, (cy-y)/radius*distance
+    page.mouse.move(x,y); page.mouse.down(); page.mouse.move(x+dx,y+dy,steps=12); page.mouse.up()
 
 def style_scale(item):
     return item.evaluate("el => Number(el.style.transform.match(/scale\\(([^)]+)\\)/)[1])")
@@ -54,7 +65,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(100)
         assert style_scale(item) > before, f'{kind} mouse enlargement failed'
         before = style_scale(item)
-        drag_mouse(page, item.locator('.board-instrument__resize'), -25, -20)
+        shrink_mouse(page, item, item.locator('.board-instrument__resize'))
         page.wait_for_timeout(100)
         assert style_scale(item) < before, f'{kind} mouse shrinking failed'
         assert item.locator('.board-instrument__controls').count() == 0
