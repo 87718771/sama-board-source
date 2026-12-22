@@ -1,0 +1,92 @@
+"""Browser acceptance checks for the interactive symmetry lab. Vite must run on port 3000."""
+from playwright.sync_api import sync_playwright
+
+URL = "http://127.0.0.1:3000/sama-board-source/tool/symmetry-lab"
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path="/usr/bin/chromium", headless=True, args=["--no-sandbox"])
+    page = browser.new_page(viewport={"width": 1440, "height": 1000})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(URL, wait_until="networkidle")
+    page.wait_for_selector(".symmetry-workbench")
+    assert page.locator(".symmetry-gradebar button").count() == 6
+    assert page.locator(".symmetry-tabs button").count() == 7
+
+    # Live mirror drawing, freehand and straight-line modes, shape selection and proportional scaling.
+    board = page.locator("svg.symmetry-board")
+    page.get_by_role("button", name="رسم آزاد", exact=True).click()
+    box = board.bounding_box(); assert box
+    start_x, start_y = box["x"] + box["width"] * .12, box["y"] + box["height"] * .62
+    page.mouse.move(start_x, start_y); page.mouse.down()
+    page.mouse.move(start_x + 30, start_y - 35, steps=6); page.mouse.up()
+    assert board.locator("g:not(.symmetry-shape) path").count() == 2, "original and mirrored drawing should both render"
+    page.get_by_role("button", name="خط مستقیم", exact=True).click()
+    page.mouse.move(start_x, start_y); page.mouse.down(); page.mouse.move(start_x + 50, start_y, steps=5); page.mouse.up()
+    assert board.locator("g:not(.symmetry-shape) path").count() == 4
+    page.get_by_role("button", name="پاک‌کن", exact=True).click()
+    page.mouse.click(start_x + 25, start_y)
+    assert board.locator("g:not(.symmetry-shape) path").count() == 2, "eraser should remove the stroke touched, not an unrelated last object"
+    page.get_by_role("button", name="برگشت", exact=True).click()
+    assert board.locator("g:not(.symmetry-shape) path").count() == 4
+    page.get_by_role("button", name="انتخاب", exact=True).click()
+    page.get_by_label("انتخاب شکل").select_option("4")
+    shape = board.locator(".symmetry-shape")
+    before = shape.get_attribute("transform")
+    bb = shape.bounding_box(); assert bb
+    page.mouse.move(bb["x"] + bb["width"] * .4, bb["y"] + bb["height"] / 2)
+    page.mouse.down(); page.mouse.move(bb["x"] + bb["width"] * .4 + 18, bb["y"] + bb["height"] / 2 + 12, steps=5); page.mouse.up()
+    assert shape.get_attribute("transform") != before, "select tool should move the shape"
+    page.get_by_role("slider", name="اندازه شکل").evaluate("el => { const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; s.call(el,'1.35'); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }")
+
+    # All six grades are selectable; grade six exposes the dedicated central-symmetry activity.
+    for i in range(6):
+        page.locator(".symmetry-gradebar button").nth(i).click()
+    page.locator(".symmetry-tabs button").nth(5).click()
+    assert "تقارن مرکزی" in page.locator(".symmetry-stage-heading").inner_text()
+    page.get_by_label("انتخاب شکل").select_option("5")
+    page.get_by_role("slider", name="زاویه دوران").fill("180")
+    page.get_by_role("slider", name="مرکز افقی").fill("50")
+    page.get_by_role("slider", name="مرکز عمودی").fill("50")
+    page.get_by_role("button", name="بررسی پاسخ", exact=True).last.click()
+    assert "منطبق شد" in page.locator(".symmetry-feedback").inner_text()
+
+    # Grade-specific bank has ten questions, instant explanation, scoring and restart.
+    page.locator(".symmetry-gradebar button").nth(2).click()
+    page.locator(".symmetry-tabs button").nth(2).click()
+    for _ in range(4): page.get_by_role("button", name="افزایش تعداد محور", exact=True).click()
+    page.get_by_role("button", name="بررسی شمارش", exact=True).click()
+    assert "۴ محور تقارن" in page.locator(".symmetry-feedback").inner_text()
+    page.locator(".symmetry-tabs button").last.click()
+    assert "از ۱۰" in page.locator(".symmetry-quiz__top").inner_text()
+    page.locator(".symmetry-choices button").first.click()
+    page.get_by_role("button", name="بررسی پاسخ", exact=True).last.click()
+    assert "امتیاز: ۲" in page.locator(".symmetry-quiz__top").inner_text()
+    assert page.locator(".symmetry-feedback").is_visible()
+    page.get_by_role("button", name="سؤال بعدی", exact=True).click()
+    page.locator(".symmetry-tabs button").nth(5).click()
+    assert page.locator(".symmetry-quiz").is_visible(), "each game should present a playable challenge"
+    page.wait_for_timeout(500)
+    page.reload(wait_until="networkidle")
+    assert page.locator(".symmetry-gradebar button.is-active").inner_text().startswith("پایه ۳")
+    assert page.locator(".symmetry-board g:not(.symmetry-shape) path").count() >= 4, "drawing should restore from local storage"
+
+    # Responsive touch surface and no horizontal page overflow.
+    mobile = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    mobile.on("pageerror", lambda error: errors.append(str(error)))
+    mobile.goto(URL, wait_until="networkidle")
+    mobile.wait_for_selector(".symmetry-board")
+    assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "mobile page must not overflow horizontally"
+    assert mobile.locator(".symmetry-gradebar button").count() == 6
+    mobile.locator("svg.symmetry-board").scroll_into_view_if_needed()
+    mobile.wait_for_timeout(100)
+    mb = mobile.locator("svg.symmetry-board").bounding_box(); assert mb
+    tx, ty = mb["x"] + mb["width"] * .12, mb["y"] + mb["height"] * .45
+    cdp = mobile.context.new_cdp_session(mobile)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": tx, "y": ty}]})
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": tx + 20, "y": ty - 20}]})
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    assert mobile.locator(".symmetry-board g:not(.symmetry-shape) path").count() == 2, "touch should create both original and mirrored paths"
+    assert not errors, errors
+    browser.close()
+print("PASS six grades, exact live mirror drawing, freehand/line tools, shape drag/scale, 180° central symmetry, graded quiz/game feedback and responsive mobile layout.")

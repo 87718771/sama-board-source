@@ -12,6 +12,7 @@ import {
   Download,
   Eraser,
   Expand,
+  Grid3X3,
   Save,
   Image as ImageIcon,
   LockKeyhole,
@@ -377,6 +378,9 @@ export function WhiteboardPage() {
       fractionFilled: kind === "fraction" ? [0] : undefined,
       fractionColor: kind === "fraction" ? "#6b58c9" : undefined,
       fractionOrientation: kind === "fraction" ? "horizontal" : undefined,
+      rulerOrientation: kind === "rulerCm" || kind === "rulerMm" ? "horizontal" : undefined,
+      rulerLocked: kind === "rulerCm" || kind === "rulerMm" ? false : undefined,
+      rulerVisible: kind === "rulerCm" || kind === "rulerMm" ? true : undefined,
     });
     const added = kind === "cuisenaire"
       ? [makeInstrument(`level-${cuisenaireValue ?? 1}`, offset, [cuisenaireValue ?? 1])]
@@ -385,7 +389,7 @@ export function WhiteboardPage() {
     setSelectedInstrumentId(added[0].id);
     setInstrumentsOpen(false);
     setMode("pointer");
-    const names: Record<InstrumentKind, string> = { ruler: "خط‌کش", protractor: "نقاله", triangle: "گونیا ۴۵–۴۵–۹۰", triangle3060: "گونیا ۳۰–۶۰–۹۰", compass: "پرگار", numberLine: "محور اعداد", pattern: "الگوی شکل‌ها", shapes: "مجموعه شکل‌ها", cube: "مکعب سه‌بعدی", cuisenaire: `کوییزنر ${cuisenaireValue ? cuisenaireValue.toLocaleString("fa-IR") : ""}`, placeValue: "جدول ارزش مکانی", text: "متن", division: "تقسیم چکشی", clock: "ساعت آموزشی", fraction: "کسر تصویری" };
+    const names: Record<InstrumentKind, string> = { ruler: "خط‌کش", rulerCm: "خط‌کش سانتی‌متری", rulerMm: "خط‌کش میلی‌متری", protractor: "نقاله", triangle: "گونیا ۴۵–۴۵–۹۰", triangle3060: "گونیا ۳۰–۶۰–۹۰", compass: "پرگار", numberLine: "محور اعداد", pattern: "الگوی شکل‌ها", shapes: "مجموعه شکل‌ها", cube: "مکعب سه‌بعدی", cuisenaire: `کوییزنر ${cuisenaireValue ? cuisenaireValue.toLocaleString("fa-IR") : ""}`, placeValue: "جدول ارزش مکانی", text: "متن", division: "تقسیم چکشی", clock: "ساعت آموزشی", fraction: "کسر تصویری" };
     setStatus(`${names[kind]} روی تخته قرار گرفت؛ دستگیره‌های اندازه، چرخش و حذف فقط روی وسیلهٔ انتخاب‌شده دیده می‌شوند`);
   };
 
@@ -436,6 +440,7 @@ export function WhiteboardPage() {
           <button className="whiteboard-app-tool whiteboard-app-tool--text" type="button" onClick={() => addInstrument("text")}><Type size={22} /><span>متن</span></button>
           <button className="whiteboard-app-tool whiteboard-app-tool--book" type="button" onClick={() => pdfInputRef.current?.click()}><BookOpen size={22} /><span>کتاب درسی PDF</span></button>
           <button className={`whiteboard-app-tool whiteboard-app-tool--instruments ${instrumentsOpen ? "is-active" : ""}`} type="button" aria-pressed={instrumentsOpen} onClick={() => setInstrumentsOpen((open) => !open)}><Ruler size={22} /><span>وسایل ترسیم</span></button>
+          <Link className="whiteboard-app-tool whiteboard-app-tool--place-value" to="/tool/place-value-smart" aria-label="باز کردن جدول ارزش مکانی هوشمند"><Grid3X3 size={22} /><span>جدول ارزش مکانی</span></Link>
           <button className="whiteboard-app-tool whiteboard-app-tool--palette" type="button" onClick={() => document.getElementById("whiteboard-color")?.click()}><Palette size={22} /><span>رنگ‌ها</span></button>
           <button className="whiteboard-app-tool whiteboard-app-tool--undo" type="button" onClick={undo} disabled={!history.canUndo} aria-label="برگشت آخرین تغییر" title="Ctrl+Z"><Undo2 size={22} /><span>برگشت</span></button>
           <button className="whiteboard-app-tool whiteboard-app-tool--redo" type="button" onClick={redo} disabled={!history.canRedo} aria-label="اعمال دوباره تغییر" title="Ctrl+Shift+Z"><Redo2 size={22} /><span>دوباره</span></button>
@@ -470,7 +475,8 @@ export function WhiteboardPage() {
             <div className="whiteboard-instrument-panel__head"><div><span className="whiteboard-kicker">وسایل قابل جابه‌جایی</span><h2>ابزار ترسیم</h2></div><button type="button" onClick={() => setInstrumentsOpen(false)} aria-label="بستن وسایل ترسیم"><X size={19} /></button></div>
             <p>با انتخاب هر وسیله، دستگیره‌های کوچک اندازه، چرخش و حذف روی خود آن ظاهر می‌شوند. برای تکثیر، از دکمهٔ «تکثیر» در نوار بالای تخته استفاده کنید. نقاله نیم‌دایره‌ای ۱۸۰ درجه است و بازشدگی پرگار جداگانه تنظیم می‌شود.</p>
             <div className="whiteboard-instrument-list">
-              <button type="button" onClick={() => addInstrument("ruler")}><Ruler size={21} /><span>خط‌کش زیبا</span></button>
+              <button type="button" onClick={() => addInstrument("rulerCm")}><Ruler size={21} /><span>خط‌کش سانتی‌متری دقیق (۲۰ سانتی‌متر)</span></button>
+              <button type="button" onClick={() => addInstrument("rulerMm")}><Ruler size={21} /><span>خط‌کش میلی‌متری دقیق (۲۰۰ میلی‌متر)</span></button>
               <button type="button" onClick={() => addInstrument("protractor")}><Compass size={21} /><span>نقاله</span></button>
               <button type="button" onClick={() => addInstrument("triangle")}><Triangle size={21} /><span>گونیا ۴۵–۴۵–۹۰</span></button>
               <button type="button" onClick={() => addInstrument("triangle3060")}><Triangle size={21} /><span>گونیا ۳۰–۶۰–۹۰</span></button>
@@ -492,6 +498,17 @@ export function WhiteboardPage() {
               <button type="button" onClick={() => addInstrument("fraction")}><Shapes size={21} /><span>کسر تصویری</span></button>
               <div className="place-value-menu" aria-label="مدل‌های جدول ارزش مکانی"><span>جدول ارزش مکانی</span><button type="button" onClick={() => addInstrument("placeValue", "onesTens")}>یکان و دهگان</button><button type="button" onClick={() => addInstrument("placeValue", "hundreds")}>تا صدگان</button><button type="button" onClick={() => addInstrument("placeValue", "thousands")}>تا هزارگان</button><button type="button" onClick={() => addInstrument("placeValue", "millions")}>تا میلیون</button><button type="button" onClick={() => addInstrument("placeValue", "billions")}>تا میلیارد</button></div>
             </div>
+            {instruments.some((item) => item.kind === "rulerCm" || item.kind === "rulerMm") && <div className="ruler-manager" aria-label="مدیریت خط‌کش‌ها">
+              <h3>نمایش خط‌کش‌ها</h3>
+              {instruments.filter((item) => item.kind === "rulerCm" || item.kind === "rulerMm").map((ruler) => {
+                const name = ruler.kind === "rulerCm" ? "خط‌کش سانتی‌متری" : "خط‌کش میلی‌متری";
+                const visible = ruler.rulerVisible !== false;
+                return <div className="ruler-manager__row" key={ruler.id}>
+                  <span>{name}{ruler.rulerLocked ? "؛ قفل" : ""}</span>
+                  <button type="button" aria-label={`${visible ? "مخفی‌کردن" : "نمایش"} ${name}`} onClick={() => updateInstrument(ruler.id, { rulerVisible: !visible })}>{visible ? "مخفی‌کردن" : "نمایش"}</button>
+                </div>;
+              })}
+            </div>}
           </aside>
         )}
 
@@ -502,7 +519,7 @@ export function WhiteboardPage() {
             {boardImages.map((image) => <BoardImage key={image.id} image={image} interactive={mode === "pointer"} onChange={updateBoardImage} onRemove={removeBoardImage} />)}
           </div>
           <div className="whiteboard-instruments-layer" aria-label="وسایل واردشده روی تخته">
-            {instruments.map((instrument) => <BoardInstrument key={instrument.id} instrument={instrument} selected={instrument.id === selectedInstrumentId} onSelect={setSelectedInstrumentId} onChange={updateInstrument} onRemove={removeInstrument} />)}
+            {instruments.filter((instrument) => !((instrument.kind === "rulerCm" || instrument.kind === "rulerMm") && instrument.rulerVisible === false)).map((instrument) => <BoardInstrument key={instrument.id} instrument={instrument} selected={instrument.id === selectedInstrumentId} onSelect={setSelectedInstrumentId} onChange={updateInstrument} onRemove={removeInstrument} />)}
           </div>
           <button className="whiteboard-expand-button" type="button" onClick={toggleFullscreen} aria-label="باز کردن بوم در حالت تمام صفحه"><Expand size={20} /></button>
           <span className="whiteboard-canvas__hint" aria-live="polite">{status}</span>

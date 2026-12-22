@@ -4,6 +4,8 @@ from playwright.sync_api import sync_playwright
 URL = "http://127.0.0.1:3000/sama-board-source/samasarv"
 TOOLS = [
     ("خط‌کش زیبا", "ruler"),
+    ("خط‌کش سانتی‌متری دقیق (۲۰ سانتی‌متر)", "rulerCm"),
+    ("خط‌کش میلی‌متری دقیق (۲۰۰ میلی‌متر)", "rulerMm"),
     ("نقاله", "protractor"),
     ("گونیا ۴۵–۴۵–۹۰", "triangle"),
     ("گونیا ۳۰–۶۰–۹۰", "triangle3060"),

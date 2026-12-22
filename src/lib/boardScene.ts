@@ -11,7 +11,25 @@ export type BoardScene = {
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const id = (value: unknown) => typeof value === 'string' && value.length > 0 && value.length < 200;
-const kinds = ['ruler', 'protractor', 'triangle', 'triangle3060', 'compass', 'numberLine', 'pattern', 'shapes', 'cube', 'cuisenaire', 'placeValue', 'text', 'division', 'clock', 'fraction'];
+const kinds = ['ruler', 'rulerCm', 'rulerMm', 'protractor', 'triangle', 'triangle3060', 'compass', 'numberLine', 'pattern', 'shapes', 'cube', 'cuisenaire', 'placeValue', 'text', 'division', 'clock', 'fraction'];
+const precisionRulers = new Set(['rulerCm', 'rulerMm']);
+
+function validRulerState(tool: Record<string, unknown>) {
+  const isPrecisionRuler = precisionRulers.has(String(tool.kind));
+  const fields = ['rulerCalibrationScale', 'rulerCalibrationWidth', 'rulerCalibrationHeight', 'rulerCalibrationMeasuredMm', 'rulerCalibrationOrientation'];
+  const hasCalibration = fields.some((field) => tool[field] !== undefined);
+  if (!isPrecisionRuler) return fields.every((field) => tool[field] === undefined) && tool.rulerOrientation === undefined && tool.rulerLocked === undefined && tool.rulerVisible === undefined;
+  if (tool.rulerOrientation !== undefined && tool.rulerOrientation !== 'horizontal' && tool.rulerOrientation !== 'vertical') return false;
+  if (tool.rulerLocked !== undefined && typeof tool.rulerLocked !== 'boolean') return false;
+  if (tool.rulerVisible !== undefined && typeof tool.rulerVisible !== 'boolean') return false;
+  if (!hasCalibration) return true;
+  return fields.every((field) => tool[field] !== undefined)
+    && finite(tool.rulerCalibrationScale) && tool.rulerCalibrationScale >= .55 && tool.rulerCalibrationScale <= 3.25
+    && finite(tool.rulerCalibrationWidth) && tool.rulerCalibrationWidth >= 1 && tool.rulerCalibrationWidth <= 100000
+    && finite(tool.rulerCalibrationHeight) && tool.rulerCalibrationHeight >= 1 && tool.rulerCalibrationHeight <= 100000
+    && finite(tool.rulerCalibrationMeasuredMm) && tool.rulerCalibrationMeasuredMm >= 10 && tool.rulerCalibrationMeasuredMm <= 1000
+    && (tool.rulerCalibrationOrientation === 'horizontal' || tool.rulerCalibrationOrientation === 'vertical');
+}
 
 /** Accept only the versioned local scene format, not arbitrary JSON files. */
 export function isBoardScene(value: unknown): value is BoardScene {
@@ -22,6 +40,7 @@ export function isBoardScene(value: unknown): value is BoardScene {
     && (image.aspectRatio === undefined || (finite(image.aspectRatio) && image.aspectRatio > 0)))) return false;
   return value.instruments.every(tool => object(tool) && id(tool.id) && typeof tool.kind === 'string' && kinds.includes(tool.kind)
     && [tool.x, tool.y, tool.scale, tool.rotation].every(finite) && Number(tool.scale) > 0
+    && validRulerState(tool)
     && (tool.cuisenaireBlocks === undefined || (Array.isArray(tool.cuisenaireBlocks) && tool.cuisenaireBlocks.length <= 2000 && tool.cuisenaireBlocks.every(block => [1, 10, 100, 1000].includes(block))))
     && (tool.text === undefined || (typeof tool.text === 'string' && tool.text.length <= 5000))
     && (tool.fontSize === undefined || (finite(tool.fontSize) && tool.fontSize >= 12 && tool.fontSize <= 96))

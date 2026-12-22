@@ -1,0 +1,119 @@
+/* خط‌کش‌های دقیق: خطوط SVG و عددها متناسب با هم بزرگ و کوچک می‌شوند. */
+.board-instrument--rulerCm,
+.board-instrument--rulerMm {
+  width: max-content;
+  min-width: 0;
+  max-width: calc(100vw - 24px);
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #c79a5e;
+  border-radius: 12px;
+  background: #fffaf0;
+  box-shadow: 0 5px 16px #5b452226;
+  touch-action: none;
+}
+.board-instrument--rulerCm .board-instrument__head,
+.board-instrument--rulerMm .board-instrument__head {
+  width: auto;
+  min-height: 18px;
+  align-self: stretch;
+  justify-content: center;
+  color: #6c4a24;
+  font-size: 11px;
+  pointer-events: none;
+}
+.board-instrument--rulerCm .board-instrument__visual-stage,
+.board-instrument--rulerMm .board-instrument__visual-stage {
+  width: auto;
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.board-instrument--rulerCm .board-instrument__rotating-visual,
+.board-instrument--rulerMm .board-instrument__rotating-visual {
+  width: max-content;
+  overflow: visible;
+}
+.ruler-visual-shell { position: relative; display: block; max-width: calc(100vw - 44px); }
+.ruler-visual-shell--cm,
+.ruler-visual-shell--mm { filter: drop-shadow(0 2px 1px #71472126); }
+.ruler-visual { overflow: visible; user-select: none; }
+.ruler-visual__readout {
+  position: absolute;
+  z-index: 6;
+  top: 2px;
+  inset-inline-end: 6px;
+  padding: 3px 8px;
+  border: 1px solid #e29b92;
+  border-radius: 999px;
+  background: #fffdf7ed;
+  color: #a53c3b;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.ruler-visual__sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.ruler-controls {
+  position: absolute;
+  z-index: 40;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: min(760px, calc(100vw - 40px));
+  padding: 3px 5px;
+  border: 1px solid #ead7b8;
+  border-radius: 8px;
+  background: #fffdf7f2;
+  color: #51422f;
+  font-size: 10px;
+  touch-action: manipulation;
+}
+.board-instrument--rulerCm.is-selected .ruler-controls,
+.board-instrument--rulerCm.is-focused .ruler-controls,
+.board-instrument--rulerMm.is-selected .ruler-controls,
+.board-instrument--rulerMm.is-focused .ruler-controls,
+.board-instrument--rulerCm:hover .ruler-controls,
+.board-instrument--rulerMm:hover .ruler-controls { display: flex; }
+.ruler-controls button {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid #d9c7a7;
+  border-radius: 6px;
+  background: #fff;
+  color: #55422c;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ruler-controls button[aria-pressed="true"] { border-color: #8c6634; background: #f7e5bc; color: #50330f; }
+.ruler-controls button:focus-visible { outline: 2px solid #3574be; outline-offset: 1px; }
+.ruler-controls__status { color: #77592e; font-weight: 800; }
+.board-instrument--rulerCm.is-locked .board-instrument__move-handle,
+.board-instrument--rulerCm.is-locked .board-instrument__resize,
+.board-instrument--rulerCm.is-locked .board-instrument__rotate-handle,
+.board-instrument--rulerMm.is-locked .board-instrument__move-handle,
+.board-instrument--rulerMm.is-locked .board-instrument__resize,
+.board-instrument--rulerMm.is-locked .board-instrument__rotate-handle { display: none; }
+.ruler-manager { display: grid; gap: 7px; margin: 10px 0 4px; padding: 10px; border: 1px solid #e3d8f1; border-radius: 12px; background: #fbf9ff; }
+.ruler-manager h3 { margin: 0; color: #514477; font-size: 13px; }
+.ruler-manager__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px; border-radius: 8px; background: #fff; color: #514477; font-size: 12px; }
+.ruler-manager__row button { min-height: 32px; padding: 4px 9px; border: 1px solid #d8cce8; border-radius: 7px; background: #fff; color: #514477; font: inherit; font-weight: 800; cursor: pointer; }
+@media (max-width: 560px) {
+  .ruler-controls { gap: 3px; max-width: calc(100vw - 28px); font-size: 9px; }
+  .ruler-controls button { min-height: 30px; padding: 3px 5px; }
+  .ruler-manager__row { align-items: flex-start; }
+}

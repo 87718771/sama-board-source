@@ -27,3 +27,21 @@ test('fraction tools and seconds-based clocks are valid saved instruments', () =
   valid.instruments[0].fractionFilled = [8];
   assert.equal(isBoardScene(valid), false);
 });
+
+test('both precision rulers and bounded interactive/calibration state persist in a scene', () => {
+  const valid = scene();
+  valid.instruments = [
+    { id: 'cm-1', kind: 'rulerCm', x: 25, y: 40, scale: 1.25, rotation: 0, compassAngle: 60, rulerOrientation: 'horizontal', rulerLocked: true, rulerVisible: true, rulerCalibrationScale: 1.25, rulerCalibrationWidth: 1440, rulerCalibrationHeight: 1000, rulerCalibrationMeasuredMm: 160, rulerCalibrationOrientation: 'horizontal' },
+    { id: 'mm-1', kind: 'rulerMm', x: 70, y: 55, scale: .85, rotation: 90, compassAngle: 60, rulerOrientation: 'vertical', rulerLocked: false, rulerVisible: false },
+    { id: 'legacy-ruler-1', kind: 'ruler', x: 50, y: 50, scale: 1, rotation: 0, compassAngle: 60 },
+  ];
+  assert.equal(isBoardScene(valid), true);
+  valid.instruments[0].rulerCalibrationMeasuredMm = 0;
+  assert.equal(isBoardScene(valid), false);
+  valid.instruments[0].rulerCalibrationMeasuredMm = 160;
+  valid.instruments[1].rulerOrientation = 'diagonal';
+  assert.equal(isBoardScene(valid), false);
+  valid.instruments[1].rulerOrientation = 'vertical';
+  valid.instruments[2].rulerVisible = false;
+  assert.equal(isBoardScene(valid), false);
+});

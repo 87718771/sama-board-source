@@ -24,6 +24,7 @@ import { GeometryNetsTool } from "./shared/GeometryNetsTool";
 import { GridBoardTool } from "./shared/GridBoardTool";
 import { PenEraserTool } from "./shared/PenEraserTool";
 import { PlaceValueBundlesTool } from "./shared/PlaceValueBundlesTool";
+import { PlaceValueSmartTool } from "./shared/PlaceValueSmartTool";
 import { RulerProtractorTool } from "./shared/RulerProtractorTool";
 import { SymmetryTool } from "./shared/SymmetryTool";
 
@@ -50,6 +51,7 @@ const toolRegistry: Record<string, ComponentType> = {
   "number-line-common": NumberLineTool,
   "abacus-common": AbacusTool,
   "place-value-table": PlaceValueTool,
+  "place-value-smart": PlaceValueSmartTool,
   "place-value-bundles": PlaceValueBundlesTool,
   "symmetry-lab": SymmetryTool,
   "geometry-shapes": GeometryNetsTool,
