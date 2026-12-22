@@ -92,16 +92,9 @@ with sync_playwright() as p:
         item.get_by_role('button',name=f'حذف {name}',exact=True).click()
         print('PASS desktop', kind, flush=True)
     page.locator('.whiteboard-app-tool--instruments').click()
-    for label, model, cells in [('یکان و دهگان', 'onesTens', 2), ('تا صدگان', 'hundreds', 3), ('تا هزارگان', 'thousands', 6), ('تا میلیون', 'millions', 9), ('تا میلیارد', 'billions', 12)]:
-        page.locator('.place-value-menu').get_by_role('button', name=label, exact=True).click()
-        item = page.locator('[data-instrument-kind="placeValue"]').last
-        table = item.locator(f'.instrument-placevalue--{model}')
-        assert table.locator('.placevalue-cell').count() == cells, f'{model} column count'
-        assert table.locator('.placevalue-cell').first.locator('strong').inner_text() == ('صدگان' if cells > 2 else 'دهگان')
-        item.hover()
-        item.get_by_role('button', name='حذف جدول ارزش مکانی', exact=True).click()
-        page.locator('.whiteboard-app-tool--instruments').click()
-    print('PASS place-value models from ones/tens through billions', flush=True)
+    assert page.locator('.place-value-menu').count() == 0, 'legacy place-value tables should not be addable from drawing instruments'
+    assert page.get_by_role('link', name='باز کردن جدول ارزش مکانی هوشمند').is_visible(), 'standalone smart table must remain available'
+    print('PASS legacy place-value table removed from drawing instruments; standalone smart table remains', flush=True)
     assert not errors, errors
     context = browser.new_context(viewport={'width':375,'height':812}, is_mobile=True, has_touch=True)
     mobile = context.new_page()

@@ -496,7 +496,6 @@ export function WhiteboardPage() {
               <button type="button" onClick={() => addInstrument("division")}><Calculator size={21} /><span>تقسیم چکشی</span></button>
               <button type="button" onClick={() => addInstrument("clock")}><Clock3 size={21} /><span>ساعت آموزشی تعاملی</span></button>
               <button type="button" onClick={() => addInstrument("fraction")}><Shapes size={21} /><span>کسر تصویری</span></button>
-              <div className="place-value-menu" aria-label="مدل‌های جدول ارزش مکانی"><span>جدول ارزش مکانی</span><button type="button" onClick={() => addInstrument("placeValue", "onesTens")}>یکان و دهگان</button><button type="button" onClick={() => addInstrument("placeValue", "hundreds")}>تا صدگان</button><button type="button" onClick={() => addInstrument("placeValue", "thousands")}>تا هزارگان</button><button type="button" onClick={() => addInstrument("placeValue", "millions")}>تا میلیون</button><button type="button" onClick={() => addInstrument("placeValue", "billions")}>تا میلیارد</button></div>
             </div>
             {instruments.some((item) => item.kind === "rulerCm" || item.kind === "rulerMm") && <div className="ruler-manager" aria-label="مدیریت خط‌کش‌ها">
               <h3>نمایش خط‌کش‌ها</h3>
