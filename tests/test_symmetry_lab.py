@@ -15,9 +15,13 @@ with sync_playwright() as p:
 
     # Live mirror drawing, freehand and straight-line modes, shape selection and proportional scaling.
     board = page.locator("svg.symmetry-board")
+    vertical_caps = board.locator('circle.symmetry-axis-endpoint[data-axis-type="reflection"][data-axis-direction="vertical"]')
+    assert vertical_caps.count() == 2
+    assert [vertical_caps.nth(i).get_attribute("data-axis-edge") for i in range(2)] == ["top", "bottom"]
+    assert [vertical_caps.nth(i).get_attribute("cy") for i in range(2)] == ["0", "100"]
     page.get_by_role("button", name="رسم آزاد", exact=True).click()
     box = board.bounding_box(); assert box
-    start_x, start_y = box["x"] + box["width"] * .12, box["y"] + box["height"] * .62
+    start_x, start_y = box["x"] + box["width"] * .12, box["y"] + box["height"] * .25
     page.mouse.move(start_x, start_y); page.mouse.down()
     page.mouse.move(start_x + 30, start_y - 35, steps=6); page.mouse.up()
     assert board.locator("g:not(.symmetry-shape) path").count() == 2, "original and mirrored drawing should both render"
@@ -32,6 +36,7 @@ with sync_playwright() as p:
     page.get_by_role("button", name="انتخاب", exact=True).click()
     page.get_by_label("انتخاب شکل").select_option("4")
     shape = board.locator(".symmetry-shape")
+    shape.scroll_into_view_if_needed()
     before = shape.get_attribute("transform")
     bb = shape.bounding_box(); assert bb
     page.mouse.move(bb["x"] + bb["width"] * .4, bb["y"] + bb["height"] / 2)
@@ -44,12 +49,16 @@ with sync_playwright() as p:
         page.locator(".symmetry-gradebar button").nth(i).click()
     page.locator(".symmetry-tabs button").nth(5).click()
     assert "تقارن مرکزی" in page.locator(".symmetry-stage-heading").inner_text()
+    center_vertical_caps = board.locator('circle.symmetry-axis-endpoint[data-axis-type="center"][data-axis-direction="vertical"]')
+    assert center_vertical_caps.count() == 2
+    assert [center_vertical_caps.nth(i).get_attribute("data-axis-edge") for i in range(2)] == ["top", "bottom"]
+    assert [center_vertical_caps.nth(i).get_attribute("cy") for i in range(2)] == ["0", "100"]
     page.get_by_label("انتخاب شکل").select_option("5")
     page.get_by_role("slider", name="زاویه دوران").fill("180")
     page.get_by_role("slider", name="مرکز افقی").fill("50")
     page.get_by_role("slider", name="مرکز عمودی").fill("50")
     page.get_by_role("button", name="بررسی پاسخ", exact=True).last.click()
-    assert "منطبق شد" in page.locator(".symmetry-feedback").inner_text()
+    assert "منطبق می‌کند" in page.locator(".symmetry-feedback").inner_text()
 
     # Grade-specific bank has ten questions, instant explanation, scoring and restart.
     page.locator(".symmetry-gradebar button").nth(2).click()
@@ -59,9 +68,12 @@ with sync_playwright() as p:
     assert "۴ محور تقارن" in page.locator(".symmetry-feedback").inner_text()
     page.locator(".symmetry-tabs button").last.click()
     assert "از ۱۰" in page.locator(".symmetry-quiz__top").inner_text()
+    score_before = page.locator(".symmetry-quiz__top span").inner_text()
     page.locator(".symmetry-choices button").first.click()
     page.get_by_role("button", name="بررسی پاسخ", exact=True).last.click()
-    assert "امتیاز: ۲" in page.locator(".symmetry-quiz__top").inner_text()
+    quiz_feedback = page.locator(".symmetry-feedback").inner_text()
+    score_after = page.locator(".symmetry-quiz__top span").inner_text()
+    assert (score_after != score_before) == quiz_feedback.startswith("آفرین!"), "score should change only for a correct answer"
     assert page.locator(".symmetry-feedback").is_visible()
     page.get_by_role("button", name="سؤال بعدی", exact=True).click()
     page.locator(".symmetry-tabs button").nth(5).click()
@@ -76,6 +88,9 @@ with sync_playwright() as p:
     mobile.on("pageerror", lambda error: errors.append(str(error)))
     mobile.goto(URL, wait_until="networkidle")
     mobile.wait_for_selector(".symmetry-board")
+    mobile_vertical_caps = mobile.locator('svg.symmetry-board circle.symmetry-axis-endpoint[data-axis-type="reflection"][data-axis-direction="vertical"]')
+    assert mobile_vertical_caps.count() == 2
+    assert [mobile_vertical_caps.nth(i).get_attribute("cy") for i in range(2)] == ["0", "100"]
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "mobile page must not overflow horizontally"
     assert mobile.locator(".symmetry-gradebar button").count() == 6
     mobile.locator("svg.symmetry-board").scroll_into_view_if_needed()

@@ -73,6 +73,7 @@ with sync_playwright() as p:
     assert "این نقطه مرکز شکل نیست" in page.locator(".symmetry-feedback").inner_text()
     center_x.fill("50")
     center_y.fill("50")
+    angle.fill("180")
     page.get_by_role("button", name="بررسی پاسخ", exact=True).last.click()
     assert "دوران ۱۸۰ درجه" in page.locator(".symmetry-feedback").inner_text()
 

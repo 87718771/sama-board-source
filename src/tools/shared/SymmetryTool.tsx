@@ -173,8 +173,20 @@ export function SymmetryTool() {
             <rect x="0" y="0" width={axis === "vertical" ? axisPosition : 100} height={axis === "horizontal" ? axisPosition : 100} fill="#a8d9ca" fillOpacity=".38" stroke="#557c70" strokeWidth=".55"/>
             <path d={selectedShape.path} fill="#f6c85f" fillOpacity=".36" stroke="#557c70" strokeWidth=".6" clipPath="url(#symmetry-source-half)"/>
           </g>}
-          {showAxis && section !== "center" && <line x1={axis === "vertical" ? axisPosition : 0} x2={axis === "vertical" ? axisPosition : 100} y1={axis === "vertical" ? 0 : axisPosition} y2={axis === "vertical" ? 100 : axisPosition} stroke="#e04e69" strokeWidth="1.1" strokeDasharray="2 1"/>}
-          {section === "center" && <g><line x1="0" x2="100" y1={center.y} y2={center.y} stroke="#5574be" strokeDasharray="2 2"/><line y1="0" y2="100" x1={center.x} x2={center.x} stroke="#5574be" strokeDasharray="2 2"/><circle cx={center.x} cy={center.y} r="2" fill="#e04e69"/></g>}
+          {showAxis && section !== "center" && <g className="symmetry-board-axis" aria-hidden="true">
+            <line x1={axis === "vertical" ? axisPosition : 0} x2={axis === "vertical" ? axisPosition : 100} y1={axis === "vertical" ? 0 : axisPosition} y2={axis === "vertical" ? 100 : axisPosition} stroke="#e04e69" strokeWidth="1.1" strokeDasharray="2 1"/>
+            <circle className="symmetry-axis-endpoint" data-axis-type="reflection" data-axis-direction={axis} data-axis-edge={axis === "vertical" ? "top" : "left"} cx={axis === "vertical" ? axisPosition : 0} cy={axis === "vertical" ? 0 : axisPosition} r="1.1" fill="#e04e69" stroke="#fffefa" strokeWidth=".4" pointerEvents="none"/>
+            <circle className="symmetry-axis-endpoint" data-axis-type="reflection" data-axis-direction={axis} data-axis-edge={axis === "vertical" ? "bottom" : "right"} cx={axis === "vertical" ? axisPosition : 100} cy={axis === "vertical" ? 100 : axisPosition} r="1.1" fill="#e04e69" stroke="#fffefa" strokeWidth=".4" pointerEvents="none"/>
+          </g>}
+          {section === "center" && <g>
+            <line x1="0" x2="100" y1={center.y} y2={center.y} stroke="#5574be" strokeDasharray="2 2"/>
+            <line y1="0" y2="100" x1={center.x} x2={center.x} stroke="#5574be" strokeDasharray="2 2"/>
+            <circle className="symmetry-axis-endpoint" data-axis-type="center" data-axis-direction="horizontal" data-axis-edge="left" cx="0" cy={center.y} r="1.1" fill="#5574be" stroke="#fffefa" strokeWidth=".4" pointerEvents="none"/>
+            <circle className="symmetry-axis-endpoint" data-axis-type="center" data-axis-direction="horizontal" data-axis-edge="right" cx="100" cy={center.y} r="1.1" fill="#5574be" stroke="#fffefa" strokeWidth=".4" pointerEvents="none"/>
+            <circle className="symmetry-axis-endpoint" data-axis-type="center" data-axis-direction="vertical" data-axis-edge="top" cx={center.x} cy="0" r="1.1" fill="#5574be" stroke="#fffefa" strokeWidth=".4" pointerEvents="none"/>
+            <circle className="symmetry-axis-endpoint" data-axis-type="center" data-axis-direction="vertical" data-axis-edge="bottom" cx={center.x} cy="100" r="1.1" fill="#5574be" stroke="#fffefa" strokeWidth=".4" pointerEvents="none"/>
+            <circle cx={center.x} cy={center.y} r="2" fill="#e04e69"/>
+          </g>}
           {section === "axes" && showKnownAxes && <g className="symmetry-known-axes" aria-label={`محورهای تقارن ${selectedShape.name}`} pointerEvents="none">{knownAxes.map(([x1, y1, x2, y2], i) => <g key={`${x1}-${y1}-${x2}-${y2}-${i}`}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#176fda" strokeWidth="1.05" strokeDasharray="2 1"/><circle cx={(x1 + x2) / 2} cy={(y1 + y2) / 2} r="1.5" fill="#176fda"/></g>)}</g>}
           {livePath.current && <path d={livePath.current} fill="none" stroke={color} strokeWidth={lineWidth} strokeLinecap="round"/>}
         </svg></div>
