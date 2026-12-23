@@ -27,3 +27,21 @@
 @media(max-width:560px){.instrument-cuisenaire--1 .cuisenaire-stage,.instrument-cuisenaire--3 .cuisenaire-stage{gap:1px;padding:5px 7px}.cuisenaire-bundle{gap:1px;padding:2px}}
 
 .board-instrument__resize{position:absolute;right:-9px;bottom:-9px;z-index:2;width:22px;height:22px;border:2px solid #fff;border-radius:6px;background:#6555ce;box-shadow:0 2px 7px #28354b40;cursor:nwse-resize;touch-action:none}.board-instrument__resize:after{position:absolute;right:3px;bottom:3px;width:8px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;content:""}.board-instrument--cuisenaire .board-instrument__resize{background:#e86b24}
+
+
+.whiteboard-learning-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;flex:none;padding:3px 0 5px;direction:rtl}
+.whiteboard-learning-tool{display:flex;direction:rtl;align-items:center;gap:8px;min-width:0;min-height:55px;padding:7px 10px;border:1px solid #e0deed;border-radius:13px;background:linear-gradient(135deg,#fff,#f6f4ff);color:#4f5470;text-decoration:none;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.whiteboard-learning-tool:hover{transform:translateY(-2px);border-color:#bcb4e8;box-shadow:0 5px 12px #28354b17}
+.whiteboard-learning-tool>svg:first-child{flex:none;padding:4px;border-radius:9px;background:#e9e5ff;color:#6555ce;box-sizing:content-box}
+.whiteboard-learning-tool>span{display:flex;min-width:0;flex:1;flex-direction:column;gap:2px}
+.whiteboard-learning-tool strong{overflow:hidden;font-size:.77rem;text-overflow:ellipsis;white-space:nowrap}
+.whiteboard-learning-tool small{overflow:hidden;color:#7f899b;font-size:.62rem;text-overflow:ellipsis;white-space:nowrap}
+.whiteboard-learning-tool>svg:last-child{flex:none;color:#9a91c7}
+.whiteboard-learning-tool--number{background:linear-gradient(135deg,#fffdf4,#fff8e7)}
+.whiteboard-learning-tool--number>svg:first-child{background:#fff0c9;color:#b97b26}
+.whiteboard-learning-tool--symmetry{background:linear-gradient(135deg,#f8f5ff,#f4f0ff)}
+.whiteboard-learning-tool--geometry{background:linear-gradient(135deg,#f2fbf7,#edfaf8)}
+.whiteboard-learning-tool--geometry>svg:first-child{background:#d9f2e9;color:#238875}
+@media(max-width:850px){.whiteboard-learning-tools{gap:5px}.whiteboard-learning-tool{min-height:51px;padding:6px 7px;gap:5px}.whiteboard-learning-tool strong{font-size:.68rem}.whiteboard-learning-tool small{font-size:.55rem}}
+@media(max-width:560px){.whiteboard-learning-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding-block:2px 4px}.whiteboard-learning-tool{min-height:48px;padding:5px 7px;border-radius:11px}.whiteboard-learning-tool>svg:first-child{width:18px;height:18px}.whiteboard-learning-tool>svg:last-child{width:13px;height:13px}.whiteboard-learning-tool strong{font-size:.66rem}.whiteboard-learning-tool small{font-size:.54rem}}
+@media(prefers-reduced-motion:reduce){.whiteboard-learning-tool{transition:none}}

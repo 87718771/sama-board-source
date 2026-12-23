@@ -27,6 +27,7 @@ import {
   ZoomOut,
   Share2,
   Shapes,
+  Target,
   Triangle,
   Type,
   X,
@@ -448,6 +449,13 @@ export function WhiteboardPage() {
           <button className="whiteboard-app-tool whiteboard-app-tool--save" type="button" onClick={saveBackup}><Save size={22} /><span>فایل پشتیبان</span></button>
           <button className="whiteboard-app-tool whiteboard-app-tool--restore" type="button" onClick={() => backupInputRef.current?.click()}><Upload size={22} /><span>بازیابی فایل</span></button>
         </section>
+
+        <nav className="whiteboard-learning-tools" aria-label="مسیرهای آموزش ریاضی">
+          <Link to="/tool/coordinate-plane" className="whiteboard-learning-tool whiteboard-learning-tool--coordinate"><Target size={22} /><span><strong>محور مختصات</strong><small>نقطه، نشانی و تمرین</small></span><ArrowLeft size={16} /></Link>
+          <Link to="/tool/number-line-common" className="whiteboard-learning-tool whiteboard-learning-tool--number"><ArrowLeftRight size={22} /><span><strong>محور اعداد</strong><small>۰ تا ۲۰، با فاصلهٔ بیشتر</small></span><ArrowLeft size={16} /></Link>
+          <Link to="/tool/symmetry-lab" className="whiteboard-learning-tool whiteboard-learning-tool--symmetry"><Compass size={22} /><span><strong>آزمایشگاه تقارن</strong><small>محور، مرکز و بازتاب</small></span><ArrowLeft size={16} /></Link>
+          <Link to="/tool/geometry-shapes" className="whiteboard-learning-tool whiteboard-learning-tool--geometry"><Shapes size={22} /><span><strong>حجم و گسترده‌ها</strong><small>چند شکل و گستردهٔ آن‌ها</small></span><ArrowLeft size={16} /></Link>
+        </nav>
 
         <section className="whiteboard-prompt-row" aria-label="راهنمای بوم">
           <span className="whiteboard-lock"><LockKeyhole size={15} /> قلم: نوشتن روی تصویر</span>

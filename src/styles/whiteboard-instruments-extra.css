@@ -258,3 +258,14 @@
 .fraction-instrument__graphic--rectangle .board-instrument__rotate-handle{right:25px;top:2px;left:auto;bottom:auto;}
 .fraction-instrument__graphic--rectangle .board-instrument__remove-handle{right:2px;top:2px;left:auto;bottom:auto;}
 .fraction-instrument__graphic--rectangle .board-instrument__resize{right:2px;bottom:2px;left:auto;top:auto;}
+
+
+/* محور اعداد بوم: بازهٔ مثبت ۰ تا ۱۰ با فاصلهٔ واضح و مناسب لمس */
+.board-instrument--numberLine{min-width:540px;max-width:min(900px,92vw)}
+.instrument-numberline{position:relative;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));align-items:center;gap:0;width:100%;min-width:510px;height:104px;min-height:104px;padding:4px 20px 0;border:1px solid #d6e5ed;border-radius:17px;background:linear-gradient(135deg,#fffdf5,#eff8ff 60%,#effaf5);color:#3d5d76;font-size:.88rem;overflow:visible}
+.instrument-numberline:before{position:absolute;top:52%;right:19px;left:19px;height:6px;border-radius:99px;background:linear-gradient(90deg,#e9a56d,#819ce1 50%,#5db39b);box-shadow:0 3px 0 #28405a22;content:""}
+.instrument-numberline:after{position:absolute;top:calc(52% - 7px);right:14px;width:17px;height:17px;border-top:4px solid #5db39b;border-right:4px solid #5db39b;content:"";transform:rotate(45deg)}
+.instrument-numberline i{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;align-self:stretch;padding-top:64px;margin:0;color:#496783;font-size:.82rem;font-style:normal;font-weight:900}
+.instrument-numberline i:before{position:absolute;top:calc(52% - 12px);left:50%;width:3px;height:24px;border-radius:3px;background:#8297ae;content:"";transform:translateX(-50%)}
+.instrument-numberline i:nth-child(2n+1):before{top:calc(52% - 17px);height:34px;background:#5d82b1}
+@media(max-width:560px){.board-instrument--numberLine{min-width:500px}.instrument-numberline{min-width:470px;height:90px;min-height:90px;padding-inline:12px;font-size:.75rem}.instrument-numberline:before{right:12px;left:12px}.instrument-numberline:after{right:7px}.instrument-numberline i{padding-top:54px;font-size:.72rem}}

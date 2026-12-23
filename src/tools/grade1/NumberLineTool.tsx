@@ -1,16 +1,28 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toPersianNumber } from "../../data/grades";
 import { numberWord } from "../shared/math";
 import { ToolEquation } from "../shared/ToolControls";
+import "./number-line.css";
 
 const numbers = Array.from({ length: 21 }, (_, index) => index);
 
 export function NumberLineTool() {
   const [selected, setSelected] = useState(7);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const before = selected > 0 ? selected - 1 : null;
   const after = selected < 20 ? selected + 1 : null;
   const isEven = selected % 2 === 0;
+
+  useEffect(() => {
+    const viewport = scrollRef.current;
+    if (!viewport) return;
+    const selectedX = (4 + (selected / 20) * 92) / 100 * 1380;
+    const margin = viewport.clientWidth * 0.18;
+    if (selectedX < viewport.scrollLeft + margin || selectedX > viewport.scrollLeft + viewport.clientWidth - margin) {
+      viewport.scrollTo({ left: Math.max(0, selectedX - viewport.clientWidth / 2), behavior: "smooth" });
+    }
+  }, [selected]);
 
   return (
     <div className="tool-workbench number-line-tool">
@@ -41,12 +53,12 @@ export function NumberLineTool() {
         </div>
       </div>
 
-      <div className="number-line-scroll">
+      <div className="number-line-scroll" dir="ltr" ref={scrollRef}>
         <div className="number-line" dir="ltr">
           <div className="number-line__track" aria-hidden="true" />
           <div
             className="number-line__marker"
-            style={{ left: `${(selected / 20) * 100}%` }}
+            style={{ left: `${4 + (selected / 20) * 92}%` }}
             aria-hidden="true"
           >
             <span>{toPersianNumber(selected)}</span>
@@ -56,7 +68,7 @@ export function NumberLineTool() {
               key={number}
               type="button"
               className={`number-line__point ${number === selected ? "is-selected" : ""} ${number % 2 === 0 ? "is-even" : "is-odd"}`}
-              style={{ left: `${(number / 20) * 100}%` }}
+              style={{ left: `${4 + (number / 20) * 92}%` }}
               onClick={() => setSelected(number)}
               aria-label={`عدد ${toPersianNumber(number)}`}
               aria-pressed={number === selected}
