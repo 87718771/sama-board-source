@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:pages": "tsc --noEmit && vite build --base=/sama-board-source/ && cp dist/index.html dist/404.html && touch dist/.nojekyll",
+    "build:pages": "tsc --noEmit && vite build --base=/sama-board-source/ && node scripts/build-pages-routes.mjs && cp dist/index.html dist/404.html && touch dist/.nojekyll",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs"
