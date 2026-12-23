@@ -12,7 +12,7 @@ import { NotFoundPage } from "./NotFoundPage";
 export function ToolPage() {
   const { gradeId, toolId } = useParams();
   const directTool = !gradeId && toolId
-    ? [...tools, ...getCommonTools(1)].find((item) => item.id === toolId)
+    ? [...tools, ...getCommonTools(toolId === "coordinate-plane" ? 6 : 1)].find((item) => item.id === toolId)
     : undefined;
   const grade = getGradeById(gradeId ?? (directTool ? String(directTool.gradeId) : ""));
   const tool = grade && toolId ? getToolById(grade.id, toolId) ?? directTool : undefined;
