@@ -179,10 +179,20 @@ with sync_playwright() as p:
     before = scale(mobile_mm)
     cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": tx, "y": ty}]})
     for step in range(1, 9):
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": tx - step * 3, "y": ty - step * 2}]})
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    mobile.wait_for_timeout(100)
+    smaller = scale(mobile_mm)
+    assert smaller < before, "mobile touch should shrink the mm ruler"
+    grip = mobile_mm.get_by_role("button", name="تغییر اندازه خط‌کش میلی‌متری", exact=True).bounding_box()
+    assert grip
+    tx, ty = grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": tx, "y": ty}]})
+    for step in range(1, 9):
         cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": tx + step * 3, "y": ty + step * 2}]})
     cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
     mobile.wait_for_timeout(100)
-    assert scale(mobile_mm) > before, "mobile touch should resize the mm ruler"
+    assert scale(mobile_mm) > smaller, "mobile touch should enlarge the mm ruler up to the viewport limit"
     assert mobile_cm.locator("[data-tick-mm]").count() == 21
     assert not errors, errors
     browser.close()

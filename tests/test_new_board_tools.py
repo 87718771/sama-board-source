@@ -28,7 +28,7 @@ with sync_playwright() as p:
     fraction.locator('.fraction-instrument__circle path').nth(1).click()
     assert fraction.locator('.fraction-instrument__heading output').inner_text() == '۲ / ۴'
     fraction.get_by_role('button', name='مستطیلی', exact=True).click()
-    fraction.get_by_label('مخرج کسر').evaluate('''el => {
+    fraction.get_by_role('slider', name='مخرج کسر').evaluate('''el => {
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
       setter.call(el, '8');
       el.dispatchEvent(new Event('input', { bubbles: true }));
