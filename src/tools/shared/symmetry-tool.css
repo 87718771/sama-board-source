@@ -28,6 +28,44 @@
 .symmetry-rotation-legend i.is-mirror{background:#f29caa;border-color:#9c4353}
 @media(max-width:760px){.symmetry-rotation-panel{grid-template-columns:1fr;gap:8px}.symmetry-rotation-panel__choices{justify-content:flex-start}.symmetry-rotation-panel__readout{flex-wrap:wrap}}
 
+.symmetry-rotation-panel{grid-template-columns:1fr;gap:11px;margin:9px 0;padding:14px;border-color:#d9d2eb;background:linear-gradient(125deg,#faf8ff,#f1f9f7)}
+.symmetry-rotation-panel__top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.symmetry-rotation-panel__intro{gap:4px}
+.symmetry-rotation-panel__intro strong{font-size:14px}
+.symmetry-rotation-panel__intro span{max-width:620px}
+.symmetry-rotation-directions{display:flex;gap:6px;flex-wrap:wrap}
+.symmetry-rotation-directions button,.symmetry-rotation-playback button{min-height:36px;padding:7px 11px;border:1px solid #d7d0e8;border-radius:9px;background:#fff;color:#584b75;font:inherit;font-size:11px;font-weight:850;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+.symmetry-rotation-directions button[aria-pressed=true]{border-color:#6c57a4;background:#6c57a4;color:#fff;box-shadow:0 3px 9px #6c57a433}
+.symmetry-rotation-milestones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.symmetry-rotation-milestones button{display:grid;justify-items:center;gap:2px;min-width:0;min-height:50px;padding:6px;border:1px solid #ded9e9;border-radius:10px;background:#fff;color:#5c5272;font:inherit;cursor:pointer;transition:transform .18s ease,background-color .18s ease,border-color .18s ease}
+.symmetry-rotation-milestones button:hover{transform:translateY(-1px);border-color:#9a88c2}
+.symmetry-rotation-milestones button[aria-pressed=true]{border-color:#7158aa;background:#f0ebfa;color:#4d3b7f;box-shadow:inset 0 -3px #7158aa}
+.symmetry-rotation-milestones button span{font-size:15px;font-weight:950;direction:ltr}
+.symmetry-rotation-milestones button small{color:#817a8d;font-size:9px;font-weight:700}
+.symmetry-rotation-progress{display:grid;grid-template-columns:minmax(110px,auto) minmax(80px,1fr) auto;align-items:center;gap:10px;color:#51486a;font-size:11px;font-weight:850}
+.symmetry-rotation-progress__track{height:8px;overflow:hidden;border-radius:99px;background:#e8e4ee;direction:ltr}
+.symmetry-rotation-progress__track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#39a18b,#7659b0);transition:width .55s ease}
+.symmetry-rotation-progress output{min-width:48px;padding:5px 8px;border-radius:8px;background:#e9e3f5;color:#4f397e;text-align:center;font-size:14px;font-weight:950;direction:ltr}
+.symmetry-rotation-playback{display:grid;grid-template-columns:auto minmax(130px,auto) auto minmax(160px,1fr);align-items:center;gap:7px;padding:9px;border:1px solid #e4e0ec;border-radius:11px;background:#fff}
+.symmetry-rotation-playback button:disabled{opacity:.45;cursor:not-allowed}
+.symmetry-rotation-playback .symmetry-rotation-play{border-color:#347f72;background:#347f72;color:#fff}
+.symmetry-rotation-playback label{display:grid;grid-template-columns:auto minmax(70px,1fr);align-items:center;gap:9px;color:#625a73;font-size:10px;font-weight:800}
+.symmetry-rotation-playback input{width:100%;min-width:0;accent-color:#7054aa;direction:ltr}
+.symmetry-rotation-options{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#696178;font-size:10px}
+.symmetry-rotation-options>label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.symmetry-rotation-options input{accent-color:#7054aa}
+.symmetry-rotation-legend{gap:10px;flex-wrap:wrap}
+.symmetry-rotation-legend i.is-origin{background:transparent;border:1px dashed #2f8b70}
+.symmetry-rotation-legend i.is-trail{background:#8ca8d8;border-color:#627baa;opacity:.55}
+.symmetry-rotation-rule{margin:0;padding-top:8px;border-top:1px solid #e9e5ef;color:#716a7c;font-size:10px;line-height:1.8}
+.symmetry-stage-card.is-rotation-lesson .symmetry-canvas-controls>label:has([aria-label="جهت محور"]),.symmetry-stage-card.is-rotation-lesson .symmetry-canvas-controls>label:has([aria-label="موقعیت محور"]),.symmetry-stage-card.is-rotation-lesson .symmetry-canvas-controls>label:has([aria-label="زاویه محور"]),.symmetry-stage-card.is-rotation-lesson .symmetry-canvas-controls>.symmetry-multiaxis-controls,.symmetry-stage-card.is-rotation-lesson .symmetry-canvas-controls>.symmetry-check{display:none!important}
+.symmetry-stage-card.is-rotation-lesson .symmetry-board-axis,.symmetry-stage-card.is-rotation-lesson .symmetry-saved-axes,.symmetry-stage-card.is-rotation-lesson [data-drawing-stroke],.symmetry-stage-card.is-rotation-lesson [data-drawing-live]{display:none!important}
+.symmetry-rotation-orbit text{font-family:inherit;pointer-events:none}
+.symmetry-rotation-trail,.symmetry-rotation-origin{pointer-events:none}
+@media(max-width:760px){.symmetry-rotation-panel{gap:9px;padding:10px}.symmetry-rotation-panel__top{align-items:flex-start}.symmetry-rotation-playback{grid-template-columns:1fr 1fr}.symmetry-rotation-playback label{grid-column:1/-1}.symmetry-rotation-options{gap:8px}.symmetry-rotation-legend{width:100%}}
+@media(max-width:430px){.symmetry-rotation-milestones{gap:4px}.symmetry-rotation-milestones button{min-height:45px;padding:4px 2px}.symmetry-rotation-milestones button span{font-size:13px}.symmetry-rotation-milestones button small{font-size:8px}.symmetry-rotation-progress{grid-template-columns:minmax(85px,auto) minmax(35px,1fr) auto;gap:6px;font-size:9px}.symmetry-rotation-progress output{min-width:42px;font-size:12px}.symmetry-rotation-directions{width:100%}.symmetry-rotation-directions button{flex:1}}
+@media(prefers-reduced-motion:reduce){.symmetry-rotation-active,.symmetry-rotation-milestones button,.symmetry-rotation-directions button,.symmetry-rotation-progress__track i{transition:none!important}}
+
 .symmetry-concept-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0;padding:10px;border:1px solid #d8e5f4;border-radius:13px;background:linear-gradient(120deg,#f5f8ff,#fffaf2)}
 .symmetry-concept-card article{padding:8px 10px;border-radius:9px;background:#ffffffc9}
 .symmetry-concept-card strong{color:#3d5f91;font-size:12px}

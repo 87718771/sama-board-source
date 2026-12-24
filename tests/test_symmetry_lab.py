@@ -66,45 +66,37 @@ with sync_playwright() as p:
     assert shape.get_attribute("transform") != before, "select tool should move the shape"
     page.get_by_role("slider", name="اندازه شکل").evaluate("el => { const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; s.call(el,'1.35'); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }")
 
-    # The four-step rotation lesson must keep the image an exact reflection of the rotated source.
-    page.get_by_role("tab", name=re.compile("دوران و بازتاب")).click()
+    # Rotation is a separate, teachable sequence around a fixed center.
+    page.get_by_role("tab", name=re.compile("دوران مرحله‌ای")).click()
     rotation_panel = page.locator(".symmetry-rotation-panel")
     assert rotation_panel.is_visible()
-    def reflection_error(kind):
-        return page.evaluate("""kind => {
-          const selectors = {
-            shape: ['[data-symmetry-half="source"] .symmetry-shape path', '[data-symmetry-half="mirror"] path'],
-            stroke: ['g[data-drawing-stroke] [data-symmetry-half="source"] path', 'g[data-drawing-stroke] [data-symmetry-half="mirror"] path'],
-            live: ['g[data-drawing-live] [data-symmetry-half="source"] path', 'g[data-drawing-live] [data-symmetry-half="mirror"] path']
-          }[kind];
-          const source = document.querySelector(selectors[0]), mirror = document.querySelector(selectors[1]);
-          const svg = document.querySelector('svg.symmetry-board'), orientation = document.querySelector('[aria-label="جهت محور"]').value;
-          const mappedPoint = path => { const p = path.getPointAtLength(path.getTotalLength() * .31); return new DOMPoint(p.x, p.y).matrixTransform(path.getScreenCTM()); };
-          const a = mappedPoint(source), b = mappedPoint(mirror), rect = svg.getBoundingClientRect();
-          if (orientation === "vertical") { const axisX = rect.left + rect.width / 2; return Math.hypot(b.x - (2 * axisX - a.x), b.y - a.y); }
-          const axisY = rect.top + rect.height / 2; return Math.hypot(b.x - a.x, b.y - (2 * axisY - a.y));
-        }""", kind)
+    demo = board.locator(".symmetry-rotation-demo")
+    assert rotation_panel.locator(".symmetry-rotation-milestones button").count() == 5
+    assert demo.get_attribute("data-rotation-angle") == "0"
+    assert board.locator("[data-rotation-origin]").count() == 1
+    assert board.locator("[data-rotation-center]").count() == 1
+    assert not page.get_by_label("جهت محور").is_visible(), "the rotation lesson should not show reflection-axis controls"
 
-    # A live stroke made at a nontrivial angle must mirror exactly before and after pointer release.
-    page.get_by_role("button", name="چرخش ۲۷۰ درجه").click()
-    page.get_by_role("button", name="رسم آزاد", exact=True).click()
-    draw_box = board.bounding_box(); assert draw_box
-    live_x, live_y = draw_box["x"] + draw_box["width"] * .18, draw_box["y"] + draw_box["height"] * .18
-    page.mouse.move(live_x, live_y); page.mouse.down(); page.mouse.move(live_x + 28, live_y + 24, steps=4)
-    assert board.locator('[data-drawing-live] [data-symmetry-half="mirror"] path').count() == 1
-    assert reflection_error("live") < 1, "the live stroke must reflect after the shape rotation"
-    page.mouse.up()
-    assert reflection_error("stroke") < 1, "the saved stroke must reflect after the shape rotation"
+    for degrees, label in [(0, "۰"), (90, "۹۰"), (180, "۱۸۰"), (270, "۲۷۰"), (360, "۳۶۰")]:
+        rotation_panel.get_by_role("button", name=f"چرخش {label} درجه").click()
+        assert demo.get_attribute("data-rotation-angle") == str(degrees)
+        assert rotation_panel.get_by_role("button", name=f"چرخش {label} درجه").get_attribute("aria-pressed") == "true"
+        assert rotation_panel.get_by_role("progressbar").get_attribute("aria-valuenow") == str(degrees)
+        board_box, shape_box = board.bounding_box(), board.locator(".symmetry-rotation-active").bounding_box()
+        assert board_box and shape_box and shape_box["x"] >= board_box["x"] - 1 and shape_box["y"] >= board_box["y"] - 1 and shape_box["x"] + shape_box["width"] <= board_box["x"] + board_box["width"] + 1 and shape_box["y"] + shape_box["height"] <= board_box["y"] + board_box["height"] + 1, f"rotated shape escaped the board at {degrees}°: {shape_box}, {board_box}"
+    assert board.locator("[data-rotation-trail]").count() == 3, "a full turn should leave the 90°, 180° and 270° positions visible"
 
-    for orientation in ("vertical", "horizontal"):
-        page.get_by_label("جهت محور").select_option(orientation)
-        for degrees, label in [(90, "۹۰"), (180, "۱۸۰"), (270, "۲۷۰"), (360, "۳۶۰")]:
-            page.get_by_role("button", name=f"چرخش {label} درجه").click()
-            assert rotation_panel.get_by_role("button", name=f"چرخش {label} درجه").get_attribute("aria-pressed") == "true"
-            assert board.locator('[data-symmetry-half="source"]').first.get_attribute("data-rotation-angle") == str(degrees)
-            assert board.locator('[data-symmetry-half="mirror"]').first.get_attribute("data-rotation-angle") == str(degrees)
-            assert reflection_error("shape") < 1, f"{degrees}° shape rotation must reflect exactly across the {orientation} axis"
-            assert reflection_error("stroke") < 1, f"{degrees}° saved stroke must reflect exactly across the {orientation} axis"
+    page.get_by_role("button", name=re.compile("پادساعت‌گرد")).click()
+    rotation_panel.get_by_role("button", name="چرخش ۹۰ درجه").click()
+    assert demo.get_attribute("data-rotation-direction") == "counterclockwise"
+    assert demo.get_attribute("data-applied-angle") == "-90"
+    page.get_by_role("checkbox", name="نمایش رد مسیر دوران").uncheck()
+    assert board.locator("[data-rotation-trail]").count() == 0
+
+    rotation_panel.get_by_role("button", name="چرخش ۰ درجه").click()
+    page.get_by_role("button", name="پخش دوران").click()
+    page.wait_for_function("document.querySelector('.symmetry-rotation-demo')?.getAttribute('data-rotation-angle') === '360'", timeout=7000)
+    page.wait_for_function("document.querySelector('[aria-label=\"پخش دوران\"]')?.getAttribute('aria-pressed') === 'false'", timeout=2000)
 
     # All six grades are selectable; grade six exposes the dedicated central-symmetry activity.
     for i in range(6):
@@ -145,9 +137,11 @@ with sync_playwright() as p:
     page.get_by_role("tab", name=re.compile("بازی‌ها")).click()
     assert page.locator(".symmetry-quiz").is_visible(), "each game should present a playable challenge"
     page.wait_for_timeout(500)
+    saved_stroke_count = page.evaluate("JSON.parse(localStorage.getItem('sama-symmetry-lab-v1')).strokes.length")
+    assert saved_stroke_count >= 1, "at least one drawing should be saved before reload"
     page.reload(wait_until="networkidle")
     assert page.locator(".symmetry-gradebar button.is-active").inner_text().startswith("پایه ۳")
-    assert page.locator(".symmetry-board g[data-drawing-stroke] path").count() >= 4, "drawing should restore from local storage"
+    assert page.locator(".symmetry-board g[data-drawing-stroke] path").count() >= saved_stroke_count * 2, "all saved drawings should restore from local storage"
 
     # Responsive touch surface and no horizontal page overflow.
     mobile = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
@@ -159,10 +153,11 @@ with sync_playwright() as p:
     assert [mobile_vertical_caps.nth(i).get_attribute("cy") for i in range(2)] == ["0", "100"]
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "mobile page must not overflow horizontally"
     assert mobile.locator(".symmetry-gradebar button").count() == 6
-    mobile.get_by_role("tab", name=re.compile("دوران و بازتاب")).click()
+    mobile.get_by_role("tab", name=re.compile("دوران مرحله‌ای")).click()
     assert mobile.locator(".symmetry-rotation-panel").is_visible()
     mobile.get_by_role("button", name="چرخش ۲۷۰ درجه").click()
-    assert mobile.locator('[data-symmetry-half="source"]').get_attribute("data-rotation-angle") == "270"
+    assert mobile.locator(".symmetry-rotation-demo").get_attribute("data-rotation-angle") == "270"
+    assert mobile.locator("[data-rotation-center]").is_visible()
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "rotation controls must fit the mobile viewport"
     mobile.locator(".symmetry-gradebar button").nth(5).click()
     mobile.get_by_role("tab", name=re.compile("تقارن چرخشی")).click()
@@ -183,4 +178,4 @@ with sync_playwright() as p:
     assert mobile.locator(".symmetry-board g[data-drawing-stroke] path").count() == 2, "touch should create both original and mirrored paths"
     assert not errors, errors
     browser.close()
-print("PASS six grades, exact live mirror drawing, 4-angle rotations reflected across both axes, freehand/line tools, shape drag/scale, 180° central symmetry, graded quiz/game feedback and responsive mobile layout.")
+print("PASS six grades, live reflection, 0°–360° stepwise rotation, clockwise/counter-clockwise playback, fixed-center orbit, rotation trail and origin, saved drawings, central symmetry and responsive mobile layout.")
