@@ -14,6 +14,21 @@ with sync_playwright() as p:
     assert page.locator(".symmetry-gradebar button").count() == 6
     assert page.locator(".symmetry-tabs button").count() == 8
 
+    # The reflected shape must match the source bounds and visual stroke/fill weight.
+    shape_measure = page.evaluate("""() => {
+      const source = document.querySelector('[data-symmetry-half="source"] .symmetry-shape path');
+      const mirror = document.querySelector('[data-symmetry-half="mirror"] path');
+      const a = source.getBoundingClientRect(), b = mirror.getBoundingClientRect();
+      return {
+        widthDelta: Math.abs(a.width - b.width), heightDelta: Math.abs(a.height - b.height),
+        sourceStroke: getComputedStyle(source).strokeWidth, mirrorStroke: getComputedStyle(mirror).strokeWidth,
+        sourceOpacity: getComputedStyle(source).opacity, mirrorOpacity: getComputedStyle(mirror).opacity,
+      };
+    }""")
+    assert shape_measure["widthDelta"] < 0.01 and shape_measure["heightDelta"] < 0.01, shape_measure
+    assert shape_measure["sourceStroke"] == shape_measure["mirrorStroke"], shape_measure
+    assert shape_measure["sourceOpacity"] == shape_measure["mirrorOpacity"], shape_measure
+
     # Grade-six coordinate plane: plotting by value, exact mirror, and four-quadrant transition.
     page.locator(".symmetry-gradebar button").nth(5).click()
     coordinate_tab = page.get_by_role("tab", name=re.compile("مختصات"))
