@@ -13,6 +13,8 @@ with sync_playwright() as p:
     page.wait_for_selector(".symmetry-workbench")
     assert page.locator(".symmetry-gradebar button").count() == 6
     assert page.locator(".symmetry-tabs button").count() == 8
+    assert page.locator(".symmetry-side__list").count() == 0, "activities should only be listed once in the top navigation"
+    assert page.locator(".symmetry-side__tip").is_visible(), "the side panel should retain its educational tip"
 
     # Live mirror drawing, freehand and straight-line modes, shape selection and proportional scaling.
     board = page.locator("svg.symmetry-board")

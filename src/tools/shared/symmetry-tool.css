@@ -170,8 +170,3 @@
 .symmetry-side__title>span{display:flex;align-items:center;gap:6px}
 .symmetry-side__title>span small{margin-inline-start:5px;color:#88958f;font-size:10px;font-weight:500}
 .symmetry-side__title>b{display:grid;place-items:center;width:26px;height:26px;border:1px solid #d9e7e1;border-radius:7px;background:#fff;color:#388171}
-.symmetry-side__list{display:grid;gap:5px}
-.symmetry-side__list>button{display:flex;align-items:flex-start;gap:9px;width:100%;padding:9px;border:1px solid #e2eae6;border-radius:10px;background:#fff;color:#456159;text-align:right;cursor:pointer}
-.symmetry-side__list>button>b{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:8px;background:#eff6f3;color:#368272;font-size:12px}
-.symmetry-side__list>button>span{display:grid;gap:3px;font-size:11px;font-weight:800}
-.symmetry-side__list>button small{color:#85918c;font-size:9px;font-weight:500;line-height:1.5}

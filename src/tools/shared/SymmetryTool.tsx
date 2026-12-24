@@ -349,7 +349,16 @@ export function SymmetryTool() {
         {feedback && <div className={`symmetry-feedback ${feedback.startsWith("آفرین") ? "is-good" : ""}`} role="status">{feedback}</div>}
         <div className="symmetry-status"><span>پایهٔ {fa(grade)} · {section === "center" ? "مرکز تقارن: دوران ۱۸۰ درجه" : `محور ${axis === "vertical" ? "عمودی" : axis === "horizontal" ? "افقی" : `مورب ${fa(Math.round(reflectionAngle))}°`}`}{halfDrawing ? " · محور قفل است؛ نیمهٔ چپ را رسم کن" : ""}</span><span>امتیاز: {fa(score)} · رسم‌ها در همین مرورگر ذخیره می‌شوند.</span></div>
       </section>
-      <aside className="symmetry-side"><button className="symmetry-side__title" type="button" aria-expanded={lessonOpen} onClick={() => setLessonOpen((value) => !value)}><span><Shapes size={17}/> درس این پایه <small>مرحله را انتخاب کن</small></span><b aria-hidden="true">{lessonOpen ? "−" : "+"}</b></button>{lessonOpen && <><div className="symmetry-side__list">{activeSections.map((item) => <button type="button" key={item.id} className={section === item.id ? "is-active" : ""} onClick={() => openSection(item.id)}><b>{item.icon}</b><span>{item.title}<small>{item.id === "rotation" ? "زاویه‌های دقیق و قرینهٔ چرخیده" : item.id === "center" ? "نیم‌دور و مرکز چرخش" : item.id === "coordinates" ? "مختصات رأس و قرینه در شبکه" : item.id === "grid" ? "نقطه و تصویر قرینه" : item.id === "axes" ? "شمارش خط‌های تقارن" : "فعالیت دیداری و عملی"}</small></span></button>)}</div><div className="symmetry-side__tip"><strong>نکتهٔ آموزشی</strong><p>{grade === 1 ? "دو طرف هماهنگ‌اند اگر با تا کردن، روی هم قرار بگیرند." : grade === 6 ? "تقارن چرخشی می‌تواند زاویه‌های دیگری داشته باشد؛ تقارن مرکزی دقیقاً با دوران ۱۸۰ درجه تعریف می‌شود." : "قرینه‌ها در دو سوی محور، فاصلهٔ برابر دارند و اندازهٔ شکل تغییر نمی‌کند."}</p></div></>}</aside>
+      <aside className="symmetry-side">
+        <button className="symmetry-side__title" type="button" aria-expanded={lessonOpen} onClick={() => setLessonOpen((value) => !value)}>
+          <span><Shapes size={17}/> راهنمای یادگیری <small>پایهٔ {fa(grade)}</small></span>
+          <b aria-hidden="true">{lessonOpen ? "−" : "+"}</b>
+        </button>
+        {lessonOpen && <div className="symmetry-side__tip">
+          <strong>نکتهٔ آموزشی</strong>
+          <p>{grade === 1 ? "دو طرف هماهنگ‌اند اگر با تا کردن، روی هم قرار بگیرند." : grade === 6 ? "تقارن چرخشی می‌تواند زاویه‌های دیگری داشته باشد؛ تقارن مرکزی دقیقاً با دوران ۱۸۰ درجه تعریف می‌شود." : "قرینه‌ها در دو سوی محور، فاصلهٔ برابر دارند و اندازهٔ شکل تغییر نمی‌کند."}</p>
+        </div>}
+      </aside>
     </div>
   </div>;
 }
