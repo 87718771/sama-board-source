@@ -43,6 +43,7 @@
 .instrument-clock-board__controls button{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:27px;padding:4px 6px;border:1px solid #e1deed;border-radius:7px;background:#fff;color:#5b5582;cursor:pointer;font-size:.56rem;font-weight:800;}
 .instrument-clock-board__controls button:hover{border-color:#b8afe2;background:#f4f1ff;color:#594ab5;}
 .instrument-clock-board__presets button{min-width:42px;background:#f3f0ff;}
+.instrument-clock-board__presets button.is-active{border-color:#7665c8;background:#7665c8;color:#fff;}
 .instrument-clock-board__advance button{background:#eef7f4;color:#367764;}
 .board-instrument--fraction{min-width:265px;}
 .fraction-instrument{display:grid;justify-items:center;gap:6px;width:100%;padding:8px;border:1px solid #e1dcef;border-radius:12px;background:#ffffffbf;color:#34405a;}

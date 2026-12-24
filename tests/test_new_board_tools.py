@@ -62,8 +62,16 @@ with sync_playwright() as p:
     clock = page.locator('[data-instrument-kind="clock"]').last
     clock.get_by_label('ساعت', exact=True).fill('3')
     clock.get_by_label('دقیقه', exact=True).fill('45')
+    presets = clock.locator('.instrument-clock-board__presets button')
+    assert presets.count() == 4
+    assert presets.nth(3).get_attribute('aria-pressed') == 'true'
+    assert 'یک ربع به ساعت ۴ مانده است' in clock.locator('.instrument-clock-board__reading').inner_text()
+    presets.nth(1).click()
+    assert 'یک ربع از ساعت ۳ گذشته است' in clock.locator('.instrument-clock-board__reading').inner_text()
+    presets.nth(3).click()
     clock.get_by_label('ثانیه', exact=True).fill('7')
     assert '۰۳:۴۵:۰۷' in clock.locator('.interactive-clock__digital').inner_text()
+    assert clock.locator('.interactive-clock__hand--second').count() == 1
     clock.get_by_role('button', name='شروع', exact=True).click()
     page.wait_for_timeout(2300)
     assert clock.locator('.interactive-clock__digital').inner_text() != '۰۳:۴۵:۰۷'

@@ -15,6 +15,12 @@ type Props = {
 
 const fa = (value: number) => value.toLocaleString("fa-IR", { useGrouping: false });
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, Number.isFinite(value) ? value : min));
+const quarterPresets = [
+  { minute: 0, label: "۰۰ · کامل", description: "دقیقه‌شمار روی ۱۲؛ ساعت کامل" },
+  { minute: 15, label: "۱۵ · ربع‌گذشته", description: "دقیقه‌شمار روی ۳؛ یک ربع گذشته" },
+  { minute: 30, label: "۳۰ · نیم", description: "دقیقه‌شمار روی ۶؛ نیم‌ساعت" },
+  { minute: 45, label: "۴۵ · ربع‌مانده", description: "دقیقه‌شمار روی ۹؛ یک ربع به ساعت بعد" },
+];
 
 export function BoardClock({ time, onChange, showHands, showDigital, onToggle, minuteStep, running, hourColor, minuteColor }: Props) {
   const setPart = (part: "hour" | "minute" | "second", raw: string) => {
@@ -43,8 +49,8 @@ export function BoardClock({ time, onChange, showHands, showDigital, onToggle, m
         <span>:</span>
         <label>ثانیه<input aria-label="ثانیه" type="number" min="0" max="59" value={time.second ?? 0} onChange={(event) => setPart("second", event.target.value)} /></label>
       </div>
-      <div className="instrument-clock-board__presets" aria-label="تنظیم ربع و نیم ساعت">
-        {[0, 15, 30, 45].map((minute) => <button key={minute} type="button" onClick={() => setPreset(minute)}>{minute === 0 ? "تمام" : minute === 15 ? "ربع" : minute === 30 ? "نیم" : "سه‌ربع"}</button>)}
+      <div className="instrument-clock-board__presets" role="group" aria-label="نمونه‌های ساعت کامل و ربع‌ساعت">
+        {quarterPresets.map(({ minute, label, description }) => <button key={minute} type="button" title={description} aria-label={description} aria-pressed={time.minute === minute} className={time.minute === minute ? "is-active" : ""} onClick={() => setPreset(minute)}>{label}</button>)}
       </div>
       <div className="instrument-clock-board__actions">
         <button type="button" onClick={() => onToggle({ clockShowHands: !showHands })}>{showHands ? "پنهان‌کردن عقربه‌ها" : "نمایش عقربه‌ها"}</button>

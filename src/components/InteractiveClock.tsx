@@ -1,6 +1,7 @@
 import { useRef } from "react";
-import { normalizeTime, timeToLabel, timeToReading, type ClockTime } from "../lib/clockMath";
+import { normalizeTime, timeToLabel, timeToReading, matchesClockAnswer, type ClockTime } from "../lib/clockMath";
 export type { ClockTime } from "../lib/clockMath";
+export { matchesClockAnswer };
 
 type InteractiveClockProps = {
   time: ClockTime;
@@ -12,6 +13,7 @@ type InteractiveClockProps = {
   minuteColor?: string;
   size?: "board" | "large";
   label?: string;
+  interactive?: boolean;
 };
 
 const fa = (value: number) => value.toLocaleString("fa-IR", { useGrouping: false });
@@ -21,14 +23,16 @@ function pointForAngle(angle: number, radius: number) {
   return { x: 150 + radius * Math.sin(radians), y: 150 - radius * Math.cos(radians) };
 }
 
-export function InteractiveClock({ time, onChange, showHands = true, showDigital = true, minuteStep = 1, hourColor = "#d66375", minuteColor = "#3d76bd", size = "large", label }: InteractiveClockProps) {
+export function InteractiveClock({ time, onChange, showHands = true, showDigital = true, minuteStep = 1, hourColor = "#d66375", minuteColor = "#3d76bd", size = "large", label, interactive = true }: InteractiveClockProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const hourAngle = (time.hour % 12) * 30 + time.minute * 0.5;
   const minuteAngle = time.minute * 6;
   const hourEnd = pointForAngle(hourAngle, 62);
   const minuteEnd = pointForAngle(minuteAngle, 91);
   const secondEnd = pointForAngle((time.second ?? 0) * 6, 108);
+  const showSecondHand = time.second !== undefined;
   const updateFromPointer = (event: React.PointerEvent<SVGElement>, hand: "hour" | "minute" | "second") => {
+    if (!interactive) return;
     const svg = svgRef.current;
     if (!svg) return;
     const box = svg.getBoundingClientRect();
@@ -38,24 +42,25 @@ export function InteractiveClock({ time, onChange, showHands = true, showDigital
     if (angle < 0) angle += 360;
     if (hand === "minute") {
       const minute = (Math.round(angle / (6 * minuteStep)) * minuteStep) % 60;
-      onChange({ hour: time.hour, minute, second: time.second ?? 0 });
+      onChange({ hour: time.hour, minute, ...(time.second !== undefined ? { second: time.second } : {}) });
     } else if (hand === "second") {
       const second = Math.round(angle / 6) % 60;
       onChange({ hour: time.hour, minute: time.minute, second });
     } else {
       const total = Math.round(angle / 0.5) * 0.5;
       const candidate = normalizeTime((Math.floor(total / 30) % 12) * 60 + time.minute);
-      onChange({ hour: candidate.hour, minute: time.minute, second: time.second ?? 0 });
+      onChange({ hour: candidate.hour, minute: time.minute, ...(time.second !== undefined ? { second: time.second } : {}) });
     }
   };
   const startHandDrag = (hand: "hour" | "minute" | "second", event: React.PointerEvent<SVGLineElement>) => {
+    if (!interactive) return;
     event.preventDefault();
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
     updateFromPointer(event, hand);
   };
   const moveHand = (hand: "hour" | "minute" | "second", event: React.PointerEvent<SVGLineElement>) => {
-    if (event.buttons === 0) return;
+    if (!interactive || event.buttons === 0) return;
     event.preventDefault();
     updateFromPointer(event, hand);
   };
@@ -69,18 +74,17 @@ export function InteractiveClock({ time, onChange, showHands = true, showDigital
     const inner = pointForAngle(index * 6, index % 5 === 0 ? 127 : 133);
     return <line key={index} className={`interactive-clock__tick ${index % 5 === 0 ? "is-major" : ""}`} x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} />;
   });
-  return <div className={`interactive-clock interactive-clock--${size}`} dir="ltr">
+  return <div className={`interactive-clock interactive-clock--${size}${interactive ? "" : " interactive-clock--read-only"}`} dir="ltr">
     <svg ref={svgRef} className="interactive-clock__face" viewBox="0 0 300 300" role="img" aria-label={label ?? `ساعت ${timeToLabel(time)}`}>
       <circle className="interactive-clock__rim" cx="150" cy="150" r="146" />
       <circle className="interactive-clock__inner" cx="150" cy="150" r="137" />
       {ticks}{numbers}
       {showHands && <>
-        <line className="interactive-clock__hand-hit" x1="150" y1="150" x2={hourEnd.x} y2={hourEnd.y} onPointerDown={(event) => startHandDrag("hour", event)} onPointerMove={(event) => moveHand("hour", event)} />
-        <line className="interactive-clock__hand-hit" x1="150" y1="150" x2={minuteEnd.x} y2={minuteEnd.y} onPointerDown={(event) => startHandDrag("minute", event)} onPointerMove={(event) => moveHand("minute", event)} />
-        <line className="interactive-clock__hand-hit" x1="150" y1="150" x2={secondEnd.x} y2={secondEnd.y} onPointerDown={(event) => startHandDrag("second", event)} onPointerMove={(event) => moveHand("second", event)} />
-        <line className="interactive-clock__hand interactive-clock__hand--hour" x1="150" y1="150" x2={hourEnd.x} y2={hourEnd.y} stroke={hourColor} onPointerDown={(event) => startHandDrag("hour", event)} onPointerMove={(event) => moveHand("hour", event)} />
-        <line className="interactive-clock__hand interactive-clock__hand--minute" x1="150" y1="150" x2={minuteEnd.x} y2={minuteEnd.y} stroke={minuteColor} onPointerDown={(event) => startHandDrag("minute", event)} onPointerMove={(event) => moveHand("minute", event)} />
-        <line className="interactive-clock__hand interactive-clock__hand--second" x1="150" y1="150" x2={secondEnd.x} y2={secondEnd.y} stroke="#e89b3c" onPointerDown={(event) => startHandDrag("second", event)} onPointerMove={(event) => moveHand("second", event)} />
+        <line className="interactive-clock__hand-hit" x1="150" y1="150" x2={hourEnd.x} y2={hourEnd.y} onPointerDown={interactive ? (event) => startHandDrag("hour", event) : undefined} onPointerMove={interactive ? (event) => moveHand("hour", event) : undefined} />
+        <line className="interactive-clock__hand-hit" x1="150" y1="150" x2={minuteEnd.x} y2={minuteEnd.y} onPointerDown={interactive ? (event) => startHandDrag("minute", event) : undefined} onPointerMove={interactive ? (event) => moveHand("minute", event) : undefined} />
+        <line className="interactive-clock__hand interactive-clock__hand--hour" x1="150" y1="150" x2={hourEnd.x} y2={hourEnd.y} stroke={hourColor} onPointerDown={interactive ? (event) => startHandDrag("hour", event) : undefined} onPointerMove={interactive ? (event) => moveHand("hour", event) : undefined} />
+        <line className="interactive-clock__hand interactive-clock__hand--minute" x1="150" y1="150" x2={minuteEnd.x} y2={minuteEnd.y} stroke={minuteColor} onPointerDown={interactive ? (event) => startHandDrag("minute", event) : undefined} onPointerMove={interactive ? (event) => moveHand("minute", event) : undefined} />
+        {showSecondHand && <><line className="interactive-clock__hand-hit" x1="150" y1="150" x2={secondEnd.x} y2={secondEnd.y} onPointerDown={interactive ? (event) => startHandDrag("second", event) : undefined} onPointerMove={interactive ? (event) => moveHand("second", event) : undefined} /><line className="interactive-clock__hand interactive-clock__hand--second" x1="150" y1="150" x2={secondEnd.x} y2={secondEnd.y} stroke="#e89b3c" onPointerDown={interactive ? (event) => startHandDrag("second", event) : undefined} onPointerMove={interactive ? (event) => moveHand("second", event) : undefined} /></>}
         <circle className="interactive-clock__center" cx="150" cy="150" r="9" />
       </>}
     </svg>

@@ -20,3 +20,17 @@ export function timeToReading({ hour, minute }: ClockTime) {
   if (minute === 45) return `یک ربع به ساعت ${fa(hour === 12 ? 1 : hour + 1)} مانده است`;
   return `ساعت ${fa(hour)} و ${fa(minute)} دقیقه است`;
 }
+
+/** Accepts Persian, Arabic-Indic, or Latin digits in a digital-time answer. */
+export function matchesClockAnswer(answer: string, target: ClockTime) {
+  const normalized = answer
+    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+    .replace(/[：﹕]/g, ":")
+    .trim();
+  const match = /^(\d{1,2})\s*:\s*(\d{1,2})$/.exec(normalized);
+  if (!match) return false;
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  return hour >= 1 && hour <= 12 && minute >= 0 && minute <= 59 && hour === target.hour && minute === target.minute;
+}
