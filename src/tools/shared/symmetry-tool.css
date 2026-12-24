@@ -12,3 +12,18 @@
 .symmetry-practice-actions .symmetry-fold-start{border-color:#83b9a6;background:#eff8f3;color:#286c51}
 .symmetry-known-axes line{filter:drop-shadow(0 0 1px #fff);stroke-linecap:round}
 .symmetry-known-axes circle{stroke:#fff;stroke-width:.6}
+
+.symmetry-rotation-panel{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;align-items:center;gap:10px;margin:8px 0;padding:12px 14px;border:1px solid #ddd4f2;border-radius:15px;background:linear-gradient(120deg,#fbf8ff,#f2f8ff);box-shadow:0 5px 15px #6046a00d}
+.symmetry-rotation-panel__intro{display:flex;flex-direction:column;gap:3px;color:#40365d;font-size:13px;font-weight:800}
+.symmetry-rotation-panel__intro span{color:#746d81;font-size:11px;font-weight:500;line-height:1.8}
+.symmetry-rotation-panel__choices{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.symmetry-rotation-panel__choices button{min-width:58px;min-height:40px;padding:7px 10px;border:1px solid #d3c8ea;border-radius:11px;background:#fff;color:#594582;font:inherit;font-size:13px;font-weight:900;cursor:pointer;transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
+.symmetry-rotation-panel__choices button:hover{transform:translateY(-1px);border-color:#8c73c0}
+.symmetry-rotation-panel__choices button[aria-pressed=true]{border-color:#7054aa;background:#7054aa;color:#fff;box-shadow:0 4px 10px #7054aa33}
+.symmetry-rotation-panel__readout{display:flex;align-items:center;gap:7px;color:#6b6480;font-size:11px}
+.symmetry-rotation-panel__readout output{min-width:42px;padding:5px 8px;border-radius:8px;background:#e9e3f5;color:#4f397e;text-align:center;font-size:14px;font-weight:900}
+.symmetry-rotation-legend{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.symmetry-rotation-legend span{display:flex;align-items:center;gap:4px}
+.symmetry-rotation-legend i{width:9px;height:9px;border-radius:50%;background:#f6c85f;border:1px solid #624a22}
+.symmetry-rotation-legend i.is-mirror{background:#f29caa;border-color:#9c4353}
+@media(max-width:760px){.symmetry-rotation-panel{grid-template-columns:1fr;gap:8px}.symmetry-rotation-panel__choices{justify-content:flex-start}.symmetry-rotation-panel__readout{flex-wrap:wrap}}
