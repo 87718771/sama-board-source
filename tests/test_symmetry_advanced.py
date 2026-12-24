@@ -95,8 +95,9 @@ with sync_playwright() as p:
     assert page.locator(".symmetry-saved-axes line").count() == 0
 
     # The central-symmetry point can be moved directly on the SVG board.
-    page.get_by_role("tab", name=re.compile("مرکز و دوران")).click()
+    page.get_by_role("tab", name=re.compile("تقارن مرکزی")).click()
     center_handle = page.locator("[data-center-handle]")
+    center_handle.scroll_into_view_if_needed()
     before_center = float(center_handle.get_attribute("cx"))
     box = center_handle.bounding_box()
     assert box
@@ -106,6 +107,29 @@ with sync_playwright() as p:
     page.mouse.up()
     after_center = float(page.locator("[data-center-handle]").get_attribute("cx"))
     assert after_center > before_center + 2, (before_center, after_center)
+
+    # Rotational symmetry is distinct from central symmetry and uses shape-specific orders.
+    rotational_tab = page.get_by_role("tab", name=re.compile("تقارن چرخشی"))
+    assert rotational_tab.is_visible()
+    assert page.locator(".symmetry-tabs button").count() == 11
+    rotational_tab.click()
+    assert page.locator(".symmetry-rotational-panel").is_visible()
+    assert page.locator(".symmetry-rotational-samples button").count() == 7
+    page.locator(".symmetry-rotational-samples button").nth(0).click()
+    assert page.locator(".symmetry-rotational-drawing").get_attribute("data-rotational-order") == "4"
+    assert page.locator("[data-rotation-copy]").count() == 4
+    page.get_by_label("زاویهٔ آزمایش تقارن چرخشی").fill("90")
+    page.get_by_role("button", name="بررسی انطباق").click()
+    assert page.locator(".symmetry-feedback").inner_text().startswith("آفرین!")
+    page.locator(".symmetry-rotational-samples button").nth(3).click()
+    assert page.locator(".symmetry-shape-facts").get_attribute("data-shape") == "پنج‌ضلعی منتظم"
+    assert "مرکز تقارن: ندارد" in page.locator(".symmetry-shape-facts").inner_text()
+    page.get_by_label("زاویهٔ آزمایش تقارن چرخشی").fill("180")
+    page.get_by_role("button", name="بررسی انطباق").click()
+    assert "منطبق نمی‌شود" in page.locator(".symmetry-feedback").inner_text()
+    page.get_by_label("زاویهٔ آزمایش تقارن چرخشی").fill("72")
+    page.get_by_role("button", name="بررسی انطباق").click()
+    assert page.locator(".symmetry-feedback").inner_text().startswith("آفرین!")
 
     # The regular-shape library exposes correct axis counts and the one-axis trapezoid is vertical.
     page.get_by_role("tab", name=re.compile("محورهای شکل")).click()
@@ -123,7 +147,7 @@ with sync_playwright() as p:
         page.get_by_role("button", name="افزایش تعداد محور").click()
     page.get_by_role("button", name="بررسی شمارش").click()
     page.get_by_role("button", name="بررسی شمارش").click()
-    assert "امتیاز: ۱" in page.locator(".symmetry-status").last.inner_text()
+    assert "امتیاز: ۳" in page.locator(".symmetry-status").last.inner_text()
 
     # The missing-half game launches its live drawing activity rather than only a quiz prompt.
     page.get_by_role("tab", name=re.compile("بازی‌ها")).click()

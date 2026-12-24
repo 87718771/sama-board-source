@@ -67,7 +67,7 @@ with sync_playwright() as p:
     page.get_by_role("slider", name="اندازه شکل").evaluate("el => { const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; s.call(el,'1.35'); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }")
 
     # The four-step rotation lesson must keep the image an exact reflection of the rotated source.
-    page.get_by_role("tab", name=re.compile("چرخش و قرینه")).click()
+    page.get_by_role("tab", name=re.compile("دوران و بازتاب")).click()
     rotation_panel = page.locator(".symmetry-rotation-panel")
     assert rotation_panel.is_visible()
     def reflection_error(kind):
@@ -109,6 +109,7 @@ with sync_playwright() as p:
     # All six grades are selectable; grade six exposes the dedicated central-symmetry activity.
     for i in range(6):
         page.locator(".symmetry-gradebar button").nth(i).click()
+    assert page.locator(".symmetry-tabs button").count() == 11
     page.locator(".symmetry-tabs button").nth(5).click()
     assert "تقارن مرکزی" in page.locator(".symmetry-stage-heading").inner_text()
     center_vertical_caps = board.locator('circle.symmetry-axis-endpoint[data-axis-type="center"][data-axis-direction="vertical"]')
@@ -121,6 +122,9 @@ with sync_playwright() as p:
     page.get_by_role("slider", name="مرکز عمودی").fill("50")
     page.get_by_role("button", name="بررسی پاسخ", exact=True).last.click()
     assert "منطبق می‌کند" in page.locator(".symmetry-feedback").inner_text()
+    page.get_by_role("tab", name=re.compile("تقارن چرخشی")).click()
+    assert page.locator(".symmetry-rotational-panel").is_visible()
+    assert page.locator(".symmetry-rotational-drawing [data-rotation-copy]").count() >= 1
 
     # Grade-specific bank has ten questions, instant explanation, scoring and restart.
     page.locator(".symmetry-gradebar button").nth(2).click()
@@ -155,11 +159,15 @@ with sync_playwright() as p:
     assert [mobile_vertical_caps.nth(i).get_attribute("cy") for i in range(2)] == ["0", "100"]
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "mobile page must not overflow horizontally"
     assert mobile.locator(".symmetry-gradebar button").count() == 6
-    mobile.get_by_role("tab", name=re.compile("چرخش و قرینه")).click()
+    mobile.get_by_role("tab", name=re.compile("دوران و بازتاب")).click()
     assert mobile.locator(".symmetry-rotation-panel").is_visible()
     mobile.get_by_role("button", name="چرخش ۲۷۰ درجه").click()
     assert mobile.locator('[data-symmetry-half="source"]').get_attribute("data-rotation-angle") == "270"
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "rotation controls must fit the mobile viewport"
+    mobile.locator(".symmetry-gradebar button").nth(5).click()
+    mobile.get_by_role("tab", name=re.compile("تقارن چرخشی")).click()
+    assert mobile.locator(".symmetry-rotational-panel").is_visible()
+    assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "rotational examples must fit the mobile viewport"
     mobile.locator(".symmetry-tabs button").first.click()
     mobile.get_by_role("button", name="قفل محور و رسم نیمه", exact=True).click()
     assert mobile.get_by_role("slider", name="موقعیت محور").is_disabled()

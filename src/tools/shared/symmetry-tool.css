@@ -28,6 +28,32 @@
 .symmetry-rotation-legend i.is-mirror{background:#f29caa;border-color:#9c4353}
 @media(max-width:760px){.symmetry-rotation-panel{grid-template-columns:1fr;gap:8px}.symmetry-rotation-panel__choices{justify-content:flex-start}.symmetry-rotation-panel__readout{flex-wrap:wrap}}
 
+.symmetry-concept-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0;padding:10px;border:1px solid #d8e5f4;border-radius:13px;background:linear-gradient(120deg,#f5f8ff,#fffaf2)}
+.symmetry-concept-card article{padding:8px 10px;border-radius:9px;background:#ffffffc9}
+.symmetry-concept-card strong{color:#3d5f91;font-size:12px}
+.symmetry-concept-card p{margin:4px 0 0;color:#647386;font-size:11px;line-height:1.8}
+.symmetry-rotational-panel{display:grid;gap:10px;margin:9px 0;padding:12px;border:1px solid #d8d5ef;border-radius:14px;background:linear-gradient(125deg,#f8f7ff,#f5fbff)}
+.symmetry-rotational-intro{display:grid;gap:3px;color:#45386d;font-size:13px}
+.symmetry-rotational-intro span{color:#776f86;font-size:11px;line-height:1.7}
+.symmetry-rotational-samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
+.symmetry-rotational-samples button{display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;padding:6px;border:1px solid #e0dcee;border-radius:10px;background:#fff;color:#514875;font:inherit;cursor:pointer}
+.symmetry-rotational-samples button:hover,.symmetry-rotational-samples button[aria-pressed=true]{border-color:#8874bd;background:#f3efff}
+.symmetry-rotational-samples svg{width:44px;height:44px}
+.symmetry-rotational-samples span{font-size:10px;font-weight:800;text-align:center}
+.symmetry-rotational-samples small{color:#827996;font-size:9px}
+.symmetry-rotational-test{display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(155px,auto) auto;align-items:center;gap:9px;padding:9px;border:1px solid #e4e0f0;border-radius:10px;background:#fff;color:#625b78;font-size:11px}
+.symmetry-rotational-test label{display:grid;gap:4px;font-weight:800}
+.symmetry-rotational-test input{width:100%;accent-color:#795eb3}
+.symmetry-rotational-test output{min-width:43px;padding:5px 7px;border-radius:7px;background:#eee9fa;color:#563f8a;text-align:center;font-weight:900}
+.symmetry-rotational-test>span{line-height:1.7}
+.symmetry-rotational-test .symmetry-check{min-height:34px;padding:6px 10px;white-space:nowrap}
+.symmetry-rotational-rule{margin:0;color:#6c6680;font-size:10px;line-height:1.8}
+.symmetry-rotation-copy{pointer-events:none}
+.symmetry-stage-card:has(.symmetry-rotational-panel) .symmetry-canvas-controls>label:has([aria-label="جهت محور"]),.symmetry-stage-card:has(.symmetry-rotational-panel) .symmetry-canvas-controls>label:has([aria-label="موقعیت محور"]),.symmetry-stage-card:has(.symmetry-rotational-panel) .symmetry-canvas-controls>label:has([aria-label="زاویه دوران"]),.symmetry-stage-card:has(.symmetry-rotational-panel) .symmetry-canvas-controls>label:has([aria-label="چرخش شکل"]),.symmetry-stage-card:has(.symmetry-rotational-panel) .symmetry-multiaxis-controls,.symmetry-stage-card:has(.symmetry-rotational-panel) .symmetry-canvas-controls>.symmetry-check{display:none!important}
+.symmetry-stage-card:has(.symmetry-rotational-panel) svg.symmetry-board [data-drawing-stroke],.symmetry-stage-card:has(.symmetry-rotational-panel) svg.symmetry-board [data-drawing-live]{display:none}
+@media(max-width:760px){.symmetry-concept-card{grid-template-columns:1fr}.symmetry-rotational-test{grid-template-columns:minmax(0,1fr) auto}.symmetry-rotational-test>span{grid-column:1/-1}.symmetry-rotational-test .symmetry-check{grid-column:1/-1;width:100%}}
+@media(max-width:430px){.symmetry-rotational-samples{grid-template-columns:repeat(4,minmax(0,1fr))}.symmetry-rotational-panel{padding:9px}.symmetry-rotational-samples svg{width:38px;height:38px}}
+
 
 /* Coordinate plane activity */
 .symmetry-coordinate-lab{display:grid;gap:12px;padding:14px;border:1px solid #d7e7e2;border-radius:16px;background:#fbfefc}
