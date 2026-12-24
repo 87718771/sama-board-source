@@ -76,27 +76,39 @@ with sync_playwright() as p:
     assert demo.get_attribute("data-rotation-angle") == "0"
     assert board.locator("[data-rotation-origin]").count() == 1
     assert board.locator("[data-rotation-center]").count() == 1
+    point_trace = board.locator("[data-point-a-trace]")
+    assert point_trace.count() == 1 and point_trace.get_attribute("data-rotation-radius")
+    assert board.locator(".symmetry-point-a-orbit").count() == 1 and board.locator(".symmetry-point-a-radius").count() == 1
     assert not page.get_by_label("جهت محور").is_visible(), "the rotation lesson should not show reflection-axis controls"
 
-    # Drag the purple handle freely: a horizontal rectangle becomes vertical, and parallelograms accept arbitrary angles.
+    # Optional snapping catches principal angles while unchecked dragging remains fully free.
     page.get_by_label("انتخاب شکل").select_option("6")
+    assert page.get_by_role("checkbox", name="جذب به زاویه‌های اصلی").is_checked()
     rectangle_box = board.locator("[data-rotation-active] path").bounding_box(); assert rectangle_box
     assert rectangle_box["width"] > rectangle_box["height"], "the sample rectangle should begin horizontal"
     handle = board.locator("[data-rotation-handle]")
     handle_box = handle.bounding_box(); board_box = board.bounding_box(); assert handle_box and board_box
     page.mouse.move(handle_box["x"] + handle_box["width"] / 2, handle_box["y"] + handle_box["height"] / 2)
     page.mouse.down(); page.mouse.move(board_box["x"] + board_box["width"] * .89, board_box["y"] + board_box["height"] / 2, steps=18); page.mouse.up()
-    assert 88 <= float(demo.get_attribute("data-rotation-angle")) <= 92, "dragging the rotation handle should set an arbitrary angle"
+    assert float(demo.get_attribute("data-rotation-angle")) == 90, "snap should catch the nearby 90° stop"
     page.wait_for_timeout(760)
     rectangle_box = board.locator("[data-rotation-active] path").bounding_box(); assert rectangle_box
     assert rectangle_box["height"] > rectangle_box["width"], "a 90° drag should turn the rectangle vertical"
     handle.focus(); page.keyboard.press("ArrowRight")
     assert round(float(demo.get_attribute("data-rotation-angle"))) == 95, "the focused handle should support keyboard angle changes"
+    page.get_by_role("checkbox", name="جذب به زاویه‌های اصلی").uncheck()
     page.get_by_label("انتخاب شکل").select_option("12")
     handle_box = handle.bounding_box(); board_box = board.bounding_box(); assert handle_box and board_box
     page.mouse.move(handle_box["x"] + handle_box["width"] / 2, handle_box["y"] + handle_box["height"] / 2)
     page.mouse.down(); page.mouse.move(board_box["x"] + board_box["width"] * (.5 + .39 * 2 ** -.5), board_box["y"] + board_box["height"] * (.5 - .39 * 2 ** -.5), steps=12); page.mouse.up()
     assert 43 <= float(demo.get_attribute("data-rotation-angle")) <= 47, "the parallelogram should rotate freely to an intermediate angle"
+    free_angle = float(demo.get_attribute("data-rotation-angle"))
+    assert 40 < free_angle < 50, "turning snapping off must preserve arbitrary pointer angles"
+    page.get_by_role("checkbox", name="جذب به زاویه‌های اصلی").check()
+    handle_box = handle.bounding_box(); board_box = board.bounding_box(); assert handle_box and board_box
+    page.mouse.move(handle_box["x"] + handle_box["width"] / 2, handle_box["y"] + handle_box["height"] / 2)
+    page.mouse.down(); page.mouse.move(board_box["x"] + board_box["width"] * (.5 + .39 * math.sin(math.radians(86))), board_box["y"] + board_box["height"] * (.5 - .39 * math.cos(math.radians(86))), steps=12); page.mouse.up()
+    assert float(demo.get_attribute("data-rotation-angle")) == 90, "re-enabling snapping should catch a nearby principal angle"
     rotation_panel.get_by_role("button", name="چرخش ۰ درجه").click()
 
     for degrees, label in [(0, "۰"), (90, "۹۰"), (180, "۱۸۰"), (270, "۲۷۰"), (360, "۳۶۰")]:
@@ -104,6 +116,9 @@ with sync_playwright() as p:
         assert demo.get_attribute("data-rotation-angle") == str(degrees)
         assert rotation_panel.get_by_role("button", name=f"چرخش {label} درجه").get_attribute("aria-pressed") == "true"
         assert rotation_panel.get_by_role("progressbar").get_attribute("aria-valuenow") == str(degrees)
+        actual_radius = page.evaluate("""() => { const trace=document.querySelector('[data-point-a-trace]'), center=document.querySelector('[data-rotation-center]'); return Math.hypot(Number(trace.dataset.currentPointX)-Number(center.getAttribute('cx')), Number(trace.dataset.currentPointY)-Number(center.getAttribute('cy'))); }""")
+        expected_radius = float(point_trace.get_attribute("data-rotation-radius"))
+        assert abs(actual_radius - expected_radius) < .02, f"distance from A to the rotation center changed at {degrees}°"
         board_box, shape_box = board.bounding_box(), board.locator(".symmetry-rotation-active").bounding_box()
         assert board_box and shape_box and shape_box["x"] >= board_box["x"] - 1 and shape_box["y"] >= board_box["y"] - 1 and shape_box["x"] + shape_box["width"] <= board_box["x"] + board_box["width"] + 1 and shape_box["y"] + shape_box["height"] <= board_box["y"] + board_box["height"] + 1, f"rotated shape escaped the board at {degrees}°: {shape_box}, {board_box}"
     assert board.locator("[data-rotation-trail]").count() == 3, "a full turn should leave the 90°, 180° and 270° positions visible"
@@ -116,6 +131,18 @@ with sync_playwright() as p:
     assert board.locator("[data-rotation-trail]").count() == 0
 
     rotation_panel.get_by_role("button", name="چرخش ۰ درجه").click()
+    page.get_by_role("button", name="پخش دوران").click()
+    assert demo.get_attribute("data-rotation-angle") == "0", "playback must wait for a checked correct prediction"
+    assert "پیش‌بینی" in page.locator(".symmetry-feedback").inner_text()
+    page.get_by_role("radio", name="کم می‌شود").click()
+    page.get_by_role("button", name="بررسی پیش‌بینی").click()
+    assert page.locator(".symmetry-rotation-prediction").get_attribute("data-answered") != "true", "a wrong prediction must not unlock playback"
+    page.get_by_role("button", name="پخش دوران").click()
+    assert demo.get_attribute("data-rotation-angle") == "0"
+    page.get_by_role("radio", name="ثابت می‌ماند").click()
+    page.get_by_role("button", name="بررسی پیش‌بینی").click()
+    assert page.locator(".symmetry-rotation-prediction").get_attribute("data-answered") == "true"
+    assert page.locator(".symmetry-feedback").inner_text().startswith("آفرین!")
     page.get_by_role("button", name="پخش دوران").click()
     page.wait_for_function("document.querySelector('.symmetry-rotation-demo')?.getAttribute('data-rotation-angle') === '360'", timeout=7000)
     page.wait_for_function("document.querySelector('[aria-label=\"پخش دوران\"]')?.getAttribute('aria-pressed') === 'false'", timeout=2000)
@@ -222,4 +249,4 @@ with sync_playwright() as p:
     tablet_board_box = tablet_board.bounding_box(); assert tablet_board_box and tablet_board_box["width"] <= 420, "tablet rotation board should remain compact enough to expose its handle"
     assert not errors, errors
     browser.close()
-print("PASS six grades, live reflection, 0°–360° stepwise rotation, draggable rotation handle, keyboard/touch input, fixed-center orbit, tablet/mobile layout, playback, saved drawings and central symmetry.")
+print("PASS six grades, live reflection, 0°–360° stepwise rotation, optional angle snapping, tracked point A with invariant radius, prediction-gated playback, draggable rotation handle, keyboard/touch input, tablet/mobile layout, saved drawings and central symmetry.")

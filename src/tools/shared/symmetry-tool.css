@@ -81,6 +81,27 @@
 @media(max-width:480px){.symmetry-stage-card.is-rotation-lesson>.symmetry-board-wrap{width:100%}.symmetry-stage-card.is-rotation-lesson>.symmetry-rotation-panel{padding:10px}}
 @media(prefers-reduced-motion:reduce){.symmetry-rotation-active,.symmetry-rotation-milestones button,.symmetry-rotation-directions button,.symmetry-rotation-progress__track i{transition:none!important}}
 
+.symmetry-rotation-prediction{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 11px;border:1px solid #d8e4f0;border-radius:11px;background:#f7fbff;color:#3f5871}
+.symmetry-rotation-prediction>div:first-child{display:grid;gap:3px}
+.symmetry-rotation-prediction>div:first-child,.symmetry-rotation-prediction__choices{grid-column:1/-1}
+.symmetry-rotation-prediction__check{grid-column:2;grid-row:3}
+.symmetry-rotation-prediction>small{grid-column:1;grid-row:3}
+.symmetry-rotation-prediction>div:first-child strong{font-size:12px}
+.symmetry-rotation-prediction>div:first-child span,.symmetry-rotation-prediction>small{color:#718296;font-size:10px;line-height:1.7}
+.symmetry-rotation-prediction__choices{display:flex;gap:5px;flex-wrap:nowrap;justify-content:flex-start}
+.symmetry-rotation-prediction__choices button,.symmetry-rotation-prediction__check{min-height:34px;padding:6px 9px;border:1px solid #cbd9e8;border-radius:8px;background:#fff;color:#4d627a;font:inherit;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
+.symmetry-rotation-prediction__choices button[aria-checked=true]{border-color:#597fa8;background:#eaf3fc;color:#315f8d;box-shadow:inset 0 -2px #597fa8}
+.symmetry-rotation-prediction__check{border-color:#7398bd;background:#edf5fc;color:#315f8d;white-space:nowrap}
+.symmetry-rotation-prediction[data-answered=true]{border-color:#a8d7c1;background:#f0faf4}
+.symmetry-rotation-prediction[data-answered=true] small{color:#26714e}
+.symmetry-point-a-orbit{fill:none;stroke:#1187a5;stroke-width:.85;stroke-dasharray:1.4 1.05}
+.symmetry-point-a-radius{stroke:#d94d83;stroke-width:.6;stroke-dasharray:1.1 .8}
+.symmetry-point-a-start{fill:#fff;stroke:#1187a5;stroke-width:.65}
+.symmetry-point-a-marker{fill:#e44e83;stroke:#fff;stroke-width:.65;filter:drop-shadow(0 0 .7px #65223b)}
+.symmetry-point-a-label{fill:#8c2850;stroke:#fffefa;stroke-width:.75px;paint-order:stroke;stroke-linejoin:round;font-size:3.8px;font-weight:950}
+@media(max-width:980px){.symmetry-rotation-prediction{grid-template-columns:minmax(0,1fr);gap:6px}.symmetry-rotation-prediction>div:first-child,.symmetry-rotation-prediction__choices,.symmetry-rotation-prediction>small,.symmetry-rotation-prediction__check{grid-column:1;grid-row:auto}.symmetry-rotation-prediction__choices{flex-wrap:nowrap;justify-content:space-between}.symmetry-rotation-prediction__choices button{min-width:0;padding:5px 6px;font-size:9px;white-space:nowrap}.symmetry-rotation-playback{grid-template-columns:repeat(3,minmax(0,1fr))}.symmetry-rotation-playback button{padding:5px;font-size:9px;white-space:nowrap}.symmetry-rotation-playback label{grid-column:1/-1}.symmetry-rotation-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:7px}.symmetry-rotation-options>label{align-items:flex-start;line-height:1.5}.symmetry-rotation-legend{grid-column:1/-1}}
+@media(max-width:430px){.symmetry-rotation-prediction{gap:6px;padding:8px}.symmetry-rotation-prediction__choices button{flex:1;padding:6px 4px;font-size:9px}.symmetry-rotation-prediction>div:first-child span{font-size:9px}.symmetry-rotation-options>label{line-height:1.6}}
+
 .symmetry-concept-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0;padding:10px;border:1px solid #d8e5f4;border-radius:13px;background:linear-gradient(120deg,#f5f8ff,#fffaf2)}
 .symmetry-concept-card article{padding:8px 10px;border-radius:9px;background:#ffffffc9}
 .symmetry-concept-card strong{color:#3d5f91;font-size:12px}
@@ -244,9 +265,10 @@
 @media(max-width:980px){.symmetry-content{grid-template-columns:minmax(0,1fr) 210px;gap:10px}.symmetry-stage-card,.symmetry-side{padding:10px}.symmetry-board-wrap{width:min(100%,min(70vh,700px))}.symmetry-gradebar{gap:5px}}
 @media(max-width:720px){.symmetry-workbench{padding:8px}.symmetry-hero{padding:12px}.symmetry-content{grid-template-columns:1fr}.symmetry-side{order:2}.symmetry-board-wrap{width:min(100%,calc(100vw - 40px))}.symmetry-gradebar{display:flex;overflow-x:auto;padding-bottom:5px}.symmetry-gradebar button{flex:0 0 118px}.symmetry-tabs{gap:5px}.symmetry-toolbar{gap:5px}.symmetry-width input{width:60px}.symmetry-stage-heading{align-items:flex-start}.symmetry-status{font-size:9px}}
 @media(max-width:480px){.symmetry-stage-card{padding:9px}.symmetry-stage-actions{max-width:48%}.symmetry-stage-actions button{min-width:32px;padding:5px}.symmetry-board-wrap{width:100%;border-radius:9px}.symmetry-canvas-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:7px}.symmetry-choices{grid-template-columns:1fr}.symmetry-quiz{padding:10px}.symmetry-hero p{font-size:11px}}
-@media(min-width:721px) and (max-width:980px){.symmetry-content:has(.is-rotation-lesson){grid-template-columns:minmax(0,1fr)}.symmetry-content:has(.is-rotation-lesson)>.symmetry-side{order:2}.symmetry-stage-card.is-rotation-lesson{grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);grid-template-areas:"heading heading" "help help" "board panel" "controls controls" "feedback feedback" "status status"}.symmetry-stage-card.is-rotation-lesson>.symmetry-board-wrap{width:min(100%,min(52vh,420px))}.symmetry-stage-card.is-rotation-lesson>.symmetry-rotation-panel{padding:10px}.symmetry-stage-card.is-rotation-lesson .symmetry-rotation-playback{grid-template-columns:1fr 1fr}.symmetry-stage-card.is-rotation-lesson .symmetry-rotation-playback label{grid-column:1/-1}}
+@media(min-width:721px) and (max-width:980px){.symmetry-content:has(.is-rotation-lesson){grid-template-columns:minmax(0,1fr)}.symmetry-content:has(.is-rotation-lesson)>.symmetry-side{order:2}.symmetry-stage-card.is-rotation-lesson{grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);grid-template-areas:"heading heading" "help help" "board panel" "controls controls" "feedback feedback" "status status"}.symmetry-stage-card.is-rotation-lesson>.symmetry-board-wrap{width:min(100%,min(52vh,420px))}.symmetry-stage-card.is-rotation-lesson>.symmetry-rotation-panel{padding:10px}}
 
 .symmetry-side>button.symmetry-side__title{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 8px;padding:6px 2px;border:0;border-radius:0;background:transparent;color:#315e53;text-align:right}
 .symmetry-side__title>span{display:flex;align-items:center;gap:6px}
 .symmetry-side__title>span small{margin-inline-start:5px;color:#88958f;font-size:10px;font-weight:500}
 .symmetry-side__title>b{display:grid;place-items:center;width:26px;height:26px;border:1px solid #d9e7e1;border-radius:7px;background:#fff;color:#388171}
+@media(max-width:980px){.symmetry-stage-card.is-rotation-lesson .symmetry-rotation-prediction__choices button,.symmetry-stage-card.is-rotation-lesson .symmetry-rotation-prediction__check{min-height:32px!important;line-height:1.25;padding:4px 6px}.symmetry-stage-card.is-rotation-lesson .symmetry-rotation-directions button,.symmetry-stage-card.is-rotation-lesson .symmetry-rotation-playback button{min-height:32px!important;line-height:1.25;padding:4px 6px;font-size:9px}.symmetry-stage-card.is-rotation-lesson .symmetry-rotation-options>label{line-height:1.4}}
