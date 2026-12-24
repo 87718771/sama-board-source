@@ -8,9 +8,13 @@
 .geometry-nets__count{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:#e2f4ee;color:#286e61;font-size:.88rem;font-weight:800}
 .geometry-nets__lesson p,.geometry-nets__net-panel>p{margin:7px 0 0;line-height:1.8;color:#58736d}
 .geometry-nets__stage{position:relative;display:grid;place-items:center;min-height:235px;overflow:hidden;border:1px solid #deeee9;border-radius:22px;background:radial-gradient(ellipse at 50% 80%,#e7f5ef 0,#f7fcfa 52%,#fff 100%)}
-.geometry-nets__solid-wrap{display:grid;place-items:center;width:min(100%,390px);padding:8px 18px 28px;perspective:760px}
-.geometry-nets__solid{display:block;width:min(100%,330px);height:auto;overflow:visible;transform-style:preserve-3d;transition:transform .18s ease-out;filter:drop-shadow(0 10px 6px rgb(38 92 78 / 12%))}
+.geometry-nets__solid-wrap{position:relative;display:grid;place-items:center;width:min(100%,390px);padding:8px 18px 28px}
+.geometry-nets__solid{display:block;width:min(100%,330px);height:auto;overflow:visible;filter:drop-shadow(0 10px 6px rgb(38 92 78 / 12%))}
+.geometry-nets__rotate-handle{position:absolute;z-index:2;left:61%;top:40%;display:grid;place-items:center;width:38px;height:38px;padding:0;border:2px solid #fff;border-radius:50%;background:#267f70;color:#fff;box-shadow:0 2px 9px rgb(31 86 73 / 38%);cursor:grab;touch-action:none;transform:translate(-50%,-50%)}
+.geometry-nets__rotate-handle:active{cursor:grabbing}.geometry-nets__rotate-handle:focus-visible{outline:3px solid #efb74b;outline-offset:3px}
+.geometry-nets__rotation-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .geometry-nets__face{stroke:#286d61;stroke-width:3;stroke-linejoin:round}
+.geometry-nets__face-number{fill:#164f45;stroke:#effcf7;stroke-width:2.5px;paint-order:stroke;stroke-linejoin:round;font-family:inherit;font-size:17px;font-weight:900;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .geometry-nets__face--front{fill:#82cbb8}.geometry-nets__face--top{fill:#b5e3d6}.geometry-nets__face--side{fill:#59ad9b}
 .geometry-nets__edge{fill:none;stroke:#286d61;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .geometry-nets__hidden-edge{fill:none;stroke:#438e81;stroke-width:2.4;stroke-dasharray:5 5;opacity:.72}
@@ -32,5 +36,5 @@
 .geometry-nets__sphere-gores path:nth-of-type(even){fill:#8bcdbb}
 .geometry-nets__net-svg--sphere{max-height:230px}
 @keyframes geometry-net-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:600px){.geometry-nets{gap:11px}.geometry-nets__toolbar{gap:10px}.geometry-nets__choices{gap:6px}.geometry-nets__choices .tool-choice{padding:7px 10px;font-size:.88rem}.geometry-nets__stage{min-height:205px;border-radius:18px}.geometry-nets__solid-wrap{padding:2px 12px 27px}.geometry-nets__net-panel{padding:12px}.geometry-nets__net-canvas{min-height:150px;padding:4px}.geometry-nets__net-svg{max-height:220px}}
-@media(prefers-reduced-motion:reduce){.geometry-nets__solid,.geometry-nets__net-panel{transition:none;animation:none}}
+@media(max-width:600px){.geometry-nets{gap:11px}.geometry-nets__toolbar{gap:10px}.geometry-nets__choices{gap:6px}.geometry-nets__choices .tool-choice{padding:7px 10px;font-size:.88rem}.geometry-nets__stage{min-height:205px;border-radius:18px}.geometry-nets__solid-wrap{padding:2px 12px 27px}.geometry-nets__rotate-handle{width:36px;height:36px}.geometry-nets__rotation-controls{grid-template-columns:1fr;gap:4px}.geometry-nets__net-panel{padding:12px}.geometry-nets__net-canvas{min-height:150px;padding:4px}.geometry-nets__net-svg{max-height:220px}}
+@media(prefers-reduced-motion:reduce){.geometry-nets__net-panel{transition:none;animation:none}}

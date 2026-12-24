@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Rotate3D, ZoomIn } from "lucide-react";
 import { ResetButton } from "./ToolControls";
+import { getSolidPolygons, type SolidShapeId } from "./geometrySolid";
 import "./geometry-nets.css";
 
 type ShapeId = "cube" | "cuboid" | "prism" | "pyramid" | "cylinder" | "cone" | "sphere";
@@ -17,53 +18,14 @@ const shapes: Record<ShapeId, { label: string; count: string; note: string }> = 
 
 const shapeIds = Object.keys(shapes) as ShapeId[];
 
-function SolidDrawing({ shape, rotation }: { shape: ShapeId; rotation: number }) {
+function SolidDrawing({ shape, rotationX, rotationY, onUnfold }: { shape: ShapeId; rotationX: number; rotationY: number; onUnfold: () => void }) {
+  const polygons = getSolidPolygons(shape, rotationX, rotationY);
   return (
-    <svg className={`geometry-nets__solid geometry-nets__solid--${shape}`} viewBox="0 0 300 220" style={{ transform: `rotateY(${rotation}deg) rotateX(${rotation / 2}deg)` }} aria-hidden="true">
-      {shape === "cube" && <>
-        <polygon className="geometry-nets__face geometry-nets__face--top" points="75,78 145,44 220,78 145,112" />
-        <polygon className="geometry-nets__face geometry-nets__face--side" points="145,112 220,78 220,151 145,185" />
-        <polygon className="geometry-nets__face geometry-nets__face--front" points="75,78 145,112 145,185 75,151" />
-        <path className="geometry-nets__edge" d="M75 78v73l70 34 75-34V78l-75-34z M145 112v73 M75 78l70-34 75 34 M145 112l75-34" />
-      </>}
-      {shape === "cuboid" && <>
-        <polygon className="geometry-nets__face geometry-nets__face--top" points="58,82 145,49 238,82 150,115" />
-        <polygon className="geometry-nets__face geometry-nets__face--side" points="150,115 238,82 238,150 150,184" />
-        <polygon className="geometry-nets__face geometry-nets__face--front" points="58,82 150,115 150,184 58,151" />
-        <path className="geometry-nets__edge" d="M58 82v69l92 33 88-34V82l-93-33z M150 115v69 M58 82l87-33 93 33 M150 115l88-33" />
-      </>}
-      {shape === "prism" && <>
-        <polygon className="geometry-nets__face geometry-nets__face--front" points="61,84 61,160 112,188" />
-        <polygon className="geometry-nets__face geometry-nets__face--side" points="61,84 112,188 207,150 156,46" />
-        <polygon className="geometry-nets__face geometry-nets__face--top" points="61,84 61,160 156,122 156,46" />
-        <polygon className="geometry-nets__face geometry-nets__face--front" points="61,160 112,188 207,150 156,122" />
-        <polygon className="geometry-nets__face geometry-nets__face--front" points="156,46 156,122 207,150" />
-        <path className="geometry-nets__edge" d="M61 84v76l51 28 95-38V74L156 46z M61 84l95-38v76l51 28 M61 160l95-38 M112 188l95-38" />
-      </>}
-      {shape === "pyramid" && <>
-        <polygon className="geometry-nets__face geometry-nets__face--top" points="145,84 225,118 145,152 66,118" />
-        <polygon className="geometry-nets__face geometry-nets__face--side" points="145,34 225,118 145,152" />
-        <polygon className="geometry-nets__face geometry-nets__face--front" points="145,34 145,152 66,118" />
-        <path className="geometry-nets__edge" d="M145 84 225 118 145 152 66 118z M145 34l80 84 M145 34v118 M145 34l-79 84" />
-        <path className="geometry-nets__hidden-edge" d="M145 34v50" />
-      </>}
-      {shape === "cylinder" && <>
-        <path className="geometry-nets__face geometry-nets__face--front" d="M75 67v86c0 20 34 36 75 36s75-16 75-36V67" />
-        <ellipse className="geometry-nets__face geometry-nets__face--top" cx="150" cy="67" rx="75" ry="30" />
-        <path className="geometry-nets__edge" d="M75 67v86 M225 67v86 M75 153c0 20 34 36 75 36s75-16 75-36" />
-        <path className="geometry-nets__hidden-edge" d="M75 153c0-20 34-36 75-36s75 16 75 36" />
-      </>}
-      {shape === "cone" && <>
-        <path className="geometry-nets__face geometry-nets__face--side" d="M150 39 72 157c0 22 35 40 78 40s78-18 78-40z" />
-        <path className="geometry-nets__edge" d="M150 39 72 157 M150 39l78 118 M72 157c0 22 35 40 78 40s78-18 78-40" />
-        <path className="geometry-nets__hidden-edge" d="M72 157c0-22 35-40 78-40s78 18 78 40" />
-      </>}
-      {shape === "sphere" && <>
-        <circle className="geometry-nets__face geometry-nets__face--top" cx="150" cy="111" r="76" />
-        <ellipse className="geometry-nets__sphere-line" cx="150" cy="111" rx="34" ry="76" />
-        <ellipse className="geometry-nets__sphere-line" cx="150" cy="111" rx="76" ry="27" />
-        <path className="geometry-nets__highlight" d="M108 67c12-15 28-23 45-25" />
-      </>}
+    <svg className={`geometry-nets__solid geometry-nets__solid--${shape}`} viewBox="0 0 300 220" role="img" aria-label={`نمای سه‌بعدی ${shapes[shape].label}؛ برای دیدن گسترده دوبار کلیک کنید`} onDoubleClick={onUnfold}>
+      {polygons.map((polygon) => <g key={polygon.id}>
+        <polygon className={`geometry-nets__face geometry-nets__face--${polygon.tone}`} points={polygon.points} />
+        {polygon.number && <text className="geometry-nets__face-number" x={polygon.labelX} y={polygon.labelY}>{polygon.number}</text>}
+      </g>)}
     </svg>
   );
 }
@@ -75,28 +37,28 @@ function NetDrawing({ shape }: { shape: ShapeId }) {
         <rect x="135" y="18" width="48" height="48" /><rect x="39" y="66" width="48" height="48" />
         <rect x="87" y="66" width="48" height="48" /><rect x="135" y="66" width="48" height="48" />
         <rect x="183" y="66" width="48" height="48" /><rect x="135" y="114" width="48" height="48" />
-        <text x="159" y="47">بالا</text><text x="63" y="95">چپ</text><text x="111" y="95">جلو</text>
-        <text x="159" y="95">راست</text><text x="207" y="95">پشت</text><text x="159" y="143">پایین</text>
+        <text x="159" y="47">۱ بالا</text><text x="63" y="95">۲ چپ</text><text x="111" y="95">۳ جلو</text>
+        <text x="159" y="95">۴ راست</text><text x="207" y="95">۵ پشت</text><text x="159" y="143">۶ پایین</text>
       </g>}
       {shape === "cuboid" && <g className="geometry-nets__net-faces">
         <rect x="66" y="14" width="78" height="40" /><rect x="27" y="54" width="39" height="72" />
         <rect x="66" y="54" width="78" height="72" /><rect x="144" y="54" width="39" height="72" />
         <rect x="183" y="54" width="78" height="72" /><rect x="66" y="126" width="78" height="40" />
-        <text x="144" y="39">بالا</text><text x="46" y="93">کنار</text><text x="105" y="93">جلو</text>
-        <text x="163" y="93">کنار</text><text x="222" y="93">پشت</text><text x="105" y="152">پایین</text>
+        <text x="144" y="39">۱ بالا</text><text x="46" y="93">۲ کنار</text><text x="105" y="93">۳ جلو</text>
+        <text x="163" y="93">۴ کنار</text><text x="222" y="93">۵ پشت</text><text x="105" y="152">۶ پایین</text>
       </g>}
       {shape === "prism" && <g className="geometry-nets__net-faces">
         <path d="M126 68 154 20 182 68z" /><rect x="70" y="68" width="56" height="62" />
         <rect x="126" y="68" width="56" height="62" /><rect x="182" y="68" width="56" height="62" />
         <path d="M126 130 182 130 154 178z" />
-        <text x="154" y="57">مثلث</text><text x="98" y="103">مستطیل</text><text x="154" y="103">مستطیل</text>
-        <text x="210" y="103">مستطیل</text><text x="154" y="157">مثلث</text>
+        <text x="154" y="57">۱ مثلث</text><text x="98" y="103">۳ مستطیل</text><text x="154" y="103">۴ مستطیل</text>
+        <text x="210" y="103">۵ مستطیل</text><text x="154" y="157">۲ مثلث</text>
       </g>}
       {shape === "pyramid" && <g className="geometry-nets__net-faces">
         <path d="M134 66 180 20 226 66z" /><path d="M134 66 88 112 134 158z" />
         <path d="M226 66 272 112 226 158z" /><path d="M134 158 180 204 226 158z" />
         <rect x="134" y="66" width="92" height="92" />
-        <text x="180" y="53">مثلث</text><text x="180" y="112">قاعدهٔ مربع</text>
+        <text x="180" y="53">۲ مثلث</text><text x="180" y="112">۱ قاعدهٔ مربع</text>
       </g>}
       {shape === "cylinder" && <g className="geometry-nets__net-faces">
         <circle cx="180" cy="39" r="23" /><rect x="108" y="62" width="144" height="74" />
@@ -124,8 +86,28 @@ function NetDrawing({ shape }: { shape: ShapeId }) {
 export function GeometryNetsTool() {
   const [shape, setShape] = useState<ShapeId>("cube");
   const [showNet, setShowNet] = useState(false);
-  const [rotation, setRotation] = useState(0);
+  const [rotation, setRotation] = useState({ x: 24, y: 32 });
+  const [scale, setScale] = useState(1);
+  const dragStart = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const selected = shapes[shape];
+
+  const beginRotation = (event: React.PointerEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  };
+  const moveRotation = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const start = dragStart.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    setRotation((current) => ({ x: (current.x + dy + 360) % 360, y: (current.y + dx + 360) % 360 }));
+    dragStart.current = { ...start, x: event.clientX, y: event.clientY };
+  };
+  const stopRotation = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    dragStart.current = null;
+  };
 
   return (
     <div className="tool-workbench geometry-nets" dir="rtl">
@@ -137,7 +119,7 @@ export function GeometryNetsTool() {
             </button>
           ))}
         </div>
-        <ResetButton onClick={() => { setRotation(0); setShowNet(false); }} />
+        <ResetButton onClick={() => { setRotation({ x: 24, y: 32 }); setScale(1); setShowNet(false); }} />
       </div>
 
       <section className="geometry-nets__lesson" aria-live="polite" aria-atomic="true">
@@ -149,16 +131,27 @@ export function GeometryNetsTool() {
       </section>
 
       <div className="geometry-nets__stage">
-        <div className="geometry-nets__solid-wrap" role="img" aria-label={`نمای سه‌بعدی ${selected.label}`}>
-          <SolidDrawing shape={shape} rotation={rotation} />
+        <div className="geometry-nets__solid-wrap" style={{ transform: `scale(${scale})` }}>
+          <SolidDrawing shape={shape} rotationX={rotation.x} rotationY={rotation.y} onUnfold={() => setShowNet(true)} />
+          <button type="button" className="geometry-nets__rotate-handle" aria-label={`دستگیرهٔ چرخش ${selected.label}؛ برای نمایش همهٔ وجه‌ها بکشید`} title="برای دیدن وجه‌های دیگر بکشید"
+            onPointerDown={beginRotation} onPointerMove={moveRotation} onPointerUp={stopRotation} onPointerCancel={stopRotation}>
+            <Rotate3D size={17} aria-hidden="true" />
+          </button>
         </div>
-        <div className="geometry-nets__stage-caption">نمای سه‌بعدی — با لغزنده بچرخان</div>
+        <div className="geometry-nets__stage-caption">دستگیره را بکشید؛ برای بازشدن گسترده دوبار روی شکل بزنید</div>
       </div>
 
-      <label className="range-field geometry-nets__rotation">
-        <span className="range-field__top"><span><Rotate3D size={16} aria-hidden="true" /> چرخش شکل</span><output>{rotation}°</output></span>
-        <input type="range" min="-35" max="35" value={rotation} aria-label={`چرخاندن ${selected.label}`} onChange={(event) => setRotation(Number(event.target.value))} />
-      </label>
+      <div className="geometry-nets__rotation-controls" aria-label="تنظیم دقیق چرخش">
+        <label className="range-field geometry-nets__rotation"><span className="range-field__top">چرخش افقی <output>{Math.round(rotation.y)}°</output></span>
+          <input type="range" min="0" max="359" value={Math.round(rotation.y)} aria-label={`چرخش افقی ${selected.label}`} onChange={(event) => setRotation((current) => ({ ...current, y: Number(event.target.value) }))} />
+        </label>
+        <label className="range-field geometry-nets__rotation"><span className="range-field__top">چرخش عمودی <output>{Math.round(rotation.x)}°</output></span>
+          <input type="range" min="0" max="359" value={Math.round(rotation.x)} aria-label={`چرخش عمودی ${selected.label}`} onChange={(event) => setRotation((current) => ({ ...current, x: Number(event.target.value) }))} />
+        </label>
+        <label className="range-field geometry-nets__rotation"><span className="range-field__top">بزرگ‌نمایی شکل <output>{Math.round(scale * 100)}٪</output></span>
+          <input type="range" min="75" max="160" step="5" value={Math.round(scale * 100)} aria-label={`بزرگ‌نمایی ${selected.label}`} onChange={(event) => setScale(Number(event.target.value) / 100)} />
+        </label>
+      </div>
 
       <button type="button" className="tool-choice geometry-nets__net-toggle" onClick={() => setShowNet((value) => !value)} aria-expanded={showNet} aria-controls="geometry-net-view">
         <ZoomIn size={17} aria-hidden="true" /> {showNet ? "پنهان‌کردن گسترده" : `دیدن گستردهٔ ${selected.label}`}
