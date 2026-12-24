@@ -135,6 +135,8 @@ export function SymmetryTool() {
   const shapeDrag = useRef<{ x: number; y: number } | null>(null);
   const axisDrag = useRef<"move" | "rotate" | null>(null);
   const centerDrag = useRef(false);
+  const rotationDrag = useRef<{ lastPointerAngle: number; currentRotation: number } | null>(null);
+  const [rotationDragging, setRotationDragging] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [rotationDirection, setRotationDirection] = useState<RotationDirection>("clockwise");
   const [rotationPlaying, setRotationPlaying] = useState(false);
@@ -233,6 +235,7 @@ export function SymmetryTool() {
     const box = svg?.getBoundingClientRect(); if (!box) return { x: 0, y: 0 };
     return { x: Math.max(0, Math.min(100, (event.clientX - box.left) / box.width * 100)), y: Math.max(0, Math.min(100, (event.clientY - box.top) / box.height * 100)) };
   };
+  const rotationPointerAngle = (p: { x: number; y: number }) => (Math.atan2(p.x - 50, 50 - p.y) * 180 / Math.PI + 360) % 360;
   const drawingPoint = (event: React.PointerEvent<SVGSVGElement>) => {
     const p = point(event); if (!snapToGrid) return p;
     const step = 100 / gridSize;
@@ -241,7 +244,14 @@ export function SymmetryTool() {
   const startDrawing = (event: React.PointerEvent<SVGSVGElement>) => {
     const target = event.target as Element;
     if (section === "center" && target.closest("[data-center-handle]")) { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); centerDrag.current = true; return; }
-    if (section === "rotation") return;
+    if (section === "rotation") {
+      if (target.closest("[data-rotation-handle], [data-rotation-active]")) {
+        event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId);
+        rotationDrag.current = { lastPointerAngle: rotationPointerAngle(point(event)), currentRotation: rotation };
+        setRotationDragging(true); setRotationPlaying(false); setFeedback("");
+      }
+      return;
+    }
     if (section !== "center" && showAxis && !halfDrawing && target.closest(".symmetry-board-axis")) {
       event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId);
       axisDrag.current = target.closest(".symmetry-axis-endpoint") ? "rotate" : "move";
@@ -265,6 +275,17 @@ export function SymmetryTool() {
       return;
     }
     if (shapeDrag.current) { const p = point(event); setShapeOffset({ x: p.x - shapeDrag.current.x, y: p.y - shapeDrag.current.y }); return; }
+    if (rotationDrag.current) {
+      const pointerAngle = rotationPointerAngle(point(event));
+      let delta = pointerAngle - rotationDrag.current.lastPointerAngle;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      const direction = rotationDirection === "clockwise" ? 1 : -1;
+      const nextRotation = Math.max(0, Math.min(360, rotationDrag.current.currentRotation + delta * direction));
+      rotationDrag.current = { lastPointerAngle: pointerAngle, currentRotation: nextRotation };
+      setRotation(nextRotation);
+      return;
+    }
     if (!drawingRef.current) return;
     const p = drawingPoint(event);
     const nextPath = pointerKind.current === "line" && strokeStart.current
@@ -272,7 +293,7 @@ export function SymmetryTool() {
       : `${livePath} L${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
     setLivePath(nextPath);
   };
-  const finishDrawing = () => { if (centerDrag.current) { centerDrag.current = false; return; } if (axisDrag.current) { axisDrag.current = null; return; } if (shapeDrag.current) { shapeDrag.current = null; return; } if (!drawingRef.current) return; drawingRef.current = false; const d = livePath; setLivePath(""); if (d) commit([...strokes, { d, color, width: lineWidth, mode: pointerKind.current }]); };
+  const finishDrawing = () => { if (centerDrag.current) { centerDrag.current = false; return; } if (axisDrag.current) { axisDrag.current = null; return; } if (shapeDrag.current) { shapeDrag.current = null; return; } if (rotationDrag.current) { rotationDrag.current = null; setRotationDragging(false); return; } if (!drawingRef.current) return; drawingRef.current = false; const d = livePath; setLivePath(""); if (d) commit([...strokes, { d, color, width: lineWidth, mode: pointerKind.current }]); };
   const clear = () => { if (!strokes.length) return; commit([]); setFeedback("صفحه پاک شد؛ می‌توانی با برگشت آن را برگردانی."); };
   const awardScore = (key: string) => { if (scoreClaims.current.has(key)) return; scoreClaims.current.add(key); setScore((value) => value + 1); };
   const undo = () => { if (!undoStack.length) return; setRedoStack((items) => [...items, strokes]); setStrokes(undoStack.at(-1)!); setUndoStack((items) => items.slice(0, -1)); };
@@ -327,7 +348,7 @@ export function SymmetryTool() {
   const rotationTrailStops = rotationStops.filter((degrees) => degrees > 0 && degrees < rotation);
   const transformAtRotation = (degrees: number) => `translate(50 50) rotate(${rotationDirection === "clockwise" ? degrees : -degrees}) scale(${shapeScale}) translate(-50 -50)`;
   const rotationRadians = appliedRotationAngle * Math.PI / 180;
-  const rotationRayPoint = { x: 50 + 33 * Math.sin(rotationRadians), y: 50 - 33 * Math.cos(rotationRadians) };
+  const rotationRayPoint = { x: 50 + 39 * Math.sin(rotationRadians), y: 50 - 39 * Math.cos(rotationRadians) };
   const exportPng = async () => {
     const node = svgRef.current?.closest(".symmetry-board-wrap") as HTMLElement | null;
     if (!node) return;
@@ -356,7 +377,7 @@ export function SymmetryTool() {
         {section === "discover" && <div className="symmetry-practice-actions" role="group" aria-label="انتخاب روش تمرین"><div><strong>محور قرمز و شکل آماده‌اند.</strong><span>روش تمرین را انتخاب کن:</span></div><button type="button" className={`symmetry-half-draw ${halfDrawing ? "is-active" : ""}`} onClick={toggleHalfDrawing} aria-pressed={halfDrawing}>{halfDrawing ? "پایان رسم نیمه" : "قفل محور و رسم نیمه"}</button><button type="button" className="symmetry-fold-start" onClick={() => { setSection("fold"); setFolded(true); setFeedback("کاغذ روی محور قرمز تا شد؛ با «بازکردن کاغذ» می‌توانی دوباره آن را باز کنی."); }}>تا زدن کاغذ</button></div>}
         {help && <div className="symmetry-help"><strong>راهنمای فعالیت</strong><span>{halfDrawing ? "محور قرمز عمودی و وسط بوم قفل است. در نیمهٔ چپ رسم کن؛ هر نقطه در سوی راست با فاصلهٔ برابر بازتاب می‌شود. با «پایان رسم نیمه» تنظیم معمول محور دوباره فعال می‌شود." : "ابزار رسم را انتخاب کن و در یک سوی خط قرمز بکش. هر نقطه در سوی دیگر با فاصلهٔ برابر بازتاب می‌شود. خط محور را می‌توانی با لغزنده جابه‌جا کنی. در حالت تقارن مرکزی، هر نقطه را ۱۸۰ درجه حول مرکز می‌چرخانیم."}</span></div>}
         {section === "rotation" && <div className="symmetry-rotation-panel" aria-label="فعالیت مرحله‌به‌مرحلهٔ دوران" data-rotation-angle={rotation}>
-          <div className="symmetry-rotation-panel__top"><div className="symmetry-rotation-panel__intro"><strong>شکل را بچرخان؛ مسیرش را ببین</strong><span>مرکز ثابت می‌ماند و فاصلهٔ هر نقطه تا مرکز تغییر نمی‌کند. جهت حرکت را انتخاب کن:</span></div><div className="symmetry-rotation-directions" role="group" aria-label="جهت دوران"><button type="button" aria-pressed={rotationDirection === "clockwise"} onClick={() => { setRotationDirection("clockwise"); setRotationPlaying(false); }}>ساعت‌گرد ↻</button><button type="button" aria-pressed={rotationDirection === "counterclockwise"} onClick={() => { setRotationDirection("counterclockwise"); setRotationPlaying(false); }}>پادساعت‌گرد ↺</button></div></div>
+          <div className="symmetry-rotation-panel__top"><div className="symmetry-rotation-panel__intro"><strong>شکل را بچرخان؛ مسیرش را ببین</strong><span>مرکز ثابت می‌ماند. خود شکل یا دستگیرهٔ بنفش را بکش؛ با کلیدهای جهت هم می‌توانی زاویه را تغییر دهی.</span></div><div className="symmetry-rotation-directions" role="group" aria-label="جهت دوران"><button type="button" aria-pressed={rotationDirection === "clockwise"} onClick={() => { setRotationDirection("clockwise"); setRotationPlaying(false); }}>ساعت‌گرد ↻</button><button type="button" aria-pressed={rotationDirection === "counterclockwise"} onClick={() => { setRotationDirection("counterclockwise"); setRotationPlaying(false); }}>پادساعت‌گرد ↺</button></div></div>
           <div className="symmetry-rotation-milestones" role="group" aria-label="گام‌های کلیدی دوران">{rotationStops.map((degrees) => <button type="button" key={degrees} aria-label={`چرخش ${fa(degrees)} درجه`} aria-pressed={rotation === degrees} onClick={() => chooseRotation(degrees)}><span>{fa(degrees)}°</span><small>{degrees === 0 ? "آغاز" : degrees === 360 ? "یک دور" : `${fa(degrees / 90)}⁄۴ دور`}</small></button>)}</div>
           <div className="symmetry-rotation-progress"><span>{rotationMilestone}</span><div className="symmetry-rotation-progress__track" role="progressbar" aria-label="پیشرفت دوران" aria-valuemin={0} aria-valuemax={360} aria-valuenow={rotation}><i style={{ width: `${rotation / 3.6}%` }}/></div><output aria-live="polite">{fa(rotation)}°</output></div>
           <div className="symmetry-rotation-playback" role="group" aria-label="کنترل پخش دوران"><button type="button" aria-label="گام قبلی دوران" onClick={() => stepRotation(-1)} disabled={rotation === 0}>گام قبلی</button><button type="button" className="symmetry-rotation-play" aria-label={rotationPlaying ? "توقف پخش دوران" : "پخش دوران"} aria-pressed={rotationPlaying} onClick={toggleRotationPlayback}>{rotationPlaying ? "توقف پخش" : rotation >= 360 ? "پخش دوباره" : "پخش گام‌به‌گام"}</button><button type="button" aria-label="گام بعدی دوران" onClick={() => stepRotation(1)} disabled={rotation >= 360}>گام بعدی</button><label>زاویهٔ دلخواه<input aria-label="زاویه دوران" type="range" min="0" max="360" step="1" value={rotation} onChange={(event) => chooseRotation(Number(event.target.value))}/></label></div>
@@ -381,7 +402,8 @@ export function SymmetryTool() {
             <g className="symmetry-rotation-orbit" aria-hidden="true" pointerEvents="none"><defs><marker id="symmetry-rotation-arrow" viewBox="0 0 4 4" refX="3.4" refY="2" markerWidth="3.3" markerHeight="3.3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L4 2 L0 4 Z" fill="#7054aa"/></marker></defs><circle cx="50" cy="50" r="35" fill="none" stroke="#b9b2cb" strokeWidth=".45" strokeDasharray="1.1 1.3"/><path className="symmetry-rotation-arc" d={rotationArcPath(rotation, rotationDirection)} fill="none" stroke="#7054aa" strokeWidth="1.05" markerEnd="url(#symmetry-rotation-arrow)"/><line x1="50" y1="50" x2={rotationRayPoint.x} y2={rotationRayPoint.y} stroke="#7054aa" strokeWidth=".65" strokeDasharray="1.4 1"/>{rotationGuidePoints.map((point) => <g key={`rotation-guide-${point.angle}`}><circle cx={point.x} cy={point.y} r="1.25" fill={rotation === point.angle ? "#7054aa" : "#fff"} stroke="#7054aa" strokeWidth=".55"/><text x={point.labelX} y={point.labelY} textAnchor="middle" fill="#625b78" fontSize="3.1" fontWeight="800">{fa(point.angle)}°</text></g>)}</g>
             {showRotationTrail && rotationTrailStops.map((degrees) => <g key={`rotation-trail-${degrees}`} className="symmetry-rotation-trail" data-rotation-trail={degrees} transform={transformAtRotation(degrees)} pointerEvents="none"><path d={selectedShape.path} fill="#8ca8d8" fillOpacity=".12" stroke="#627baa" strokeWidth=".75" strokeDasharray="1.5 1"/></g>)}
             {showRotationOrigin && <g className="symmetry-rotation-origin" data-rotation-origin="true" transform={transformAtRotation(0)} pointerEvents="none"><path d={selectedShape.path} fill="none" stroke="#2f8b70" strokeWidth=".9" strokeDasharray="1.8 1.2"/></g>}
-            <g className="symmetry-rotation-active symmetry-shape" data-rotation-active="true" data-rotation-angle={rotation} data-applied-angle={appliedRotationAngle} transform={shapeGroupTransform} style={{ transition: "transform 720ms cubic-bezier(.2,.75,.25,1)" }}><path d={selectedShape.path} fill="#f6c85f" stroke="#624a22" strokeWidth=".8"/></g>
+            <circle className="symmetry-rotation-handle" data-rotation-handle="true" cx={rotationRayPoint.x} cy={rotationRayPoint.y} r="3.2" role="slider" aria-label="دستگیرهٔ دوران" aria-valuemin={0} aria-valuemax={360} aria-valuenow={Math.round(rotation)} aria-valuetext={`${fa(Math.round(rotation))} درجه`} tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowRight" || event.key === "ArrowUp") { event.preventDefault(); chooseRotation(Math.min(360, Math.round(rotation) + 5)); } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") { event.preventDefault(); chooseRotation(Math.max(0, Math.round(rotation) - 5)); } else if (event.key === "Home") { event.preventDefault(); chooseRotation(0); } else if (event.key === "End") { event.preventDefault(); chooseRotation(360); } }}/>
+            <g className="symmetry-rotation-active symmetry-shape" data-rotation-active="true" data-rotation-angle={rotation} data-applied-angle={appliedRotationAngle} transform={shapeGroupTransform} style={{ transition: rotationDragging ? "none" : "transform 720ms cubic-bezier(.2,.75,.25,1)", cursor: "grab" }}><path d={selectedShape.path} fill="#f6c85f" stroke="#624a22" strokeWidth=".8"/></g>
             <circle cx="50" cy="50" r="2.2" fill="#d84288" stroke="#fff" strokeWidth=".7" data-rotation-center="true" aria-label="مرکز ثابت دوران" pointerEvents="none"/><text x="53" y="55" fill="#9b2c65" fontSize="3" fontWeight="800" pointerEvents="none">مرکز ثابت</text>
           </g> : section === "rotational" ? <g className="symmetry-rotational-drawing" data-rotational-order={currentRotationalOrder} data-test-angle={rotationalAngle}>
             {Array.from({ length: currentRotationalOrder === "infinite" ? 1 : currentRotationalOrder }, (_, index) => { const degrees = currentRotationalOrder === "infinite" ? 0 : index * 360 / currentRotationalOrder; const transform = `translate(${shapeOffset.x} ${shapeOffset.y}) translate(50 50) rotate(${degrees}) scale(${shapeScale}) translate(-50 -50)`; return <g key={`rotation-copy-${index}`} data-rotation-copy={index} className={index === 0 ? "symmetry-shape" : "symmetry-rotation-copy"} transform={transform} opacity={index === 0 ? 1 : .3} pointerEvents={index === 0 ? "auto" : "none"}><path d={selectedShape.path} fill={index === 0 ? "#f6c85f" : "#8ca8d8"} stroke={index === 0 ? "#624a22" : "#627baa"} strokeWidth=".7"/></g>; })}

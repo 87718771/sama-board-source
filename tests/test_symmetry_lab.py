@@ -1,4 +1,5 @@
 """Browser acceptance checks for the interactive symmetry lab. Vite must run on port 3000."""
+import math
 import re
 from playwright.sync_api import sync_playwright
 
@@ -76,6 +77,27 @@ with sync_playwright() as p:
     assert board.locator("[data-rotation-origin]").count() == 1
     assert board.locator("[data-rotation-center]").count() == 1
     assert not page.get_by_label("جهت محور").is_visible(), "the rotation lesson should not show reflection-axis controls"
+
+    # Drag the purple handle freely: a horizontal rectangle becomes vertical, and parallelograms accept arbitrary angles.
+    page.get_by_label("انتخاب شکل").select_option("6")
+    rectangle_box = board.locator("[data-rotation-active] path").bounding_box(); assert rectangle_box
+    assert rectangle_box["width"] > rectangle_box["height"], "the sample rectangle should begin horizontal"
+    handle = board.locator("[data-rotation-handle]")
+    handle_box = handle.bounding_box(); board_box = board.bounding_box(); assert handle_box and board_box
+    page.mouse.move(handle_box["x"] + handle_box["width"] / 2, handle_box["y"] + handle_box["height"] / 2)
+    page.mouse.down(); page.mouse.move(board_box["x"] + board_box["width"] * .89, board_box["y"] + board_box["height"] / 2, steps=18); page.mouse.up()
+    assert 88 <= float(demo.get_attribute("data-rotation-angle")) <= 92, "dragging the rotation handle should set an arbitrary angle"
+    page.wait_for_timeout(760)
+    rectangle_box = board.locator("[data-rotation-active] path").bounding_box(); assert rectangle_box
+    assert rectangle_box["height"] > rectangle_box["width"], "a 90° drag should turn the rectangle vertical"
+    handle.focus(); page.keyboard.press("ArrowRight")
+    assert round(float(demo.get_attribute("data-rotation-angle"))) == 95, "the focused handle should support keyboard angle changes"
+    page.get_by_label("انتخاب شکل").select_option("12")
+    handle_box = handle.bounding_box(); board_box = board.bounding_box(); assert handle_box and board_box
+    page.mouse.move(handle_box["x"] + handle_box["width"] / 2, handle_box["y"] + handle_box["height"] / 2)
+    page.mouse.down(); page.mouse.move(board_box["x"] + board_box["width"] * (.5 + .39 * 2 ** -.5), board_box["y"] + board_box["height"] * (.5 - .39 * 2 ** -.5), steps=12); page.mouse.up()
+    assert 43 <= float(demo.get_attribute("data-rotation-angle")) <= 47, "the parallelogram should rotate freely to an intermediate angle"
+    rotation_panel.get_by_role("button", name="چرخش ۰ درجه").click()
 
     for degrees, label in [(0, "۰"), (90, "۹۰"), (180, "۱۸۰"), (270, "۲۷۰"), (360, "۳۶۰")]:
         rotation_panel.get_by_role("button", name=f"چرخش {label} درجه").click()
@@ -158,7 +180,18 @@ with sync_playwright() as p:
     mobile.get_by_role("button", name="چرخش ۲۷۰ درجه").click()
     assert mobile.locator(".symmetry-rotation-demo").get_attribute("data-rotation-angle") == "270"
     assert mobile.locator("[data-rotation-center]").is_visible()
+    mobile.locator("svg.symmetry-board").scroll_into_view_if_needed()
+    mobile_handle = mobile.locator("[data-rotation-handle]"); mobile_handle_box = mobile_handle.bounding_box(); mobile_board_box = mobile.locator("svg.symmetry-board").bounding_box(); assert mobile_handle_box and mobile_board_box
+    mobile_cdp = mobile.context.new_cdp_session(mobile)
+    mobile_cx, mobile_cy = mobile_board_box["x"] + mobile_board_box["width"] / 2, mobile_board_box["y"] + mobile_board_box["height"] / 2
+    mobile_cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": mobile_handle_box["x"] + mobile_handle_box["width"] / 2, "y": mobile_handle_box["y"] + mobile_handle_box["height"] / 2}]})
+    for angle in range(280, 361, 10):
+        radians = angle * math.pi / 180
+        mobile_cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": mobile_cx + mobile_board_box["width"] * .39 * math.sin(radians), "y": mobile_cy - mobile_board_box["height"] * .39 * math.cos(radians)}]})
+    mobile_cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    assert round(float(mobile.locator(".symmetry-rotation-demo").get_attribute("data-rotation-angle"))) == 360, "touch-drag should rotate the handle on a phone"
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "rotation controls must fit the mobile viewport"
+    mobile.get_by_role("button", name="چرخش ۲۷۰ درجه").click()
     mobile.locator(".symmetry-gradebar button").nth(5).click()
     mobile.get_by_role("tab", name=re.compile("تقارن چرخشی")).click()
     assert mobile.locator(".symmetry-rotational-panel").is_visible()
@@ -176,6 +209,17 @@ with sync_playwright() as p:
     assert mobile.locator('svg.symmetry-board [data-drawing-live] [data-symmetry-half="mirror"] path').count() == 1, "touch should show the reflected half before touchEnd"
     cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
     assert mobile.locator(".symmetry-board g[data-drawing-stroke] path").count() == 2, "touch should create both original and mirrored paths"
+    tablet = browser.new_page(viewport={"width": 820, "height": 1180}, is_mobile=True, has_touch=True)
+    tablet.on("pageerror", lambda error: errors.append(str(error)))
+    tablet.goto(URL, wait_until="networkidle")
+    tablet.get_by_role("tab", name=re.compile("دوران مرحله‌ای")).click()
+    tablet_board = tablet.locator("svg.symmetry-board")
+    assert tablet.locator(".symmetry-rotation-panel").is_visible() and tablet.locator("[data-rotation-handle]").is_visible()
+    assert tablet.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "rotation lesson must not overflow a tablet viewport"
+    tablet_board_box = tablet_board.bounding_box(); tablet_panel_box = tablet.locator(".symmetry-rotation-panel").bounding_box(); assert tablet_board_box and tablet_panel_box
+    assert tablet_board_box["y"] >= 0 and tablet_panel_box["y"] >= 0 and tablet_board_box["y"] + tablet_board_box["height"] <= 1180 and tablet_panel_box["y"] + tablet_panel_box["height"] <= 1180, "tablet should show the whole shape and its controls together without scrolling"
+    tablet.get_by_label("انتخاب شکل").select_option("6")
+    tablet_board_box = tablet_board.bounding_box(); assert tablet_board_box and tablet_board_box["width"] <= 420, "tablet rotation board should remain compact enough to expose its handle"
     assert not errors, errors
     browser.close()
-print("PASS six grades, live reflection, 0°–360° stepwise rotation, clockwise/counter-clockwise playback, fixed-center orbit, rotation trail and origin, saved drawings, central symmetry and responsive mobile layout.")
+print("PASS six grades, live reflection, 0°–360° stepwise rotation, draggable rotation handle, keyboard/touch input, fixed-center orbit, tablet/mobile layout, playback, saved drawings and central symmetry.")

@@ -62,8 +62,23 @@
 .symmetry-stage-card.is-rotation-lesson .symmetry-board-axis,.symmetry-stage-card.is-rotation-lesson .symmetry-saved-axes,.symmetry-stage-card.is-rotation-lesson [data-drawing-stroke],.symmetry-stage-card.is-rotation-lesson [data-drawing-live]{display:none!important}
 .symmetry-rotation-orbit text{font-family:inherit;pointer-events:none}
 .symmetry-rotation-trail,.symmetry-rotation-origin{pointer-events:none}
+.symmetry-stage-card.is-rotation-lesson{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);grid-template-areas:"heading heading" "help help" "board panel" "controls controls" "feedback feedback" "status status";gap:10px 14px;align-items:start}
+.symmetry-stage-card.is-rotation-lesson>.symmetry-stage-heading{grid-area:heading;margin:0}
+.symmetry-stage-card.is-rotation-lesson>.symmetry-help{grid-area:help;margin:0}
+.symmetry-stage-card.is-rotation-lesson>.symmetry-rotation-panel{grid-area:panel;align-self:stretch;margin:0;padding:12px}
+.symmetry-stage-card.is-rotation-lesson>.symmetry-board-wrap{grid-area:board;width:min(100%,min(60vh,560px));margin:0 auto;align-self:start}
+.symmetry-stage-card.is-rotation-lesson>.symmetry-canvas-controls{grid-area:controls;margin:0}
+.symmetry-stage-card.is-rotation-lesson>.symmetry-feedback{grid-area:feedback;margin:0}
+.symmetry-stage-card.is-rotation-lesson>.symmetry-status{grid-area:status;margin-top:0}
+.symmetry-rotation-handle{fill:#7054aa;stroke:#fff;stroke-width:1.35;cursor:grab;touch-action:none;filter:drop-shadow(0 .5px 1px #34264b66);transition:r .12s ease}
+.symmetry-rotation-handle:hover{r:4}
+.symmetry-rotation-handle:active{cursor:grabbing}
+.symmetry-rotation-handle:focus-visible{stroke:#f6c85f;stroke-width:1.8;outline:none}
+.symmetry-rotation-active{touch-action:none}
 @media(max-width:760px){.symmetry-rotation-panel{gap:9px;padding:10px}.symmetry-rotation-panel__top{align-items:flex-start}.symmetry-rotation-playback{grid-template-columns:1fr 1fr}.symmetry-rotation-playback label{grid-column:1/-1}.symmetry-rotation-options{gap:8px}.symmetry-rotation-legend{width:100%}}
 @media(max-width:430px){.symmetry-rotation-milestones{gap:4px}.symmetry-rotation-milestones button{min-height:45px;padding:4px 2px}.symmetry-rotation-milestones button span{font-size:13px}.symmetry-rotation-milestones button small{font-size:8px}.symmetry-rotation-progress{grid-template-columns:minmax(85px,auto) minmax(35px,1fr) auto;gap:6px;font-size:9px}.symmetry-rotation-progress output{min-width:42px;font-size:12px}.symmetry-rotation-directions{width:100%}.symmetry-rotation-directions button{flex:1}}
+@media(max-width:980px){.symmetry-stage-card.is-rotation-lesson{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "help" "panel" "board" "controls" "feedback" "status"}.symmetry-stage-card.is-rotation-lesson>.symmetry-board-wrap{width:min(100%,min(56vh,560px))}}
+@media(max-width:480px){.symmetry-stage-card.is-rotation-lesson>.symmetry-board-wrap{width:100%}.symmetry-stage-card.is-rotation-lesson>.symmetry-rotation-panel{padding:10px}}
 @media(prefers-reduced-motion:reduce){.symmetry-rotation-active,.symmetry-rotation-milestones button,.symmetry-rotation-directions button,.symmetry-rotation-progress__track i{transition:none!important}}
 
 .symmetry-concept-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0;padding:10px;border:1px solid #d8e5f4;border-radius:13px;background:linear-gradient(120deg,#f5f8ff,#fffaf2)}
@@ -229,6 +244,7 @@
 @media(max-width:980px){.symmetry-content{grid-template-columns:minmax(0,1fr) 210px;gap:10px}.symmetry-stage-card,.symmetry-side{padding:10px}.symmetry-board-wrap{width:min(100%,min(70vh,700px))}.symmetry-gradebar{gap:5px}}
 @media(max-width:720px){.symmetry-workbench{padding:8px}.symmetry-hero{padding:12px}.symmetry-content{grid-template-columns:1fr}.symmetry-side{order:2}.symmetry-board-wrap{width:min(100%,calc(100vw - 40px))}.symmetry-gradebar{display:flex;overflow-x:auto;padding-bottom:5px}.symmetry-gradebar button{flex:0 0 118px}.symmetry-tabs{gap:5px}.symmetry-toolbar{gap:5px}.symmetry-width input{width:60px}.symmetry-stage-heading{align-items:flex-start}.symmetry-status{font-size:9px}}
 @media(max-width:480px){.symmetry-stage-card{padding:9px}.symmetry-stage-actions{max-width:48%}.symmetry-stage-actions button{min-width:32px;padding:5px}.symmetry-board-wrap{width:100%;border-radius:9px}.symmetry-canvas-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:7px}.symmetry-choices{grid-template-columns:1fr}.symmetry-quiz{padding:10px}.symmetry-hero p{font-size:11px}}
+@media(min-width:721px) and (max-width:980px){.symmetry-content:has(.is-rotation-lesson){grid-template-columns:minmax(0,1fr)}.symmetry-content:has(.is-rotation-lesson)>.symmetry-side{order:2}.symmetry-stage-card.is-rotation-lesson{grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);grid-template-areas:"heading heading" "help help" "board panel" "controls controls" "feedback feedback" "status status"}.symmetry-stage-card.is-rotation-lesson>.symmetry-board-wrap{width:min(100%,min(52vh,420px))}.symmetry-stage-card.is-rotation-lesson>.symmetry-rotation-panel{padding:10px}.symmetry-stage-card.is-rotation-lesson .symmetry-rotation-playback{grid-template-columns:1fr 1fr}.symmetry-stage-card.is-rotation-lesson .symmetry-rotation-playback label{grid-column:1/-1}}
 
 .symmetry-side>button.symmetry-side__title{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 8px;padding:6px 2px;border:0;border-radius:0;background:transparent;color:#315e53;text-align:right}
 .symmetry-side__title>span{display:flex;align-items:center;gap:6px}
