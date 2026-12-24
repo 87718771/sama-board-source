@@ -19,20 +19,39 @@ with sync_playwright() as p:
     assert vertical_caps.count() == 2
     assert [vertical_caps.nth(i).get_attribute("data-axis-edge") for i in range(2)] == ["top", "bottom"]
     assert [vertical_caps.nth(i).get_attribute("cy") for i in range(2)] == ["0", "100"]
+    assert board.locator(".symmetry-shape path").count() == 1, "the sample shape should be ready before choosing an activity"
+    assert page.locator(".symmetry-practice-actions").is_visible(), "both practice actions should be offered at the start"
+    page.locator(".symmetry-fold-start").click()
+    assert page.locator(".symmetry-fold-overlay").get_attribute("data-fold-state") == "folded", "one click should run the paper-folding activity"
+    page.locator(".symmetry-tabs button").first.click()
+    page.get_by_role("button", name="قفل محور و رسم نیمه", exact=True).click()
+    axis_line = board.locator(".symmetry-board-axis line")
+    assert axis_line.get_attribute("x1") == "50" and axis_line.get_attribute("x2") == "50"
+    assert page.get_by_role("slider", name="موقعیت محور").is_disabled()
+    assert page.get_by_label("جهت محور").is_disabled()
     page.get_by_role("button", name="رسم آزاد", exact=True).click()
     box = board.bounding_box(); assert box
     start_x, start_y = box["x"] + box["width"] * .12, box["y"] + box["height"] * .25
     page.mouse.move(start_x, start_y); page.mouse.down()
-    page.mouse.move(start_x + 30, start_y - 35, steps=6); page.mouse.up()
-    assert board.locator("g:not(.symmetry-shape) path").count() == 2, "original and mirrored drawing should both render"
+    page.mouse.move(start_x + 30, start_y - 35, steps=6)
+    live_mirror = board.locator('[data-drawing-live] [data-symmetry-half="mirror"] path')
+    assert live_mirror.count() == 1, "the mirror should be rendered before the pointer is released"
+    mirror_midpoint = {"x": box["x"] + box["width"] * (1 - (.12 + 15 / box["width"])), "y": start_y - 17.5}
+    assert page.evaluate("p => document.elementsFromPoint(p.x, p.y).some(el => el.closest('[data-drawing-live] [data-symmetry-half=mirror]'))", mirror_midpoint), "the live reflection should be visible on the opposite side while drawing"
+    page.mouse.up()
+    assert board.locator("g[data-drawing-stroke] path").count() == 2, "original and mirrored drawing should both render"
+    assert page.evaluate("p => document.elementsFromPoint(p.x, p.y).some(el => el.closest('[data-symmetry-half=mirror]'))", mirror_midpoint), "the reflected half must be visible and hit-testable on the opposite side"
+    assert axis_line.get_attribute("x1") == "50", "the locked red axis must not move during the stroke"
+    page.get_by_role("button", name="پایان رسم نیمه", exact=True).click()
+    assert not page.get_by_role("slider", name="موقعیت محور").is_disabled(), "axis adjustment returns after leaving half-drawing mode"
     page.get_by_role("button", name="خط مستقیم", exact=True).click()
     page.mouse.move(start_x, start_y); page.mouse.down(); page.mouse.move(start_x + 50, start_y, steps=5); page.mouse.up()
-    assert board.locator("g:not(.symmetry-shape) path").count() == 4
+    assert board.locator("g[data-drawing-stroke] path").count() == 4
     page.get_by_role("button", name="پاک‌کن", exact=True).click()
     page.mouse.click(start_x + 25, start_y)
-    assert board.locator("g:not(.symmetry-shape) path").count() == 2, "eraser should remove the stroke touched, not an unrelated last object"
+    assert board.locator("g[data-drawing-stroke] path").count() == 2, "eraser should remove the stroke touched, not an unrelated last object"
     page.get_by_role("button", name="برگشت", exact=True).click()
-    assert board.locator("g:not(.symmetry-shape) path").count() == 4
+    assert board.locator("g[data-drawing-stroke] path").count() == 4
     page.get_by_role("button", name="انتخاب", exact=True).click()
     page.get_by_label("انتخاب شکل").select_option("4")
     shape = board.locator(".symmetry-shape")
@@ -81,7 +100,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
     page.reload(wait_until="networkidle")
     assert page.locator(".symmetry-gradebar button.is-active").inner_text().startswith("پایه ۳")
-    assert page.locator(".symmetry-board g:not(.symmetry-shape) path").count() >= 4, "drawing should restore from local storage"
+    assert page.locator(".symmetry-board g[data-drawing-stroke] path").count() >= 4, "drawing should restore from local storage"
 
     # Responsive touch surface and no horizontal page overflow.
     mobile = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
@@ -93,6 +112,8 @@ with sync_playwright() as p:
     assert [mobile_vertical_caps.nth(i).get_attribute("cy") for i in range(2)] == ["0", "100"]
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "mobile page must not overflow horizontally"
     assert mobile.locator(".symmetry-gradebar button").count() == 6
+    mobile.get_by_role("button", name="قفل محور و رسم نیمه", exact=True).click()
+    assert mobile.get_by_role("slider", name="موقعیت محور").is_disabled()
     mobile.locator("svg.symmetry-board").scroll_into_view_if_needed()
     mobile.wait_for_timeout(100)
     mb = mobile.locator("svg.symmetry-board").bounding_box(); assert mb
@@ -100,8 +121,9 @@ with sync_playwright() as p:
     cdp = mobile.context.new_cdp_session(mobile)
     cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": tx, "y": ty}]})
     cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": tx + 20, "y": ty - 20}]})
+    assert mobile.locator('svg.symmetry-board [data-drawing-live] [data-symmetry-half="mirror"] path').count() == 1, "touch should show the reflected half before touchEnd"
     cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
-    assert mobile.locator(".symmetry-board g:not(.symmetry-shape) path").count() == 2, "touch should create both original and mirrored paths"
+    assert mobile.locator(".symmetry-board g[data-drawing-stroke] path").count() == 2, "touch should create both original and mirrored paths"
     assert not errors, errors
     browser.close()
 print("PASS six grades, exact live mirror drawing, freehand/line tools, shape drag/scale, 180° central symmetry, graded quiz/game feedback and responsive mobile layout.")

@@ -1,5 +1,14 @@
 
 .symmetry-reveal-axes{min-height:34px;padding:6px 11px;border:1px solid #94b9e9;border-radius:9px;background:#eef5ff;color:#24558b;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
 .symmetry-reveal-axes[aria-pressed=true]{background:#dcecff;border-color:#4e88cf}
+.symmetry-half-draw{min-height:34px;padding:6px 11px;border:1px solid #dd8591;border-radius:9px;background:#fff1f3;color:#a5364a;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.symmetry-half-draw.is-active{background:#e9f6ef;border-color:#64a98a;color:#276b4b}
+.symmetry-practice-actions{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:8px 0;padding:9px 12px;border:1px solid #e8d9ce;border-radius:12px;background:#fffaf6}
+.symmetry-practice-actions>div{display:flex;flex-direction:column;gap:2px;margin-inline-end:auto;color:#5d4b42;font-size:12px}
+.symmetry-practice-actions>div span{font-size:11px;color:#7d716a}
+.symmetry-practice-actions button{min-height:36px;padding:7px 12px;border:1px solid #d7b39e;border-radius:9px;background:#fff;color:#634735;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.symmetry-practice-actions .symmetry-half-draw{border-color:#dd8591;background:#fff1f3;color:#a5364a}
+.symmetry-practice-actions .symmetry-half-draw.is-active{background:#e9f6ef;border-color:#64a98a;color:#276b4b}
+.symmetry-practice-actions .symmetry-fold-start{border-color:#83b9a6;background:#eff8f3;color:#286c51}
 .symmetry-known-axes line{filter:drop-shadow(0 0 1px #fff);stroke-linecap:round}
 .symmetry-known-axes circle{stroke:#fff;stroke-width:.6}
