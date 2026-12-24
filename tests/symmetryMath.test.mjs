@@ -36,6 +36,8 @@ test('eraser hit-test measures distance to each drawn segment', () => {
   assert.equal(distanceToPolyline({ x: 5, y: 3 }, 'M0 0 L10 0'), 3);
   assert.equal(distanceToPolyline({ x: 13, y: 0 }, 'M0 0 L10 0'), 3);
   assert.equal(distanceToPolyline({ x: 5, y: 2 }, 'M0 0 L10 0 L10 10'), 2);
+  assert.equal(distanceToPolyline({ x: 4, y: 7 }, 'M1 3'), 5);
+  assert.equal(distanceToPolyline({ x: 4, y: 7 }, 'M1 3 L1 3'), 5);
 });
 
 test('each grade has ten distinct, answerable symmetry questions', () => {
@@ -43,6 +45,7 @@ test('each grade has ten distinct, answerable symmetry questions', () => {
   for (const bank of symmetryQuestionBanks) {
     assert.equal(bank.length, 10);
     assert.equal(new Set(bank.map((item) => item.prompt)).size, 10);
+    assert.ok(new Set(bank.map((item) => item.answer)).size > 1, 'correct-answer positions should vary within each grade');
     for (const item of bank) { assert.equal(item.choices.length, 3); assert.ok(item.answer >= 0 && item.answer < item.choices.length); assert.ok(item.explain.length > 10); }
   }
 });

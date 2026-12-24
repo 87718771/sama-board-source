@@ -1,7 +1,10 @@
 export type SymmetryQuestion = { prompt: string; choices: string[]; answer: number; explain: string };
+let questionOrder = 0;
 const q = (prompt: string, answer: string, distractors: [string, string], explain: string): SymmetryQuestion => {
-  const choices = [answer, ...distractors];
-  return { prompt, choices, answer: 0, explain };
+  const answerIndex = [1, 2, 0, 2, 1, 0][questionOrder++ % 6];
+  const choices = [...distractors];
+  choices.splice(answerIndex, 0, answer);
+  return { prompt, choices, answer: answerIndex, explain };
 };
 const fold = "در تقارن، دو بخش متناظر با تا کردن روی هم می‌افتند.";
 const equal = "نقطه و قرینهٔ آن در دو سوی محور، فاصلهٔ برابر از محور دارند.";

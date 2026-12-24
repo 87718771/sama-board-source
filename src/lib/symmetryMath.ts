@@ -32,6 +32,7 @@ export function centralTransform(center: SymmetryPoint): string {
 export function distanceToPolyline(point: SymmetryPoint, path: string): number {
   const values = (path.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
   if (values.length < 2) return Number.POSITIVE_INFINITY;
+  if (values.length === 2) return Math.hypot(point.x - values[0], point.y - values[1]);
   let best = Number.POSITIVE_INFINITY;
   for (let i = 0; i + 3 < values.length; i += 2) {
     const ax = values[i], ay = values[i + 1], bx = values[i + 2], by = values[i + 3];

@@ -1,0 +1,121 @@
+"""Acceptance checks for newly completed symmetry-lab activities and math controls."""
+import re
+from playwright.sync_api import sync_playwright
+
+URL = "http://127.0.0.1:3000/sama-board-source/tool/symmetry-lab"
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path="/usr/bin/chromium", headless=True, args=["--no-sandbox"])
+    page = browser.new_page(viewport={"width": 1440, "height": 1000})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(URL, wait_until="networkidle")
+    page.wait_for_selector(".symmetry-workbench")
+    assert page.locator(".symmetry-gradebar button").count() == 6
+    assert page.locator(".symmetry-tabs button").count() == 8
+
+    # Grade-six coordinate plane: plotting by value, exact mirror, and four-quadrant transition.
+    page.locator(".symmetry-gradebar button").nth(5).click()
+    coordinate_tab = page.get_by_role("tab", name=re.compile("مختصات"))
+    assert coordinate_tab.is_visible()
+    coordinate_tab.click()
+    coord = page.locator(".symmetry-coordinate-lab")
+    assert coord.is_visible()
+    page.get_by_label("مختصات x").fill("2")
+    page.get_by_label("مختصات y").fill("3")
+    page.get_by_role("button", name="افزودن رأس").click()
+    readout = page.locator(".symmetry-coordinate-readout")
+    assert "A = (۲، ۳)" in readout.inner_text(), readout.inner_text()
+    assert "A′ = (۲، ۷)" in readout.inner_text(), readout.inner_text()
+    page.get_by_role("button", name="چهار ربع").click()
+    page.get_by_role("button", name="محور x", exact=True).click()
+    assert "A′ = (۲، -۳)" in readout.inner_text(), readout.inner_text()
+    assert page.locator(".symmetry-coordinate-board circle").count() >= 3
+
+    # Coordinate mode must remain usable on narrow screens and not create horizontal overflow.
+    mobile = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    mobile.on("pageerror", lambda error: errors.append(str(error)))
+    mobile.goto(URL, wait_until="networkidle")
+    mobile.locator(".symmetry-gradebar button").nth(5).click()
+    mobile.get_by_role("tab", name=re.compile("مختصات")).click()
+    assert mobile.locator(".symmetry-coordinate-lab").is_visible()
+    assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+    # A diagonal axis is rendered through the requested angle; its matrix does exact reflection.
+    page.get_by_role("tab", name=re.compile("کشف تقارن")).click()
+    page.get_by_label("جهت محور").select_option("diagonal")
+    page.get_by_label("زاویه محور").fill("45")
+    axis_line = page.locator(".symmetry-board-axis line")
+    coords = [float(axis_line.get_attribute(key)) for key in ("x1", "y1", "x2", "y2")]
+    assert abs(coords[0] - coords[1]) < 0.01 and abs(coords[2] - coords[3]) < 0.01, coords
+    error = page.evaluate("""() => {
+      const svg = document.querySelector('svg.symmetry-board');
+      const source = document.querySelector('[data-symmetry-half="source"] .symmetry-shape path');
+      const mirror = document.querySelector('[data-symmetry-half="mirror"] path');
+      const sample = (path) => {
+        const p = path.getPointAtLength(path.getTotalLength() * .31);
+        const screen = new DOMPoint(p.x, p.y).matrixTransform(path.getScreenCTM());
+        return new DOMPoint(screen.x, screen.y).matrixTransform(svg.getScreenCTM().inverse());
+      };
+      const a = sample(source), b = sample(mirror);
+      const reflected = { x: 50 + (a.y - 50), y: 50 + (a.x - 50) };
+      return Math.hypot(b.x - reflected.x, b.y - reflected.y);
+    }""")
+    assert error < 0.05, f"diagonal reflection error: {error}"
+
+    # Save multiple reflection axes, preserve them across reload, then remove them cleanly.
+    page.get_by_role("button", name="ثبت محور فعلی").click()
+    assert page.locator(".symmetry-multiaxis-controls output").inner_text() == "۱"
+    page.get_by_label("جهت محور").select_option("horizontal")
+    page.get_by_label("موقعیت محور").fill("35")
+    page.get_by_role("button", name="ثبت محور فعلی").click()
+    assert page.locator(".symmetry-multiaxis-controls output").inner_text() == "۲"
+    assert page.locator(".symmetry-saved-axes line").count() == 2
+    page.wait_for_function("JSON.parse(localStorage.getItem('sama-symmetry-lab-v1')).savedAxes.length === 2")
+    page.reload(wait_until="networkidle")
+    assert page.locator(".symmetry-saved-axes line").count() == 2
+    page.get_by_role("button", name="حذف آخرین").click()
+    assert page.locator(".symmetry-saved-axes line").count() == 1
+    page.get_by_role("button", name="پاک‌کردن همه").click()
+    assert page.locator(".symmetry-saved-axes line").count() == 0
+
+    # The central-symmetry point can be moved directly on the SVG board.
+    page.get_by_role("tab", name=re.compile("مرکز و دوران")).click()
+    center_handle = page.locator("[data-center-handle]")
+    before_center = float(center_handle.get_attribute("cx"))
+    box = center_handle.bounding_box()
+    assert box
+    page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    page.mouse.down()
+    page.mouse.move(box["x"] + box["width"] / 2 + 45, box["y"] + box["height"] / 2 + 22, steps=4)
+    page.mouse.up()
+    after_center = float(page.locator("[data-center-handle]").get_attribute("cx"))
+    assert after_center > before_center + 2, (before_center, after_center)
+
+    # The regular-shape library exposes correct axis counts and the one-axis trapezoid is vertical.
+    page.get_by_role("tab", name=re.compile("محورهای شکل")).click()
+    page.get_by_label("انتخاب شکل").select_option(label="شش‌ضلعی منتظم")
+    page.get_by_role("button", name=re.compile("نمایش همهٔ محورهای شکل")).click()
+    assert page.locator(".symmetry-known-axes line").count() == 6
+    page.get_by_label("انتخاب شکل").select_option(label="ذوزنقهٔ متساوی‌الساقین")
+    assert page.locator(".symmetry-known-axes line").count() == 1
+    trapezoid_axis = page.locator(".symmetry-known-axes line").first
+    assert abs(float(trapezoid_axis.get_attribute("x1")) - float(trapezoid_axis.get_attribute("x2"))) < .01
+
+    # Repeatedly checking the same correct challenge must only award one point.
+    page.get_by_label("انتخاب شکل").select_option(label="مربع")
+    for _ in range(4):
+        page.get_by_role("button", name="افزایش تعداد محور").click()
+    page.get_by_role("button", name="بررسی شمارش").click()
+    page.get_by_role("button", name="بررسی شمارش").click()
+    assert "امتیاز: ۱" in page.locator(".symmetry-status").last.inner_text()
+
+    # The missing-half game launches its live drawing activity rather than only a quiz prompt.
+    page.get_by_role("tab", name=re.compile("بازی‌ها")).click()
+    page.get_by_role("button", name=re.compile("نیمهٔ گمشده")).click()
+    assert page.locator(".symmetry-game-launch").is_visible()
+    page.get_by_role("button", name="شروع فعالیت", exact=True).click()
+    assert page.get_by_role("button", name="پایان رسم نیمه").is_visible()
+    assert not errors, errors
+    browser.close()
+print("PASS coordinates, diagonal and saved axes, center dragging, regular-shape axes, score cap, game launch and responsive layout.")

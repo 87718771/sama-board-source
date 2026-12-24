@@ -27,3 +27,151 @@
 .symmetry-rotation-legend i{width:9px;height:9px;border-radius:50%;background:#f6c85f;border:1px solid #624a22}
 .symmetry-rotation-legend i.is-mirror{background:#f29caa;border-color:#9c4353}
 @media(max-width:760px){.symmetry-rotation-panel{grid-template-columns:1fr;gap:8px}.symmetry-rotation-panel__choices{justify-content:flex-start}.symmetry-rotation-panel__readout{flex-wrap:wrap}}
+
+
+/* Coordinate plane activity */
+.symmetry-coordinate-lab{display:grid;gap:12px;padding:14px;border:1px solid #d7e7e2;border-radius:16px;background:#fbfefc}
+.symmetry-coordinate-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#294d48}
+.symmetry-coordinate-heading>div:first-child{display:grid;gap:3px}
+.symmetry-coordinate-heading strong{font-size:15px}
+.symmetry-coordinate-heading span{font-size:11px;line-height:1.8;color:#6b7e79}
+.symmetry-coordinate-modes,.symmetry-coordinate-axis-choice [role=group],.symmetry-coordinate-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.symmetry-coordinate-lab button{min-height:36px;padding:7px 11px;border:1px solid #cbded8;border-radius:9px;background:#fff;color:#365b53;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.symmetry-coordinate-lab button:hover{border-color:#5fa899;background:#eff8f5}
+.symmetry-coordinate-lab button.is-active{border-color:#277c70;background:#277c70;color:#fff}
+.symmetry-coordinate-lab button:disabled{opacity:.45;cursor:not-allowed}
+.symmetry-coordinate-layout{display:grid;grid-template-columns:minmax(300px,1.25fr) minmax(230px,.75fr);gap:14px;align-items:start}
+.symmetry-coordinate-board-wrap{width:100%;max-width:610px;aspect-ratio:1;margin-inline:auto;overflow:hidden;border:1px solid #d4e2dd;border-radius:12px;background:#fff;box-shadow:0 4px 18px #254a3d0a}
+.symmetry-coordinate-board{display:block;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+.symmetry-coordinate-board text{font-family:inherit;pointer-events:none}
+.symmetry-coordinate-axis-label{fill:#1c6372;font-size:4px;font-weight:900}
+.symmetry-coordinate-origin-label{fill:#475e5a;font-size:2.5px;font-weight:700}
+.symmetry-coordinate-point-label{fill:#285a9e;font-size:3.4px;font-weight:900}
+.symmetry-coordinate-mirror-label{fill:#ae3856;font-size:3.1px;font-weight:900}
+.symmetry-coordinate-reflection-label{fill:#765e7c;font-size:2.6px;font-weight:800}
+.symmetry-coordinate-controls{display:grid;gap:10px;min-width:0}
+.symmetry-coordinate-axis-choice,.symmetry-coordinate-readout,.symmetry-coordinate-tip{padding:10px;border:1px solid #e0eae6;border-radius:10px;background:#fff}
+.symmetry-coordinate-axis-choice{display:grid;gap:7px;color:#45615b;font-size:12px}
+.symmetry-coordinate-inputs{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:7px}
+.symmetry-coordinate-inputs label{display:grid;gap:4px;color:#5d716b;font-size:11px;font-weight:800}
+.symmetry-coordinate-inputs input{width:100%;min-width:0;height:36px;padding:5px 8px;border:1px solid #cbded8;border-radius:8px;color:#294d48;font:inherit;direction:ltr}
+.symmetry-coordinate-actions{justify-content:flex-start}
+.symmetry-coordinate-readout{display:grid;gap:5px;color:#38564f;font-size:11px}
+.symmetry-coordinate-readout>div{display:flex;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:5px 7px;border-radius:7px;background:#f5f9f7;direction:ltr;text-align:left}
+.symmetry-coordinate-readout .is-mirror{color:#ae3856}
+.symmetry-coordinate-readout p,.symmetry-coordinate-tip{margin:0;color:#71817c;font-size:10px;line-height:1.8}
+.symmetry-coordinate-tip{background:#f4f8ff;color:#5c6d83}
+.symmetry-coordinate-lab[hidden],.symmetry-canvas-controls.is-hidden{display:none}
+@media(max-width:820px){.symmetry-coordinate-layout{grid-template-columns:1fr}.symmetry-coordinate-board-wrap{max-width:min(100%,560px)}.symmetry-coordinate-controls{grid-template-columns:1fr 1fr}.symmetry-coordinate-readout,.symmetry-coordinate-tip{grid-column:1/-1}}
+@media(max-width:520px){.symmetry-coordinate-lab{padding:9px}.symmetry-coordinate-controls{grid-template-columns:1fr}.symmetry-coordinate-readout,.symmetry-coordinate-tip{grid-column:auto}.symmetry-coordinate-heading{align-items:flex-start}.symmetry-coordinate-inputs{grid-template-columns:1fr 1fr}.symmetry-coordinate-inputs button{grid-column:1/-1}}
+
+.symmetry-toolbar.is-hidden{display:none!important}
+.symmetry-board-wrap:has(.symmetry-coordinate-lab){display:block;max-width:none;padding:0;border:0;background:transparent;box-shadow:none}
+.symmetry-board-wrap:has(.symmetry-coordinate-lab)>svg.symmetry-board{display:none!important}
+.symmetry-board-wrap:has(.symmetry-coordinate-lab)>.symmetry-coordinate-lab{width:100%}
+
+.symmetry-snap-toggle{display:inline-flex;align-items:center;gap:7px;color:#48665e;font-size:11px;font-weight:800}
+.symmetry-snap-toggle input{accent-color:#2f8b7a}
+.symmetry-game-launch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;padding:12px 14px;border:1px solid #d9e8df;border-radius:13px;background:linear-gradient(120deg,#f2faf5,#fffaf0)}
+.symmetry-game-launch strong{color:#315c4e;font-size:13px}
+.symmetry-game-launch p{margin:3px 0;color:#5e7368;font-size:12px;line-height:1.8}
+.symmetry-game-launch small{color:#87948d;font-size:10px}
+.symmetry-game-launch button{flex:none;min-height:38px;padding:8px 14px;border:1px solid #60a38d;border-radius:9px;background:#2f8b70;color:#fff;font:inherit;font-size:12px;font-weight:900;cursor:pointer}
+@media(max-width:520px){.symmetry-game-launch{align-items:stretch;flex-direction:column}.symmetry-game-launch button{width:100%}}
+@media print{.symmetry-hero,.symmetry-gradebar,.symmetry-tabs,.symmetry-toolbar,.symmetry-side,.symmetry-stage-actions,.symmetry-canvas-controls,.symmetry-feedback,.symmetry-quiz__actions{display:none!important}.symmetry-content,.symmetry-stage-card,.symmetry-board-wrap{display:block!important;width:100%;max-width:none;box-shadow:none;border:0}.symmetry-board{width:100%;height:auto;max-height:85vh;transform:none!important}.symmetry-coordinate-layout{grid-template-columns:1fr 1fr}.symmetry-coordinate-board-wrap{max-width:none}}
+
+
+/* Responsive lab shell and readable canvas controls */
+.symmetry-workbench{box-sizing:border-box;width:100%;min-height:0;margin:0 auto;padding:clamp(12px,2vw,24px);color:#263f3a;direction:rtl}
+.symmetry-workbench *{box-sizing:border-box}
+.symmetry-workbench button,.symmetry-workbench select,.symmetry-workbench input{font:inherit}
+.symmetry-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;padding:16px 20px;border:1px solid #d8e7e2;border-radius:16px;background:linear-gradient(120deg,#f2faf6,#f6f7ff)}
+.symmetry-hero h2{margin:2px 0;color:#174d47;font-family:inherit;font-size:clamp(20px,2vw,27px);font-weight:900}
+.symmetry-hero p{margin:3px 0 0;color:#70817b;font-size:13px}
+.symmetry-eyebrow{color:#478477;font-size:11px;font-weight:800}
+.symmetry-icon-btn{display:grid;place-items:center;width:42px;height:42px;border:1px solid #c4dcd4;border-radius:11px;background:#fff;color:#2d756c;cursor:pointer}
+.symmetry-gradebar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:0 0 10px}
+.symmetry-gradebar button,.symmetry-tabs button,.symmetry-toolbar button,.symmetry-stage-actions button,.symmetry-canvas-controls button,.symmetry-quiz button{min-height:38px;padding:7px 10px;border:1px solid #d7e4df;border-radius:9px;background:#fff;color:#46615b;font:inherit;font-size:12px;font-weight:750;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.symmetry-gradebar button{display:grid;gap:3px;text-align:center;background:#fbfdfc}
+.symmetry-gradebar button small{color:#7b8983;font-size:10px}
+.symmetry-gradebar button span{font-size:11px;line-height:1.4}
+.symmetry-gradebar button.is-active,.symmetry-tabs button.is-active,.symmetry-toolbar button.is-active,.symmetry-side button.is-active{border-color:#378778;background:#eaf6f2;color:#176b5e}
+.symmetry-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:thin}
+.symmetry-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;white-space:nowrap}
+.symmetry-tabs button[aria-selected=true]{box-shadow:inset 0 -2px #328575}
+.symmetry-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px;padding:8px;border:1px solid #e0e9e5;border-radius:12px;background:#f7faf8}
+.symmetry-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 9px;font-size:11px}
+.symmetry-toolbar button:disabled,.symmetry-stage-actions button:disabled{opacity:.45;cursor:not-allowed}
+.symmetry-color,.symmetry-width{display:inline-flex;align-items:center;gap:6px;padding:4px 7px;border:1px solid #e1e8e5;border-radius:8px;background:#fff;color:#64746e;font-size:11px}
+.symmetry-color input{width:26px;height:24px;padding:0;border:0;background:none;cursor:pointer}
+.symmetry-width input{width:85px}
+.symmetry-zoom{min-width:38px;color:#556d66;font-size:11px;text-align:center}
+.symmetry-clear{color:#a33a4d!important}
+.symmetry-content{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:14px;align-items:start}
+.symmetry-stage-card,.symmetry-side{min-width:0;padding:14px;border:1px solid #dfe8e4;border-radius:16px;background:#fff;box-shadow:0 5px 20px #24443a0a}
+.symmetry-stage-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+.symmetry-stage-heading>div:first-child{display:grid;gap:3px}
+.symmetry-stage-heading strong{color:#294e47;font-size:14px}
+.symmetry-stage-heading small{color:#7a8983;font-size:11px;line-height:1.7}
+.symmetry-stage-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.symmetry-stage-actions button{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:34px;padding:6px 9px;font-size:11px}
+.symmetry-help,.symmetry-feedback{margin:8px 0;padding:10px 12px;border:1px solid #dae9e4;border-radius:10px;background:#f4faf7;color:#4f6d63;font-size:12px;line-height:1.8}
+.symmetry-help{display:grid;gap:4px}
+.symmetry-feedback.is-good{border-color:#a8d7c1;background:#effaf3;color:#26714e}
+.symmetry-board-wrap{width:min(100%,min(74vh,820px));aspect-ratio:1;margin:0 auto 8px;overflow:hidden;border:1px solid #dfe8e4;border-radius:13px;background:#fffefa;box-shadow:0 3px 15px #1c3e3210}
+.symmetry-board{display:block;width:100%;height:100%;max-width:100%;touch-action:none}
+.symmetry-canvas-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));align-items:center;gap:8px;margin:9px 0;padding:10px;border:1px solid #e3ebe7;border-radius:12px;background:#f8fbf9}
+.symmetry-canvas-controls>label{display:grid;gap:4px;min-width:0;color:#5e726b;font-size:11px;font-weight:750}
+.symmetry-canvas-controls>label select,.symmetry-canvas-controls>label input[type=range]{width:100%;min-width:0}
+.symmetry-canvas-controls>label select{min-height:34px;padding:6px 8px;border:1px solid #d5e2dd;border-radius:8px;background:#fff;color:#365950}
+.symmetry-canvas-controls input[type=range]{accent-color:#398879}
+.symmetry-multiaxis-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 9px;border:1px dashed #b7d4e7;border-radius:9px;background:#f3f9fc;color:#426579;font-size:11px}
+.symmetry-multiaxis-controls>span{margin-inline-end:auto;font-weight:750}
+.symmetry-multiaxis-controls output{font-weight:900}
+.symmetry-canvas-controls .symmetry-multiaxis-controls button{min-height:32px;padding:5px 8px;border-color:#c8dfea;color:#326786;font-size:10px}
+.symmetry-canvas-controls .symmetry-multiaxis-controls button:disabled{opacity:.45;cursor:not-allowed}
+.symmetry-saved-axes line{vector-effect:non-scaling-stroke}
+.symmetry-status{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #edf1ef;color:#788780;font-size:10px}
+.symmetry-side__title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:#315e53;font-size:13px;font-weight:850}
+.symmetry-side__title>span{display:inline-flex;align-items:center;gap:6px}
+.symmetry-side__title small{color:#88958f;font-size:10px;font-weight:500}
+.symmetry-side>button{display:flex;align-items:flex-start;gap:9px;width:100%;margin:5px 0;padding:9px;border:1px solid #e2eae6;border-radius:10px;background:#fff;color:#456159;text-align:right;cursor:pointer}
+.symmetry-side>button>b{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:8px;background:#eff6f3;color:#368272;font-size:12px}
+.symmetry-side>button>span{display:grid;gap:3px;font-size:11px;font-weight:800}
+.symmetry-side>button small{color:#85918c;font-size:9px;font-weight:500;line-height:1.5}
+.symmetry-side__tip{margin-top:10px;padding:10px;border-radius:10px;background:#fff9e9;color:#816d40;font-size:11px;line-height:1.8}
+.symmetry-side__tip p{margin:3px 0 0}
+.symmetry-axis-guess{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#5c7169;font-size:11px}
+.symmetry-axis-guess output{min-width:30px;text-align:center;font-weight:900}
+.symmetry-axis-guess button{min-height:32px!important}
+.symmetry-shape-facts{display:grid;gap:4px;padding:9px;border:1px solid #e3ebe7;border-radius:9px;background:#fff;color:#687c73;font-size:10px}
+.symmetry-shape-facts strong{color:#345e51;font-size:12px}
+.symmetry-check{border-color:#71aa98!important;background:#eff8f3!important;color:#216954!important}
+.symmetry-quiz{margin-top:10px;padding:14px;border:1px solid #e1e7ef;border-radius:13px;background:#f9fbff;color:#435466}
+.symmetry-quiz__top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.symmetry-quiz__top strong{margin-inline-end:auto;color:#355d71}
+.symmetry-quiz p{line-height:1.8}
+.symmetry-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.symmetry-choices button{text-align:right;line-height:1.6}
+.symmetry-choices button.is-selected{border-color:#6b9db6;background:#eff8ff}
+.symmetry-choices button.is-correct{border-color:#65a987;background:#eaf8ef;color:#26714e}
+.symmetry-quiz__actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.symmetry-gamebar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 7px}
+.symmetry-gamebar button{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;min-height:36px;padding:6px 9px;border:1px solid #e0e8e4;border-radius:9px;background:white;color:#557168;font:inherit;font-size:11px;cursor:pointer}
+.symmetry-gamebar button.is-active{border-color:#65a58b;background:#eef8f2;color:#287154}
+.symmetry-gamebar button b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#f0f4f1}
+.symmetry-board-axis line,.symmetry-board-axis circle{touch-action:none}
+.symmetry-workbench button:focus-visible,.symmetry-workbench input:focus-visible,.symmetry-workbench select:focus-visible{outline:3px solid #9ed3c5;outline-offset:2px}
+@media(max-width:980px){.symmetry-content{grid-template-columns:minmax(0,1fr) 210px;gap:10px}.symmetry-stage-card,.symmetry-side{padding:10px}.symmetry-board-wrap{width:min(100%,min(70vh,700px))}.symmetry-gradebar{gap:5px}}
+@media(max-width:720px){.symmetry-workbench{padding:8px}.symmetry-hero{padding:12px}.symmetry-content{grid-template-columns:1fr}.symmetry-side{order:2}.symmetry-board-wrap{width:min(100%,calc(100vw - 40px))}.symmetry-gradebar{display:flex;overflow-x:auto;padding-bottom:5px}.symmetry-gradebar button{flex:0 0 118px}.symmetry-tabs{gap:5px}.symmetry-toolbar{gap:5px}.symmetry-width input{width:60px}.symmetry-stage-heading{align-items:flex-start}.symmetry-status{font-size:9px}}
+@media(max-width:480px){.symmetry-stage-card{padding:9px}.symmetry-stage-actions{max-width:48%}.symmetry-stage-actions button{min-width:32px;padding:5px}.symmetry-board-wrap{width:100%;border-radius:9px}.symmetry-canvas-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:7px}.symmetry-choices{grid-template-columns:1fr}.symmetry-quiz{padding:10px}.symmetry-hero p{font-size:11px}}
+
+.symmetry-side>button.symmetry-side__title{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 8px;padding:6px 2px;border:0;border-radius:0;background:transparent;color:#315e53;text-align:right}
+.symmetry-side__title>span{display:flex;align-items:center;gap:6px}
+.symmetry-side__title>span small{margin-inline-start:5px;color:#88958f;font-size:10px;font-weight:500}
+.symmetry-side__title>b{display:grid;place-items:center;width:26px;height:26px;border:1px solid #d9e7e1;border-radius:7px;background:#fff;color:#388171}
+.symmetry-side__list{display:grid;gap:5px}
+.symmetry-side__list>button{display:flex;align-items:flex-start;gap:9px;width:100%;padding:9px;border:1px solid #e2eae6;border-radius:10px;background:#fff;color:#456159;text-align:right;cursor:pointer}
+.symmetry-side__list>button>b{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:8px;background:#eff6f3;color:#368272;font-size:12px}
+.symmetry-side__list>button>span{display:grid;gap:3px;font-size:11px;font-weight:800}
+.symmetry-side__list>button small{color:#85918c;font-size:9px;font-weight:500;line-height:1.5}
