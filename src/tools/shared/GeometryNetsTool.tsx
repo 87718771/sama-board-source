@@ -88,25 +88,42 @@ export function GeometryNetsTool() {
   const [showNet, setShowNet] = useState(false);
   const [rotation, setRotation] = useState({ x: 24, y: 32 });
   const [scale, setScale] = useState(1);
-  const dragStart = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  const dragStart = useRef<{ pointerId: number; x: number; y: number; mode: "rotate" | "resize" } | null>(null);
   const selected = shapes[shape];
 
-  const beginRotation = (event: React.PointerEvent<HTMLButtonElement>) => {
+  const beginManipulation = (event: React.PointerEvent<HTMLButtonElement>, mode: "rotate" | "resize") => {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    dragStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    dragStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, mode };
   };
-  const moveRotation = (event: React.PointerEvent<HTMLButtonElement>) => {
+  const moveManipulation = (event: React.PointerEvent<HTMLButtonElement>) => {
     const start = dragStart.current;
     if (!start || start.pointerId !== event.pointerId) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
-    setRotation((current) => ({ x: (current.x + dy + 360) % 360, y: (current.y + dx + 360) % 360 }));
+    if (start.mode === "rotate") {
+      setRotation((current) => ({ x: (current.x + dy + 360) % 360, y: (current.y + dx + 360) % 360 }));
+    } else {
+      setScale((current) => Math.max(0.75, Math.min(1.6, current - dy / 150)));
+    }
     dragStart.current = { ...start, x: event.clientX, y: event.clientY };
   };
-  const stopRotation = (event: React.PointerEvent<HTMLButtonElement>) => {
+  const stopManipulation = (event: React.PointerEvent<HTMLButtonElement>) => {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     dragStart.current = null;
+  };
+  const handleManipulationKey = (event: React.KeyboardEvent<HTMLButtonElement>, mode: "rotate" | "resize") => {
+    const step = event.shiftKey ? 15 : 5;
+    if (mode === "rotate" && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+      event.preventDefault();
+      setRotation((current) => ({
+        x: (current.x + (event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0) + 360) % 360,
+        y: (current.y + (event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0) + 360) % 360,
+      }));
+    } else if (mode === "resize" && ["ArrowUp", "ArrowDown"].includes(event.key)) {
+      event.preventDefault();
+      setScale((current) => Math.max(0.75, Math.min(1.6, current + (event.key === "ArrowUp" ? 0.05 : -0.05))));
+    }
   };
 
   return (
@@ -130,38 +147,30 @@ export function GeometryNetsTool() {
         <p>{selected.note}</p>
       </section>
 
-      <div className="geometry-nets__stage">
-        <div className="geometry-nets__solid-wrap" style={{ transform: `scale(${scale})` }}>
+      <div className="geometry-nets__stage" id="geometry-net-view" aria-live="polite">
+        {showNet ? <div className="geometry-nets__net-reveal" key={`net-${shape}`}>
+          <h4>گستردهٔ {selected.label}</h4>
+          <NetDrawing shape={shape} />
+          <p>{shape === "sphere" ? "کره گستردهٔ تختِ دقیق ندارد؛ این قاچ‌ها فقط تقریب آموزشی‌اند." : "شماره‌ها، هر وجه این گسترده را با وجه هم‌شماره روی حجم پیوند می‌دهند."}</p>
+        </div> : <div className="geometry-nets__solid-wrap" style={{ transform: `scale(${scale})` }}>
           <SolidDrawing shape={shape} rotationX={rotation.x} rotationY={rotation.y} onUnfold={() => setShowNet(true)} />
-          <button type="button" className="geometry-nets__rotate-handle" aria-label={`دستگیرهٔ چرخش ${selected.label}؛ برای نمایش همهٔ وجه‌ها بکشید`} title="برای دیدن وجه‌های دیگر بکشید"
-            onPointerDown={beginRotation} onPointerMove={moveRotation} onPointerUp={stopRotation} onPointerCancel={stopRotation}>
-            <Rotate3D size={17} aria-hidden="true" />
+          <button type="button" className="geometry-nets__rotate-handle" aria-label={`چرخاندن ${selected.label}`} title="برای چرخاندن، دستگیره را بکشید"
+            aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown" onKeyDown={(event) => handleManipulationKey(event, "rotate")}
+            onPointerDown={(event) => beginManipulation(event, "rotate")} onPointerMove={moveManipulation} onPointerUp={stopManipulation} onPointerCancel={stopManipulation}>
+            <Rotate3D size={16} aria-hidden="true" />
           </button>
-        </div>
-        <div className="geometry-nets__stage-caption">دستگیره را بکشید؛ برای بازشدن گسترده دوبار روی شکل بزنید</div>
-      </div>
-
-      <div className="geometry-nets__rotation-controls" aria-label="تنظیم دقیق چرخش">
-        <label className="range-field geometry-nets__rotation"><span className="range-field__top">چرخش افقی <output>{Math.round(rotation.y)}°</output></span>
-          <input type="range" min="0" max="359" value={Math.round(rotation.y)} aria-label={`چرخش افقی ${selected.label}`} onChange={(event) => setRotation((current) => ({ ...current, y: Number(event.target.value) }))} />
-        </label>
-        <label className="range-field geometry-nets__rotation"><span className="range-field__top">چرخش عمودی <output>{Math.round(rotation.x)}°</output></span>
-          <input type="range" min="0" max="359" value={Math.round(rotation.x)} aria-label={`چرخش عمودی ${selected.label}`} onChange={(event) => setRotation((current) => ({ ...current, x: Number(event.target.value) }))} />
-        </label>
-        <label className="range-field geometry-nets__rotation"><span className="range-field__top">بزرگ‌نمایی شکل <output>{Math.round(scale * 100)}٪</output></span>
-          <input type="range" min="75" max="160" step="5" value={Math.round(scale * 100)} aria-label={`بزرگ‌نمایی ${selected.label}`} onChange={(event) => setScale(Number(event.target.value) / 100)} />
-        </label>
+          <button type="button" className="geometry-nets__resize-handle" aria-label={`بزرگ یا کوچک کردن ${selected.label}`} title="برای تغییر اندازه، دستگیره را بالا یا پایین بکشید"
+            aria-keyshortcuts="ArrowUp ArrowDown" onKeyDown={(event) => handleManipulationKey(event, "resize")}
+            onPointerDown={(event) => beginManipulation(event, "resize")} onPointerMove={moveManipulation} onPointerUp={stopManipulation} onPointerCancel={stopManipulation}>
+            <ZoomIn size={16} aria-hidden="true" />
+          </button>
+        </div>}
+        <div className="geometry-nets__stage-caption">{showNet ? "گستردهٔ شکل؛ برای بازگشت، دکمهٔ زیر را بزنید" : "دستگیرهٔ چرخش و اندازه روی خود شکل است؛ دوبارکلیک کنید تا باز شود"}</div>
       </div>
 
       <button type="button" className="tool-choice geometry-nets__net-toggle" onClick={() => setShowNet((value) => !value)} aria-expanded={showNet} aria-controls="geometry-net-view">
-        <ZoomIn size={17} aria-hidden="true" /> {showNet ? "پنهان‌کردن گسترده" : `دیدن گستردهٔ ${selected.label}`}
+        <ZoomIn size={17} aria-hidden="true" /> {showNet ? "بازگشت به حجم سه‌بعدی" : `بازکردن گستردهٔ ${selected.label}`}
       </button>
-
-      {showNet && <section className="geometry-nets__net-panel" id="geometry-net-view" aria-label={`گستردهٔ ${selected.label}`}>
-        <div className="geometry-nets__net-title"><h4>گستردهٔ {selected.label}</h4><span>{selected.count}</span></div>
-        <div className="geometry-nets__net-canvas"><NetDrawing shape={shape} /></div>
-        <p>{shape === "sphere" ? "برای ساخت ماکت کره، این قاچ‌های خمیده را می‌توان کنار هم چسباند؛ روی ورق صاف باید کمی کشیده یا فشرده شوند، پس این یک تقریب آموزشی است." : "هر بخش رنگی یک وجه یا سطح است. لبه‌های هم‌اندازه به هم می‌رسند تا شکل بسته شود."}</p>
-      </section>}
     </div>
   );
 }
