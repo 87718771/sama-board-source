@@ -12,6 +12,7 @@ type InteractiveClockProps = {
   hourColor?: string;
   minuteColor?: string;
   size?: "board" | "large";
+  faceSize?: number;
   label?: string;
   interactive?: boolean;
 };
@@ -23,7 +24,7 @@ function pointForAngle(angle: number, radius: number) {
   return { x: 150 + radius * Math.sin(radians), y: 150 - radius * Math.cos(radians) };
 }
 
-export function InteractiveClock({ time, onChange, showHands = true, showDigital = true, minuteStep = 1, hourColor = "#d66375", minuteColor = "#3d76bd", size = "large", label, interactive = true }: InteractiveClockProps) {
+export function InteractiveClock({ time, onChange, showHands = true, showDigital = true, minuteStep = 1, hourColor = "#d66375", minuteColor = "#3d76bd", size = "large", faceSize = 228, label, interactive = true }: InteractiveClockProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const hourAngle = (time.hour % 12) * 30 + time.minute * 0.5;
   const minuteAngle = time.minute * 6;
@@ -74,7 +75,7 @@ export function InteractiveClock({ time, onChange, showHands = true, showDigital
     const inner = pointForAngle(index * 6, index % 5 === 0 ? 127 : 133);
     return <line key={index} className={`interactive-clock__tick ${index % 5 === 0 ? "is-major" : ""}`} x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} />;
   });
-  return <div className={`interactive-clock interactive-clock--${size}${interactive ? "" : " interactive-clock--read-only"}`} dir="ltr">
+  return <div className={`interactive-clock interactive-clock--${size}${interactive ? "" : " interactive-clock--read-only"}`} dir="ltr" data-instrument-no-drag={size === "board" ? true : undefined} style={size === "board" ? { width: `${faceSize}px`, maxWidth: "100%" } : undefined}>
     <svg ref={svgRef} className="interactive-clock__face" viewBox="0 0 300 300" role="img" aria-label={label ?? `ساعت ${timeToLabel(time)}`}>
       <circle className="interactive-clock__rim" cx="150" cy="150" r="146" />
       <circle className="interactive-clock__inner" cx="150" cy="150" r="137" />

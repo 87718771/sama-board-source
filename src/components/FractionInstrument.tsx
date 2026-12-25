@@ -18,7 +18,9 @@ type Props = {
 };
 
 const fa = (value: number) => value.toLocaleString("fa-IR", { useGrouping: false });
-const maxGraphicSize = () => typeof window === "undefined" ? 560 : window.innerWidth < 560 ? Math.max(180, Math.min(560, window.innerWidth - 60)) : 560;
+const MIN_GRAPHIC_SIZE = 100;
+const GRAPHIC_SIZE_STEP = 40;
+const maxGraphicSize = () => typeof window === "undefined" ? 560 : window.innerWidth < 560 ? Math.max(MIN_GRAPHIC_SIZE, Math.min(560, window.innerWidth - 60)) : 560;
 
 export function FractionInstrument({ model, numerator, denominator, filled, color, orientation, moveHandle, rotateHandle, removeHandle, resizeHandle, onChange }: Props) {
   const [graphicSize, setGraphicSize] = useState(() => {
@@ -58,11 +60,11 @@ export function FractionInstrument({ model, numerator, denominator, filled, colo
       <button type="button" className={model === "circle" ? "is-active" : ""} aria-pressed={model === "circle"} onClick={() => onChange({ model: "circle" })}>دایره‌ای</button>
       <button type="button" className={model === "rectangle" ? "is-active" : ""} aria-pressed={model === "rectangle"} onClick={() => onChange({ model: "rectangle" })}>مستطیلی</button>
     </div>
-    <div className="fraction-instrument__size-control" role="group" aria-label="اندازهٔ شکل کسر" data-export-ignore>
-      <span>اندازهٔ شکل</span>
-      <button type="button" aria-label="کوچک‌کردن شکل کسر" title="کوچک‌تر" disabled={graphicSize <= 180} onClick={() => setGraphicSize((size) => Math.max(180, size - 60))}>−</button>
+    <div className="fraction-instrument__size-control" role="group" aria-label="اندازهٔ شکل کسر" data-export-ignore dir="ltr">
+      <span dir="rtl">اندازهٔ شکل</span>
+      <button type="button" aria-label="کوچک‌کردن شکل کسر" title="کوچک‌تر" disabled={graphicSize <= MIN_GRAPHIC_SIZE} onClick={() => setGraphicSize((size) => Math.max(MIN_GRAPHIC_SIZE, size - GRAPHIC_SIZE_STEP))}>− <span>کوچک‌تر</span></button>
       <output aria-live="polite" aria-label="اندازه به پیکسل">{fa(graphicSize)} پیکسل</output>
-      <button type="button" aria-label="بزرگ‌کردن شکل کسر" title="بزرگ‌تر" disabled={graphicSize >= maxGraphicSize()} onClick={() => setGraphicSize((size) => Math.min(maxGraphicSize(), size + 60))}>+</button>
+      <button type="button" aria-label="بزرگ‌کردن شکل کسر" title="بزرگ‌تر" disabled={graphicSize >= maxGraphicSize()} onClick={() => setGraphicSize((size) => Math.min(maxGraphicSize(), size + GRAPHIC_SIZE_STEP))}><span>بزرگ‌تر</span> +</button>
     </div>
     <div className="fraction-instrument__diagram">
       <div className={`fraction-instrument__graphic fraction-instrument__graphic--${model}`}>

@@ -38,6 +38,8 @@ export type BoardInstrumentState = {
   clockSecond?: number;
   clockShowHands?: boolean;
   clockShowDigital?: boolean;
+  clockFaceSize?: number;
+  clockShowHandles?: boolean;
   clockMinuteStep?: 1 | 5;
   clockRunning?: boolean;
   clockHourColor?: string;
@@ -108,6 +110,7 @@ export function BoardInstrument({ instrument, selected, onSelect, onChange, onRe
   const [calibrationMessage, setCalibrationMessage] = useState("");
   const { id, kind, x, y, scale, rotation, compassAngle, measurementAngle = 60, cubeOpen = false, cuisenaireLevel = 0 } = instrument;
   const displayScale = clampScale(scale);
+  const clockHandlesEnabled = kind !== "clock" || instrument.clockShowHandles === true;
   const isPrecisionRuler = kind === "rulerCm" || kind === "rulerMm";
   const rulerOrientation = instrument.rulerOrientation ?? "horizontal";
   const rulerLocked = isPrecisionRuler && (instrument.rulerLocked ?? false);
@@ -319,7 +322,7 @@ export function BoardInstrument({ instrument, selected, onSelect, onChange, onRe
     <div
       ref={rootRef}
       data-instrument-kind={kind}
-      className={`board-instrument board-instrument--${kind} ${focused ? "is-focused" : ""} ${selected ? "is-selected" : ""} ${animating ? "is-animating" : ""} ${handlesVisible ? "is-handles-visible" : ""} ${rulerLocked ? "is-locked" : ""}`}
+      className={`board-instrument board-instrument--${kind} ${focused ? "is-focused" : ""} ${selected ? "is-selected" : ""} ${animating ? "is-animating" : ""} ${handlesVisible ? "is-handles-visible" : ""} ${kind === "clock" && clockHandlesEnabled ? "clock-handles-enabled" : ""} ${rulerLocked ? "is-locked" : ""}`}
       style={{ left: `${x}%`, top: `${y}%`, transform: `translate(-50%, -50%) scale(${displayScale})`, "--instrument-control-counter-rotation": `${-rotation}deg` } as import("react").CSSProperties}
       tabIndex={0}
       role="group"
@@ -334,15 +337,42 @@ export function BoardInstrument({ instrument, selected, onSelect, onChange, onRe
       onPointerCancel={stopDrag}
       onLostPointerCapture={stopDrag}
     >
-      {kind !== "cuisenaire" && kind !== "text" && <div className="board-instrument__head"><strong>{labels[kind]}</strong><span className="board-instrument__hint">{kind === "cube" ? "دوبارکلیک" : ""}</span></div>}
+      {kind !== "cuisenaire" && kind !== "text" && <div className="board-instrument__head"><strong>{labels[kind]}</strong>{kind === "clock" ? <button type="button" data-export-ignore aria-label="حذف ساعت آموزشی" title="حذف ساعت آموزشی" onClick={() => onRemove(id)}><X size={12} /></button> : <span className="board-instrument__hint">{kind === "cube" ? "دوبارکلیک" : ""}</span>}</div>}
       <div className="board-instrument__visual-stage">
         <div ref={visualRef} className="board-instrument__rotating-visual" style={{ transform: `rotate(${rotation}deg)` }}>
-          <InstrumentVisual kind={kind} rulerOrientation={rulerOrientation} compassAngle={compassAngle} measurementAngle={measurementAngle} cubeOpen={cubeOpen} blocks={blocks} selectedBlock={selectedBlock} onSelectBlock={setSelectedBlock} onSplitBlock={splitBlock} placeValueModel={instrument.placeValueModel} text={instrument.text} fontSize={instrument.fontSize} onTextChange={(text) => onChange(id, { text })} divisionDividend={instrument.divisionDividend} divisionDivisor={instrument.divisionDivisor} divisionNotes={instrument.divisionNotes} onDivisionChange={(patch) => onChange(id, patch)} clockTime={{ hour: instrument.clockHour ?? 3, minute: instrument.clockMinute ?? 0, second: instrument.clockSecond ?? 0 }} onClockChange={(clockTime) => onChange(id, { clockHour: clockTime.hour, clockMinute: clockTime.minute, clockSecond: clockTime.second ?? 0 })} clockShowHands={instrument.clockShowHands ?? true} clockShowDigital={instrument.clockShowDigital ?? true} onClockToggle={(patch) => onChange(id, patch)} clockMinuteStep={instrument.clockMinuteStep ?? 5} clockRunning={instrument.clockRunning ?? false} clockHourColor={instrument.clockHourColor} clockMinuteColor={instrument.clockMinuteColor} fractionModel={instrument.fractionModel ?? "circle"} fractionNumerator={instrument.fractionNumerator ?? 1} fractionDenominator={instrument.fractionDenominator ?? 4} fractionFilled={instrument.fractionFilled ?? [0]} fractionColor={instrument.fractionColor ?? "#6b58c9"} fractionOrientation={instrument.fractionOrientation ?? "horizontal"} onFractionChange={(patch) => onChange(id, { ...(patch.model !== undefined ? { fractionModel: patch.model } : {}), ...(patch.numerator !== undefined ? { fractionNumerator: patch.numerator } : {}), ...(patch.denominator !== undefined ? { fractionDenominator: patch.denominator } : {}), ...(patch.filled !== undefined ? { fractionFilled: patch.filled } : {}), ...(patch.color !== undefined ? { fractionColor: patch.color } : {}), ...(patch.orientation !== undefined ? { fractionOrientation: patch.orientation } : {}) })} moveHandle={kind === "fraction" ? <button type="button" className="board-instrument__move-handle" data-instrument-drag data-export-ignore title={`جابه‌جایی ${labels[kind]}`} aria-label={`جابه‌جایی ${labels[kind]}`}><Move size={13} /></button> : undefined} rotateHandle={kind === "fraction" ? <button type="button" className="board-instrument__rotate-handle" title="برای چرخش بکشید" aria-label={`چرخش ${labels[kind]}`} onPointerDown={startRotate} onPointerMove={rotateByPointer} onPointerUp={stopControl} onPointerCancel={stopControl} onLostPointerCapture={stopControl}><RotateCcw size={13} /></button> : undefined} removeHandle={kind === "fraction" ? <button type="button" className="board-instrument__remove-handle" data-export-ignore title={`حذف ${labels[kind]}`} aria-label={`حذف ${labels[kind]}`} onClick={() => onRemove(id)}><X size={12} /></button> : undefined} resizeHandle={kind === "fraction" ? <button type="button" className="board-instrument__resize" title="برای تغییر اندازه بکشید" onPointerDown={startResize} onPointerMove={resizeByPointer} onPointerUp={stopControl} onPointerCancel={stopControl} onLostPointerCapture={stopControl} aria-label={`تغییر اندازه ${labels[kind]}`} /> : undefined} />
+          <InstrumentVisual
+            kind={kind} rulerOrientation={rulerOrientation} compassAngle={compassAngle} measurementAngle={measurementAngle}
+            cubeOpen={cubeOpen} blocks={blocks} selectedBlock={selectedBlock} onSelectBlock={setSelectedBlock} onSplitBlock={splitBlock}
+            placeValueModel={instrument.placeValueModel} text={instrument.text} fontSize={instrument.fontSize}
+            onTextChange={(text) => onChange(id, { text })} divisionDividend={instrument.divisionDividend} divisionDivisor={instrument.divisionDivisor}
+            divisionNotes={instrument.divisionNotes} onDivisionChange={(patch) => onChange(id, patch)}
+            clockTime={{ hour: instrument.clockHour ?? 3, minute: instrument.clockMinute ?? 0, second: instrument.clockSecond ?? 0 }}
+            onClockChange={(clockTime) => onChange(id, { clockHour: clockTime.hour, clockMinute: clockTime.minute, clockSecond: clockTime.second ?? 0 })}
+            clockShowHands={instrument.clockShowHands ?? true} clockShowDigital={instrument.clockShowDigital ?? true}
+            clockShowHandles={instrument.clockShowHandles ?? false} clockFaceSize={instrument.clockFaceSize ?? 228}
+            onClockToggle={(patch) => onChange(id, patch)} clockMinuteStep={instrument.clockMinuteStep ?? 5}
+            clockRunning={instrument.clockRunning ?? false} clockHourColor={instrument.clockHourColor} clockMinuteColor={instrument.clockMinuteColor}
+            fractionModel={instrument.fractionModel ?? "circle"} fractionNumerator={instrument.fractionNumerator ?? 1}
+            fractionDenominator={instrument.fractionDenominator ?? 4} fractionFilled={instrument.fractionFilled ?? [0]}
+            fractionColor={instrument.fractionColor ?? "#6b58c9"} fractionOrientation={instrument.fractionOrientation ?? "horizontal"}
+            onFractionChange={(patch) => onChange(id, {
+              ...(patch.model !== undefined ? { fractionModel: patch.model } : {}),
+              ...(patch.numerator !== undefined ? { fractionNumerator: patch.numerator } : {}),
+              ...(patch.denominator !== undefined ? { fractionDenominator: patch.denominator } : {}),
+              ...(patch.filled !== undefined ? { fractionFilled: patch.filled } : {}),
+              ...(patch.color !== undefined ? { fractionColor: patch.color } : {}),
+              ...(patch.orientation !== undefined ? { fractionOrientation: patch.orientation } : {}),
+            })}
+            moveHandle={kind === "fraction" ? <button type="button" className="board-instrument__move-handle" data-instrument-drag data-export-ignore title={`جابه‌جایی ${labels[kind]}`} aria-label={`جابه‌جایی ${labels[kind]}`}><Move size={13} /></button> : undefined}
+            rotateHandle={kind === "fraction" ? <button type="button" className="board-instrument__rotate-handle" title="برای چرخش بکشید" aria-label={`چرخش ${labels[kind]}`} onPointerDown={startRotate} onPointerMove={rotateByPointer} onPointerUp={stopControl} onPointerCancel={stopControl} onLostPointerCapture={stopControl}><RotateCcw size={13} /></button> : undefined}
+            removeHandle={kind === "fraction" ? <button type="button" className="board-instrument__remove-handle" data-export-ignore title={`حذف ${labels[kind]}`} aria-label={`حذف ${labels[kind]}`} onClick={() => onRemove(id)}><X size={12} /></button> : undefined}
+            resizeHandle={kind === "fraction" ? <button type="button" className="board-instrument__resize" title="برای تغییر اندازه بکشید" onPointerDown={startResize} onPointerMove={resizeByPointer} onPointerUp={stopControl} onPointerCancel={stopControl} onLostPointerCapture={stopControl} aria-label={`تغییر اندازه ${labels[kind]}`} /> : undefined}
+          />
           {kind !== "fraction" && <>
-            {!rulerLocked && <button type="button" className="board-instrument__move-handle" data-instrument-drag data-export-ignore title={`جابه‌جایی ${labels[kind]}`} aria-label={`جابه‌جایی ${labels[kind]}`}><Move size={13} /></button>}
-            {!rulerLocked && <button type="button" className="board-instrument__resize" title="برای تغییر اندازه بکشید" onPointerDown={startResize} onPointerMove={resizeByPointer} onPointerUp={stopControl} onPointerCancel={stopControl} onLostPointerCapture={stopControl} aria-label={`تغییر اندازه ${labels[kind]}`} />}
-            <button type="button" className="board-instrument__remove-handle" data-export-ignore title={`حذف ${labels[kind]}`} aria-label={`حذف ${labels[kind]}`} onClick={() => onRemove(id)}><X size={12} /></button>
-            {!rulerLocked && <button type="button" className="board-instrument__rotate-handle" title="برای چرخش بکشید" aria-label={`چرخش ${labels[kind]}`} onPointerDown={startRotate} onPointerMove={rotateByPointer} onPointerUp={stopControl} onPointerCancel={stopControl} onLostPointerCapture={stopControl}><RotateCcw size={13} /></button>}
+            {!rulerLocked && clockHandlesEnabled && <button type="button" className="board-instrument__move-handle" data-instrument-drag data-export-ignore title={`جابه‌جایی ${labels[kind]}`} aria-label={`جابه‌جایی ${labels[kind]}`}><Move size={13} /></button>}
+            {!rulerLocked && clockHandlesEnabled && <button type="button" className="board-instrument__resize" title="برای تغییر اندازه بکشید" onPointerDown={startResize} onPointerMove={resizeByPointer} onPointerUp={stopControl} onPointerCancel={stopControl} onLostPointerCapture={stopControl} aria-label={`تغییر اندازه ${labels[kind]}`} />}
+            {clockHandlesEnabled && <button type="button" className="board-instrument__remove-handle" data-export-ignore title={`حذف ${labels[kind]}`} aria-label={`حذف ${labels[kind]}`} onClick={() => onRemove(id)}><X size={12} /></button>}
+            {!rulerLocked && clockHandlesEnabled && <button type="button" className="board-instrument__rotate-handle" title="برای چرخش بکشید" aria-label={`چرخش ${labels[kind]}`} onPointerDown={startRotate} onPointerMove={rotateByPointer} onPointerUp={stopControl} onPointerCancel={stopControl} onLostPointerCapture={stopControl}><RotateCcw size={13} /></button>}
           </>}
         </div>
       </div>
@@ -382,6 +412,8 @@ type InstrumentVisualProps = {
   onClockChange?: (time: ClockTime) => void;
   clockShowHands?: boolean;
   clockShowDigital?: boolean;
+  clockShowHandles?: boolean;
+  clockFaceSize?: number;
   onClockToggle?: (patch: Partial<BoardInstrumentState>) => void;
   clockMinuteStep?: 1 | 5;
   clockRunning?: boolean;
@@ -400,10 +432,18 @@ type InstrumentVisualProps = {
   removeHandle?: import("react").ReactNode;
 }
 
-function InstrumentVisual({ kind, rulerOrientation = "horizontal", compassAngle, measurementAngle, cubeOpen, blocks, selectedBlock, onSelectBlock, onSplitBlock, placeValueModel = "hundreds", text = "", fontSize = 30, onTextChange, divisionDividend = "", divisionDivisor = "", divisionNotes = "", onDivisionChange, clockTime = { hour: 3, minute: 0 }, onClockChange, clockShowHands = true, clockShowDigital = true, onClockToggle, clockMinuteStep = 5, clockRunning = false, clockHourColor, clockMinuteColor, fractionModel, fractionNumerator, fractionDenominator, fractionFilled, fractionColor, fractionOrientation, onFractionChange, resizeHandle, moveHandle, rotateHandle, removeHandle }: InstrumentVisualProps) {
+function InstrumentVisual({
+  kind, rulerOrientation = "horizontal", compassAngle, measurementAngle, cubeOpen, blocks, selectedBlock, onSelectBlock, onSplitBlock,
+  placeValueModel = "hundreds", text = "", fontSize = 30, onTextChange,
+  divisionDividend = "", divisionDivisor = "", divisionNotes = "", onDivisionChange,
+  clockTime = { hour: 3, minute: 0 }, onClockChange, clockShowHands = true, clockShowDigital = true,
+  clockShowHandles = false, clockFaceSize = 228, onClockToggle, clockMinuteStep = 5, clockRunning = false,
+  clockHourColor, clockMinuteColor, fractionModel, fractionNumerator, fractionDenominator, fractionFilled, fractionColor,
+  fractionOrientation, onFractionChange, resizeHandle, moveHandle, rotateHandle, removeHandle,
+}: InstrumentVisualProps) {
   if (kind === "text") return <div className="instrument-text" data-instrument-no-drag><textarea value={text} onChange={(event) => onTextChange?.(event.target.value)} onInput={(event) => { event.currentTarget.style.height = "auto"; event.currentTarget.style.height = `${event.currentTarget.scrollHeight}px`; }} placeholder="اینجا تایپ کنید…" aria-label="متن روی تخته" style={{ fontSize }} /></div>;
   if (kind === "division") return <DivisionTool dividend={divisionDividend} divisor={divisionDivisor} notes={divisionNotes} onChange={onDivisionChange} />;
-  if (kind === "clock") return <BoardClock time={clockTime} onChange={onClockChange ?? (() => {})} showHands={clockShowHands} showDigital={clockShowDigital} onToggle={(patch) => onClockToggle?.(patch)} minuteStep={clockMinuteStep} running={clockRunning} hourColor={clockHourColor} minuteColor={clockMinuteColor} />;
+  if (kind === "clock") return <BoardClock time={clockTime} onChange={onClockChange ?? (() => {})} showHands={clockShowHands} showDigital={clockShowDigital} showHandles={clockShowHandles} faceSize={clockFaceSize} onToggle={(patch) => onClockToggle?.(patch)} minuteStep={clockMinuteStep} running={clockRunning} hourColor={clockHourColor} minuteColor={clockMinuteColor} />;
   if (kind === "fraction") return <FractionInstrument model={fractionModel} numerator={fractionNumerator} denominator={fractionDenominator} filled={fractionFilled} color={fractionColor} orientation={fractionOrientation} moveHandle={moveHandle} rotateHandle={rotateHandle} removeHandle={removeHandle} resizeHandle={resizeHandle} onChange={(patch) => onFractionChange?.(patch)} />;
   if (kind === "fractionCalculator") return <FractionOperationsInstrument />;
   if (kind === "protractor" || kind === "compass" || kind === "triangle" || kind === "triangle3060") return <GeometryVisual kind={kind} compassAngle={compassAngle} angle={measurementAngle} />;

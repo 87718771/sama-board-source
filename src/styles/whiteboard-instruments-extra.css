@@ -322,3 +322,36 @@
 .instrument-numberline i:before{position:absolute;top:calc(52% - 12px);left:50%;width:3px;height:24px;border-radius:3px;background:#8297ae;content:"";transform:translateX(-50%)}
 .instrument-numberline i:nth-child(2n+1):before{top:calc(52% - 17px);height:34px;background:#5d82b1}
 @media(max-width:560px){.board-instrument--numberLine{min-width:500px}.instrument-numberline{min-width:470px;height:90px;min-height:90px;padding-inline:12px;font-size:.75rem}.instrument-numberline:before{right:12px;left:12px}.instrument-numberline:after{right:7px}.instrument-numberline i{padding-top:54px;font-size:.72rem}}
+
+
+/* Clear, compact sizing controls and a collapsible clock settings tray. */
+.fraction-instrument__size-control{direction:ltr;flex-wrap:wrap;}
+.fraction-instrument__size-control>span{direction:rtl;white-space:nowrap;}
+.fraction-instrument__size-control button{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;min-width:72px;padding:4px 7px;white-space:nowrap;font-size:.66rem;}
+.fraction-instrument__size-control button span{font-size:.58rem;}
+.fraction-instrument__size-control output{min-width:78px;white-space:nowrap;}
+.interactive-clock--board{flex:none;}
+.instrument-clock-board__toolbar{display:grid;justify-items:center;gap:5px;width:100%;padding-top:6px;border-top:1px solid #e5e2ef;}
+.instrument-clock-board__size{display:flex;direction:ltr;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;}
+.instrument-clock-board__size output{min-width:76px;color:#514687;text-align:center;font-size:.62rem;font-weight:900;white-space:nowrap;}
+.instrument-clock-board__toolbar-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;width:100%;}
+.instrument-clock-board__toolbar button,.instrument-clock-board__controls button{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:28px;padding:4px 7px;border:1px solid #e1deed;border-radius:7px;background:#fff;color:#5b5582;cursor:pointer;font-size:.58rem;font-weight:800;}
+.instrument-clock-board__toolbar button:hover,.instrument-clock-board__controls button:hover{border-color:#b8afe2;background:#f4f1ff;color:#594ab5;}
+.instrument-clock-board__toolbar button:disabled{opacity:.42;cursor:not-allowed;}
+.instrument-clock-board__toolbar button[aria-pressed=true]{border-color:#8978d4;background:#f0edff;color:#5142ad;}
+.instrument-clock-board__controls{display:grid;gap:5px;width:100%;padding-top:6px;border-top:1px dashed #e5e2ef;}
+.instrument-clock-board__reading{margin:0;padding:3px 5px;border-radius:7px;background:#f5f2ff;color:#6456a2;font-size:.66rem;font-weight:900;text-align:center;}
+.instrument-clock-board__controls .instrument-clock-board__presets button{min-width:42px;background:#f3f0ff;}
+.instrument-clock-board__controls .instrument-clock-board__presets button.is-active{border-color:#7665c8;background:#7665c8;color:#fff;}
+.instrument-clock-board__controls .instrument-clock-board__advance button{background:#eef7f4;color:#367764;}
+.board-instrument--clock.clock-handles-enabled .board-instrument__move-handle,.board-instrument--clock.clock-handles-enabled .board-instrument__resize,.board-instrument--clock.clock-handles-enabled .board-instrument__rotate-handle,.board-instrument--clock.clock-handles-enabled .board-instrument__remove-handle{opacity:1!important;visibility:visible!important;pointer-events:auto!important;}
+@media(max-width:560px){
+  .fraction-instrument__size-control{gap:4px;font-size:.61rem;}
+  .fraction-instrument__size-control button{min-width:66px;padding-inline:5px;font-size:.62rem;}
+  .fraction-instrument__size-control button span{font-size:.54rem;}
+  .fraction-instrument__size-control output{min-width:70px;font-size:.61rem;}
+  .instrument-clock-board{gap:4px;padding:4px 5px;}
+  .instrument-clock-board__toolbar{gap:4px;padding-top:4px;}
+  .instrument-clock-board__toolbar-actions{gap:3px;}
+  .instrument-clock-board__toolbar button,.instrument-clock-board__controls button{min-height:27px;padding:4px 5px;font-size:.55rem;}
+}
