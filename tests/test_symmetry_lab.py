@@ -71,6 +71,12 @@ with sync_playwright() as p:
     page.get_by_role("tab", name=re.compile("دوران مرحله‌ای")).click()
     rotation_panel = page.locator(".symmetry-rotation-panel")
     assert rotation_panel.is_visible()
+    gallery = page.locator(".symmetry-example-gallery")
+    assert gallery.is_visible() and gallery.locator("figure").count() == 6, "the six supplied examples should appear in the rotation lesson"
+    gallery.scroll_into_view_if_needed()
+    page.wait_for_function("Array.from(document.querySelectorAll('.symmetry-example-gallery img')).every(image => image.complete && image.naturalWidth > 0)")
+    assert gallery.locator("a[target='_blank']").count() == 6, "each reference image should open at full size"
+    board.scroll_into_view_if_needed()
     demo = board.locator(".symmetry-rotation-demo")
     assert rotation_panel.locator(".symmetry-rotation-milestones button").count() == 5
     assert demo.get_attribute("data-rotation-angle") == "0"
@@ -153,6 +159,7 @@ with sync_playwright() as p:
     assert page.locator(".symmetry-tabs button").count() == 11
     page.locator(".symmetry-tabs button").nth(5).click()
     assert "تقارن مرکزی" in page.locator(".symmetry-stage-heading").inner_text()
+    assert page.locator(".symmetry-example-gallery figure").count() == 6, "the same examples should be available in the central-symmetry lesson"
     center_vertical_caps = board.locator('circle.symmetry-axis-endpoint[data-axis-type="center"][data-axis-direction="vertical"]')
     assert center_vertical_caps.count() == 2
     assert [center_vertical_caps.nth(i).get_attribute("data-axis-edge") for i in range(2)] == ["top", "bottom"]
@@ -165,6 +172,7 @@ with sync_playwright() as p:
     assert "منطبق می‌کند" in page.locator(".symmetry-feedback").inner_text()
     page.get_by_role("tab", name=re.compile("تقارن چرخشی")).click()
     assert page.locator(".symmetry-rotational-panel").is_visible()
+    assert page.locator(".symmetry-example-gallery figure").count() == 6, "examples should also be available in rotational symmetry"
     assert page.locator(".symmetry-rotational-drawing [data-rotation-copy]").count() >= 1
 
     # Grade-specific bank has ten questions, instant explanation, scoring and restart.
@@ -204,6 +212,8 @@ with sync_playwright() as p:
     assert mobile.locator(".symmetry-gradebar button").count() == 6
     mobile.get_by_role("tab", name=re.compile("دوران مرحله‌ای")).click()
     assert mobile.locator(".symmetry-rotation-panel").is_visible()
+    assert mobile.locator(".symmetry-example-gallery figure").count() == 6, "the image gallery should adapt to the phone layout"
+    assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "the rotation gallery must not cause horizontal overflow on phones"
     mobile.get_by_role("button", name="چرخش ۲۷۰ درجه").click()
     assert mobile.locator(".symmetry-rotation-demo").get_attribute("data-rotation-angle") == "270"
     assert mobile.locator("[data-rotation-center]").is_visible()

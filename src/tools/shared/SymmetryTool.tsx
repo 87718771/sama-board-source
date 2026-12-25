@@ -7,6 +7,12 @@ import { reflectionMatrixTransform, regularPolygonReflectionAxes, regularPolygon
 import { symmetryQuestionBanks } from "./symmetryQuestions";
 import { SymmetryCoordinateBoard } from "./SymmetryCoordinateBoard";
 import "./symmetry-tool.css";
+import symmetryExample01 from "../../assets/symmetry-examples/01-rotation-around-point.jpg";
+import symmetryExample02 from "../../assets/symmetry-examples/02-grid-shape.jpg";
+import symmetryExample03 from "../../assets/symmetry-examples/03-parallelogram-center.jpg";
+import symmetryExample04 from "../../assets/symmetry-examples/04-external-center.jpg";
+import symmetryExample05 from "../../assets/symmetry-examples/05-cross-center.jpg";
+import symmetryExample06 from "../../assets/symmetry-examples/06-two-way-arrow.jpg";
 
 type Section = "discover" | "fold" | "axes" | "pattern" | "grid" | "center" | "rotation" | "rotational" | "games" | "quiz" | "coordinates";
 type DrawMode = "select" | "free" | "line" | "erase";
@@ -23,6 +29,28 @@ const sections: { id: Section; title: string; icon: string }[] = [
   { id: "games", title: "بازی‌ها", icon: "★" }, { id: "quiz", title: "آزمون", icon: "؟" },
   { id: "coordinates", title: "مختصات", icon: "x·y" },
 ];
+const symmetryImageExamples = [
+  { src: symmetryExample01, title: "دوران پیرامون نقطه", alt: "شکل پیکانی روی شبکه با نقطهٔ قرمز بیرون شکل", note: "جای شکل را پس از چرخش حول نقطهٔ مشخص پیش‌بینی کن." },
+  { src: symmetryExample02, title: "رسم روی صفحهٔ نقطه‌ای", alt: "شکل سبز روی صفحهٔ نقطه‌ای و نشانهٔ یک نقطه در بالای آن", note: "رأس‌های شکل را روی نقطه‌ها دنبال کن؛ کدام جفت‌ها متناظرند؟" },
+  { src: symmetryExample03, title: "متوازی‌الأضلاع", alt: "متوازی‌الأضلاع صورتی روی شبکه با نقطهٔ سیاه در مرکز", note: "نقطهٔ سیاه وسط قطرهاست؛ مرکز تقارن شکل را بررسی کن." },
+  { src: symmetryExample04, title: "مرکز بیرون شکل", alt: "شکل سبز روی شبکه با نقطهٔ قرمز دور از آن", note: "نقطهٔ قرمز بیرون شکل است؛ دوران ۱۸۰ درجه را پیش‌بینی کن." },
+  { src: symmetryExample05, title: "مرکز در شکل چهارشاخه", alt: "شکل صلیبی زرد روی شبکه با نقطهٔ قرمز در مرکز", note: "نقطهٔ قرمز را ثابت بگیر و شکل را نیم‌دور بچرخان." },
+  { src: symmetryExample06, title: "شکل دوسرپیکان", alt: "پیکان دوسویهٔ بنفش روی شبکه با نقطهٔ قرمز در مرکز", note: "بررسی کن آیا چرخش ۱۸۰ درجه تصویر را بر شکل منطبق می‌کند." },
+];
+function SymmetryExamplesGallery() {
+  return <section className="symmetry-example-gallery" aria-label="نمونه‌های تصویری از تقارن مرکزی و دوران">
+    <div className="symmetry-example-gallery__heading"><div><strong>نمونه‌های تصویری از کتاب</strong><span>هر قاب جدا شده است؛ برای دیدن تصویر بزرگ‌تر روی آن بزن.</span></div><small>{fa(symmetryImageExamples.length)} نمونه</small></div>
+    <div className="symmetry-example-gallery__grid" role="list">
+      {symmetryImageExamples.map((example, index) => <figure key={example.title} role="listitem">
+        <a href={example.src} target="_blank" rel="noopener noreferrer" aria-label={`بازکردن تصویر بزرگ‌تر: ${example.title}`}>
+          <img src={example.src} alt={example.alt} loading="lazy" decoding="async" />
+          <span>تصویر {fa(index + 1)}</span>
+        </a>
+        <figcaption><strong>{example.title}</strong><span>{example.note}</span></figcaption>
+      </figure>)}
+    </div>
+  </section>;
+}
 const games = ["شکارچی محور تقارن", "نیمهٔ گمشده", "آینهٔ جادویی", "معمار تقارن", "نقطه‌یاب", "چالش مرکز تقارن"];
 const gameInstructions = [
   "یک شکل را انتخاب کن، تعداد محورهای واقعی‌اش را حدس بزن و سپس محورهای درست را آشکار کن.",
@@ -483,6 +511,7 @@ export function SymmetryTool() {
           {(section === "axes" || section === "center" || section === "rotational") && <div className="symmetry-shape-facts" aria-live="polite" data-shape={selectedShape.name}><strong>{selectedShape.name}</strong><span>محورهای بازتاب: {countLabel(selectedShape.axes)}</span><span>مرکز تقارن: {selectedShape.center ? "دارد" : "ندارد"}</span>{section === "rotational" && <span>مرتبهٔ تقارن چرخشی: {currentRotationalOrder === "infinite" ? "بی‌نهایت" : fa(currentRotationalOrder)}</span>}</div>}
           {section !== "rotation" && section !== "rotational" && <button type="button" className="symmetry-check" onClick={checkAnswer}>بررسی پاسخ <Check size={16}/></button>}
         </div>
+        {(section === "center" || section === "rotation" || section === "rotational") && <SymmetryExamplesGallery />}
         {(section === "quiz" || section === "games") && <div className="symmetry-quiz"><div className="symmetry-quiz__top"><strong>پرسش {fa(quizIndex + 1)} از ۱۰</strong><span>امتیاز: {fa(score)}</span><button type="button" onClick={() => { setQuizIndex(Math.floor(Math.random() * 10)); setChoice(null); setChecked(false); setFeedback(""); }}>پرسش تصادفی</button></div><p>{activeQuestion.prompt}</p><div className="symmetry-choices">{activeQuestion.choices.map((text, i) => <button type="button" key={text} className={`${choice === i ? "is-selected" : ""} ${checked && i === activeQuestion.answer ? "is-correct" : ""}`} onClick={() => !checked && setChoice(i)}>{fa(i + 1)}. {text}</button>)}</div><div className="symmetry-quiz__actions"><button type="button" className="symmetry-check" onClick={checkAnswer}>بررسی پاسخ</button><button type="button" onClick={nextQuestion}>سؤال بعدی</button><button type="button" onClick={restart}>شروع دوباره</button></div></div>}
         {feedback && <div className={`symmetry-feedback ${feedback.startsWith("آفرین") ? "is-good" : ""}`} role="status">{feedback}</div>}
         <div className="symmetry-status"><span>پایهٔ {fa(grade)} · {section === "center" ? "مرکز تقارن: دوران ۱۸۰ درجه" : section === "rotation" ? `دوران ${fa(rotation)}° · ${rotationDirection === "clockwise" ? "ساعت‌گرد" : "پادساعت‌گرد"}` : section === "rotational" ? `تقارن چرخشی: مرتبهٔ ${currentRotationalOrder === "infinite" ? "بی‌نهایت" : fa(currentRotationalOrder)}` : `محور ${axis === "vertical" ? "عمودی" : axis === "horizontal" ? "افقی" : `مورب ${fa(Math.round(reflectionAngle))}°`}`}{halfDrawing ? " · محور قفل است؛ نیمهٔ چپ را رسم کن" : ""}</span><span>امتیاز: {fa(score)} · رسم‌ها در همین مرورگر ذخیره می‌شوند.</span></div>
