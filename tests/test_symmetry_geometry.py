@@ -3,6 +3,23 @@ from playwright.sync_api import sync_playwright
 
 URL = "http://127.0.0.1:3000/sama-board-source/tool/symmetry-lab"
 
+
+def choose_grade(page, grade):
+    page.locator(".symmetry-gradebar select").select_option(str(grade))
+
+def open_section(page, group, activity=None):
+    page.locator(".symmetry-tabs button").filter(has_text=group).click()
+    if activity:
+        subtab = page.locator(".symmetry-subtabs button").filter(has_text=activity)
+        if subtab.count():
+            subtab.click()
+
+def choose_shape(page, name):
+    picker = page.locator(".symmetry-shape-picker")
+    if picker.get_attribute("open") is None:
+        picker.locator("summary").click()
+    picker.get_by_role("button", name=f"استفاده از شکل {name}", exact=True).click()
+
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/chromium", headless=True, args=["--no-sandbox"])
     page = browser.new_page(viewport={"width": 1360, "height": 950})
@@ -12,7 +29,7 @@ with sync_playwright() as p:
     page.wait_for_selector(".symmetry-workbench")
 
     # Fold the actual selected half on either axis and reopen it.
-    page.locator(".symmetry-tabs button").nth(1).click()
+    open_section(page, "تقارن محوری", "تا زدن کاغذ")
     axis = page.get_by_label("جهت محور")
     fold = page.get_by_role("button", name="تا زدن کاغذ", exact=True)
     fold.click()
@@ -29,11 +46,10 @@ with sync_playwright() as p:
     assert overlay.get_attribute("data-fold-state") == "open"
 
     # Match the exact reflection-axis counts, including the circle's infinite axes.
-    page.locator(".symmetry-tabs button").nth(2).click()
-    shape = page.get_by_label("انتخاب شکل")
+    open_section(page, "تقارن محوری", "محورهای شکل")
     cases = [("مربع", 4), ("مستطیل", 2), ("مثلث متساوی‌الاضلاع", 3), ("متوازی‌الأضلاع", 0)]
     for name, count in cases:
-        shape.select_option(label=name)
+        choose_shape(page, name)
         page.get_by_role("button", name="رسم / نمایش همهٔ محورهای شکل", exact=True).click()
         drawn_lines = page.locator(".symmetry-known-axes line")
         assert drawn_lines.count() == count, (name, drawn_lines.count(), count)
@@ -42,7 +58,7 @@ with sync_playwright() as p:
             page.get_by_role("button", name="افزایش تعداد محور", exact=True).click()
         page.get_by_role("button", name="بررسی شمارش", exact=True).click()
         assert "آفرین!" in page.locator(".symmetry-feedback").inner_text(), (name, page.locator(".symmetry-feedback").inner_text())
-    shape.select_option(label="دایره")
+    choose_shape(page, "دایره")
     page.get_by_role("button", name="رسم / نمایش همهٔ محورهای شکل", exact=True).click()
     assert page.locator(".symmetry-known-axes line").count() == 1
     page.get_by_label("چرخش محور دایره").fill("45")
@@ -50,24 +66,24 @@ with sync_playwright() as p:
     page.get_by_role("button", name="انتخاب بی‌شمار محور", exact=True).click()
     page.get_by_role("button", name="بررسی شمارش", exact=True).click()
     assert "بی‌شمار محور تقارن" in page.locator(".symmetry-feedback").inner_text()
-    shape.select_option(label="متوازی‌الأضلاع")
+    choose_shape(page, "متوازی‌الأضلاع")
     page.get_by_role("button", name="رسم / نمایش همهٔ محورهای شکل", exact=True).click()
     assert page.locator(".symmetry-known-axes line").count() == 0
 
     # Check actual 180-degree overlay and distinguish shapes without central symmetry.
-    page.locator(".symmetry-gradebar button").nth(5).click()
-    page.locator(".symmetry-tabs button").nth(5).click()
+    choose_grade(page, 6)
+    open_section(page, "تقارن مرکزی")
     angle = page.get_by_label("زاویه دوران")
     center_x, center_y = page.get_by_label("مرکز افقی"), page.get_by_label("مرکز عمودی")
     for name in ["مربع", "دایره", "مستطیل", "متوازی‌الأضلاع"]:
-        shape.select_option(label=name)
+        choose_shape(page, name)
         angle.fill("180")
         page.get_by_role("button", name="بررسی پاسخ", exact=True).last.click()
         assert "دوران ۱۸۰ درجه" in page.locator(".symmetry-feedback").inner_text()
-    shape.select_option(label="مثلث متساوی‌الاضلاع")
+    choose_shape(page, "مثلث متساوی‌الاضلاع")
     page.get_by_role("button", name="بررسی پاسخ", exact=True).last.click()
     assert "مرکز تقارن ندارد" in page.locator(".symmetry-feedback").inner_text()
-    shape.select_option(label="مربع")
+    choose_shape(page, "مربع")
     center_x.fill("60")
     page.get_by_role("button", name="بررسی پاسخ", exact=True).last.click()
     assert "این نقطه مرکز شکل نیست" in page.locator(".symmetry-feedback").inner_text()

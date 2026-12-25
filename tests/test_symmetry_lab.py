@@ -5,6 +5,23 @@ from playwright.sync_api import sync_playwright
 
 URL = "http://127.0.0.1:3000/sama-board-source/tool/symmetry-lab"
 
+
+def choose_grade(page, grade):
+    page.locator(".symmetry-gradebar select").select_option(str(grade))
+
+def open_section(page, group, activity=None):
+    page.locator(".symmetry-tabs button").filter(has_text=group).click()
+    if activity:
+        subtab = page.locator(".symmetry-subtabs button").filter(has_text=activity)
+        if subtab.count():
+            subtab.click()
+
+def choose_shape(page, name):
+    picker = page.locator(".symmetry-shape-picker")
+    if picker.get_attribute("open") is None:
+        picker.locator("summary").click()
+    picker.get_by_role("button", name=f"استفاده از شکل {name}", exact=True).click()
+
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/chromium", headless=True, args=["--no-sandbox"])
     page = browser.new_page(viewport={"width": 1440, "height": 1000})
@@ -12,8 +29,8 @@ with sync_playwright() as p:
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(URL, wait_until="networkidle")
     page.wait_for_selector(".symmetry-workbench")
-    assert page.locator(".symmetry-gradebar button").count() == 6
-    assert page.locator(".symmetry-tabs button").count() == 8
+    assert page.locator(".symmetry-gradebar select option").count() == 6
+    assert page.locator(".symmetry-tabs button").count() == 3
     assert page.locator(".symmetry-side__list").count() == 0, "activities should only be listed once in the top navigation"
     assert page.locator(".symmetry-side__tip").is_visible(), "the side panel should retain its educational tip"
 
@@ -27,7 +44,7 @@ with sync_playwright() as p:
     assert page.locator(".symmetry-practice-actions").is_visible(), "both practice actions should be offered at the start"
     page.locator(".symmetry-fold-start").click()
     assert page.locator(".symmetry-fold-overlay").get_attribute("data-fold-state") == "folded", "one click should run the paper-folding activity"
-    page.locator(".symmetry-tabs button").first.click()
+    open_section(page, "تقارن محوری", "کشف تقارن")
     page.get_by_role("button", name="قفل محور و رسم نیمه", exact=True).click()
     axis_line = board.locator(".symmetry-board-axis line")
     assert axis_line.get_attribute("x1") == "50" and axis_line.get_attribute("x2") == "50"
@@ -56,8 +73,8 @@ with sync_playwright() as p:
     assert board.locator("g[data-drawing-stroke] path").count() == 2, "eraser should remove the stroke touched, not an unrelated last object"
     page.get_by_role("button", name="برگشت", exact=True).click()
     assert board.locator("g[data-drawing-stroke] path").count() == 4
-    page.get_by_role("button", name="انتخاب", exact=True).click()
-    page.get_by_label("انتخاب شکل").select_option("4")
+    page.get_by_role("button", name="انتخاب و جابه‌جایی", exact=True).click()
+    choose_shape(page, "بادبادک")
     shape = board.locator(".symmetry-shape")
     shape.scroll_into_view_if_needed()
     before = shape.get_attribute("transform")
@@ -68,7 +85,7 @@ with sync_playwright() as p:
     page.get_by_role("slider", name="اندازه شکل").evaluate("el => { const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; s.call(el,'1.35'); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }")
 
     # Rotation is a separate, teachable sequence around a fixed center.
-    page.get_by_role("tab", name=re.compile("دوران مرحله‌ای")).click()
+    open_section(page, "دوران", "دوران مرحله‌ای")
     rotation_panel = page.locator(".symmetry-rotation-panel")
     assert rotation_panel.is_visible()
     gallery = page.locator(".symmetry-example-gallery")
@@ -97,22 +114,24 @@ with sync_playwright() as p:
     page.get_by_label("سرعت پخش دوران").select_option("normal")
 
     # Optional snapping catches principal angles while unchecked dragging remains fully free.
-    page.get_by_label("انتخاب شکل").select_option("6")
+    choose_shape(page, "مستطیل")
     assert page.get_by_role("checkbox", name="جذب به زاویه‌های اصلی").is_checked()
     rectangle_box = board.locator("[data-rotation-active] path").bounding_box(); assert rectangle_box
     assert rectangle_box["width"] > rectangle_box["height"], "the sample rectangle should begin horizontal"
     handle = board.locator("[data-rotation-handle]")
+    handle.scroll_into_view_if_needed()
     handle_box = handle.bounding_box(); board_box = board.bounding_box(); assert handle_box and board_box
     page.mouse.move(handle_box["x"] + handle_box["width"] / 2, handle_box["y"] + handle_box["height"] / 2)
     page.mouse.down(); page.mouse.move(board_box["x"] + board_box["width"] * .89, board_box["y"] + board_box["height"] / 2, steps=18); page.mouse.up()
-    assert float(demo.get_attribute("data-rotation-angle")) == 90, "snap should catch the nearby 90° stop"
+    assert float(demo.get_attribute("data-rotation-angle")) == 90, f"snap should catch the nearby 90° stop; actual={demo.get_attribute('data-rotation-angle')}"
     page.wait_for_timeout(760)
     rectangle_box = board.locator("[data-rotation-active] path").bounding_box(); assert rectangle_box
     assert rectangle_box["height"] > rectangle_box["width"], "a 90° drag should turn the rectangle vertical"
     handle.focus(); page.keyboard.press("ArrowRight")
     assert round(float(demo.get_attribute("data-rotation-angle"))) == 95, "the focused handle should support keyboard angle changes"
     page.get_by_role("checkbox", name="جذب به زاویه‌های اصلی").uncheck()
-    page.get_by_label("انتخاب شکل").select_option("12")
+    choose_shape(page, "متوازی‌الأضلاع")
+    handle.scroll_into_view_if_needed()
     handle_box = handle.bounding_box(); board_box = board.bounding_box(); assert handle_box and board_box
     page.mouse.move(handle_box["x"] + handle_box["width"] / 2, handle_box["y"] + handle_box["height"] / 2)
     page.mouse.down(); page.mouse.move(board_box["x"] + board_box["width"] * (.5 + .39 * 2 ** -.5), board_box["y"] + board_box["height"] * (.5 - .39 * 2 ** -.5), steps=12); page.mouse.up()
@@ -120,6 +139,7 @@ with sync_playwright() as p:
     free_angle = float(demo.get_attribute("data-rotation-angle"))
     assert 40 < free_angle < 50, "turning snapping off must preserve arbitrary pointer angles"
     page.get_by_role("checkbox", name="جذب به زاویه‌های اصلی").check()
+    handle.scroll_into_view_if_needed()
     handle_box = handle.bounding_box(); board_box = board.bounding_box(); assert handle_box and board_box
     page.mouse.move(handle_box["x"] + handle_box["width"] / 2, handle_box["y"] + handle_box["height"] / 2)
     page.mouse.down(); page.mouse.move(board_box["x"] + board_box["width"] * (.5 + .39 * math.sin(math.radians(86))), board_box["y"] + board_box["height"] * (.5 - .39 * math.cos(math.radians(86))), steps=12); page.mouse.up()
@@ -163,40 +183,40 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('[aria-label=\"پخش دوران\"]')?.getAttribute('aria-pressed') === 'false'", timeout=2000)
 
     # All six grades are selectable; grade six exposes the dedicated central-symmetry activity.
-    for i in range(6):
-        page.locator(".symmetry-gradebar button").nth(i).click()
-    assert page.locator(".symmetry-tabs button").count() == 11
-    page.locator(".symmetry-tabs button").nth(5).click()
+    for grade in range(1, 7):
+        choose_grade(page, grade)
+    assert page.locator(".symmetry-tabs button").count() == 4
+    open_section(page, "تقارن مرکزی")
     assert "تقارن مرکزی" in page.locator(".symmetry-stage-heading").inner_text()
     assert page.locator(".symmetry-example-gallery figure").count() == 6, "the same examples should be available in the central-symmetry lesson"
     center_vertical_caps = board.locator('circle.symmetry-axis-endpoint[data-axis-type="center"][data-axis-direction="vertical"]')
     assert center_vertical_caps.count() == 2
     assert [center_vertical_caps.nth(i).get_attribute("data-axis-edge") for i in range(2)] == ["top", "bottom"]
     assert [center_vertical_caps.nth(i).get_attribute("cy") for i in range(2)] == ["0", "100"]
-    page.get_by_label("انتخاب شکل").select_option("5")
+    choose_shape(page, "مربع")
     page.get_by_role("slider", name="زاویه دوران").fill("180")
     page.get_by_role("slider", name="مرکز افقی").fill("50")
     page.get_by_role("slider", name="مرکز عمودی").fill("50")
     page.get_by_role("button", name="بررسی پاسخ", exact=True).last.click()
     assert "منطبق می‌کند" in page.locator(".symmetry-feedback").inner_text()
-    page.get_by_role("tab", name=re.compile("تقارن چرخشی")).click()
+    open_section(page, "دوران", "تقارن چرخشی")
     assert page.locator(".symmetry-rotational-panel").is_visible()
     assert page.locator(".symmetry-example-gallery figure").count() == 6, "examples should also be available in rotational symmetry"
     assert page.locator(".symmetry-rotational-drawing [data-rotation-copy]").count() >= 1
 
     # Grade-specific bank has ten questions, instant explanation, scoring and restart.
-    page.locator(".symmetry-gradebar button").nth(2).click()
-    page.locator(".symmetry-tabs button").nth(2).click()
-    page.get_by_label("انتخاب شکل").select_option("21")
+    choose_grade(page, 3)
+    open_section(page, "تقارن محوری", "محورهای شکل")
+    choose_shape(page, "چندضلعی دلخواه")
     page.get_by_label("تعداد ضلع‌های چندضلعی").evaluate("el => { const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; s.call(el,'6'); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }")
     for _ in range(6): page.get_by_role("button", name="افزایش تعداد محور", exact=True).click()
     page.get_by_role("button", name="بررسی شمارش", exact=True).click()
     assert "۶ محور تقارن" in page.locator(".symmetry-feedback").inner_text()
-    page.get_by_label("انتخاب شکل").select_option("5")
+    choose_shape(page, "مربع")
     for _ in range(4): page.get_by_role("button", name="افزایش تعداد محور", exact=True).click()
     page.get_by_role("button", name="بررسی شمارش", exact=True).click()
     assert "۴ محور تقارن" in page.locator(".symmetry-feedback").inner_text()
-    page.locator(".symmetry-tabs button").last.click()
+    open_section(page, "تمرین‌ها", "آزمون")
     assert "از ۱۰" in page.locator(".symmetry-quiz__top").inner_text()
     score_before = page.locator(".symmetry-quiz__top span").inner_text()
     page.locator(".symmetry-choices button").first.click()
@@ -206,13 +226,15 @@ with sync_playwright() as p:
     assert (score_after != score_before) == quiz_feedback.startswith("آفرین!"), "score should change only for a correct answer"
     assert page.locator(".symmetry-feedback").is_visible()
     page.get_by_role("button", name="سؤال بعدی", exact=True).click()
-    page.get_by_role("tab", name=re.compile("بازی‌ها")).click()
-    assert page.locator(".symmetry-quiz").is_visible(), "each game should present a playable challenge"
+    open_section(page, "تمرین‌ها", "بازی‌ها")
+    assert page.locator(".symmetry-quiz").count() == 0, "games and quiz must be separate activities"
+    open_section(page, "تمرین‌ها", "آزمون")
+    assert page.locator(".symmetry-quiz").is_visible(), "the separate quiz should remain available"
     page.wait_for_timeout(500)
     saved_stroke_count = page.evaluate("JSON.parse(localStorage.getItem('sama-symmetry-lab-v1')).strokes.length")
     assert saved_stroke_count >= 1, "at least one drawing should be saved before reload"
     page.reload(wait_until="networkidle")
-    assert page.locator(".symmetry-gradebar button.is-active").inner_text().startswith("پایه ۳")
+    assert page.locator(".symmetry-gradebar select").input_value() == "3"
     assert page.locator(".symmetry-board g[data-drawing-stroke] path").count() >= saved_stroke_count * 2, "all saved drawings should restore from local storage"
 
     # Responsive touch surface and no horizontal page overflow.
@@ -224,8 +246,8 @@ with sync_playwright() as p:
     assert mobile_vertical_caps.count() == 2
     assert [mobile_vertical_caps.nth(i).get_attribute("cy") for i in range(2)] == ["0", "100"]
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "mobile page must not overflow horizontally"
-    assert mobile.locator(".symmetry-gradebar button").count() == 6
-    mobile.get_by_role("tab", name=re.compile("دوران مرحله‌ای")).click()
+    assert mobile.locator(".symmetry-gradebar select option").count() == 6
+    open_section(mobile, "دوران", "دوران مرحله‌ای")
     assert mobile.locator(".symmetry-rotation-panel").is_visible()
     assert mobile.locator(".symmetry-example-gallery figure").count() == 6, "the image gallery should adapt to the phone layout"
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "the rotation gallery must not cause horizontal overflow on phones"
@@ -244,11 +266,11 @@ with sync_playwright() as p:
     assert round(float(mobile.locator(".symmetry-rotation-demo").get_attribute("data-rotation-angle"))) == 360, "touch-drag should rotate the handle on a phone"
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "rotation controls must fit the mobile viewport"
     mobile.get_by_role("button", name="چرخش ۲۷۰ درجه").click()
-    mobile.locator(".symmetry-gradebar button").nth(5).click()
-    mobile.get_by_role("tab", name=re.compile("تقارن چرخشی")).click()
+    choose_grade(mobile, 6)
+    open_section(mobile, "دوران", "تقارن چرخشی")
     assert mobile.locator(".symmetry-rotational-panel").is_visible()
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "rotational examples must fit the mobile viewport"
-    mobile.locator(".symmetry-tabs button").first.click()
+    open_section(mobile, "تقارن محوری", "کشف تقارن")
     mobile.get_by_role("button", name="قفل محور و رسم نیمه", exact=True).click()
     assert mobile.get_by_role("slider", name="موقعیت محور").is_disabled()
     mobile.locator("svg.symmetry-board").scroll_into_view_if_needed()
@@ -264,13 +286,13 @@ with sync_playwright() as p:
     tablet = browser.new_page(viewport={"width": 820, "height": 1180}, is_mobile=True, has_touch=True)
     tablet.on("pageerror", lambda error: errors.append(str(error)))
     tablet.goto(URL, wait_until="networkidle")
-    tablet.get_by_role("tab", name=re.compile("دوران مرحله‌ای")).click()
+    open_section(tablet, "دوران", "دوران مرحله‌ای")
     tablet_board = tablet.locator("svg.symmetry-board")
     assert tablet.locator(".symmetry-rotation-panel").is_visible() and tablet.locator("[data-rotation-handle]").is_visible()
     assert tablet.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "rotation lesson must not overflow a tablet viewport"
     tablet_board_box = tablet_board.bounding_box(); tablet_panel_box = tablet.locator(".symmetry-rotation-panel").bounding_box(); assert tablet_board_box and tablet_panel_box
     assert tablet_board_box["y"] >= 0 and tablet_panel_box["y"] >= 0 and tablet_board_box["y"] + tablet_board_box["height"] <= 1180 and tablet_panel_box["y"] + tablet_panel_box["height"] <= 1180, "tablet should show the whole shape and its controls together without scrolling"
-    tablet.get_by_label("انتخاب شکل").select_option("6")
+    choose_shape(tablet, "مستطیل")
     tablet_board_box = tablet_board.bounding_box(); assert tablet_board_box and tablet_board_box["width"] <= 420, "tablet rotation board should remain compact enough to expose its handle"
     assert not errors, errors
     browser.close()
