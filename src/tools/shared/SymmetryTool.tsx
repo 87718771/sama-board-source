@@ -20,6 +20,7 @@ type AxisDirection = "vertical" | "horizontal" | "diagonal";
 type SavedAxis = { direction: AxisDirection; position: number; angle: number };
 type Stroke = { d: string; color: string; width: number; mode: "free" | "line" };
 type RotationDirection = "clockwise" | "counterclockwise";
+type AxisDragState = { mode: "move"; direction: AxisDirection; startPosition: number; startPoint: { x: number; y: number }; angle: number } | { mode: "rotate"; pivot: { x: number; y: number }; pointerStartAngle: number; lineStartAngle: number };
 const grades = ["کشف شباهت و هماهنگی", "تجربهٔ عملی تقارن", "محور تقارن", "تقارن در الگوها", "قرینه‌سازی روی شبکه", "تقارن محوری و مرکزی"];
 const sections: { id: Section; title: string; icon: string }[] = [
   { id: "discover", title: "کشف تقارن", icon: "۱" }, { id: "fold", title: "تا زدن کاغذ", icon: "۲" },
@@ -61,7 +62,9 @@ const gameInstructions = [
   "شکل‌های مختلف را حول مرکز بچرخان و تشخیص بده کدام‌یک پس از نیم‌دور بر خود منطبق می‌شوند.",
 ];
 const gameTargets: Section[] = ["axes", "discover", "discover", "pattern", "grid", "center"];
-const rotationStops = [0, 90, 180, 270, 360];
+const rotationStops = [0, 45, 90, 120, 180, 270, 360];
+const rotationStopLabel = (degrees: number) => ({ 0: "آغاز", 45: "یک‌هشتم دور", 90: "یک‌چهارم دور", 120: "یک‌سوم دور", 180: "نیم‌دور", 270: "سه‌چهارم دور", 360: "یک دور کامل" } as Record<number, string>)[degrees] ?? `${fa(degrees)} درجه`;
+const rotationPlaybackMs = { slow: 1300, normal: 850, fast: 450 } as const;
 const rotationGuidePoints = [
   { angle: 0, x: 50, y: 15, labelX: 50, labelY: 9, anchor: "middle" },
   { angle: 90, x: 85, y: 50, labelX: 93, labelY: 51, anchor: "middle" },
@@ -78,11 +81,16 @@ const rotationArcPath = (degrees: number, direction: RotationDirection) => {
   return `M50 15 A35 35 0 ${degrees > 180 ? 1 : 0} ${sweep} ${x} ${y}`;
 };
 type AxisCount = number | "infinite";
-type LabShape = { name: string; path: string; axes: AxisCount; center: boolean; pointA: { x: number; y: number }; regularSides?: number; axisDirections?: number[] };
+type LabShape = { name: string; path: string; axes: AxisCount; center: boolean; pointA: { x: number; y: number }; regularSides?: number; axisDirections?: number[]; rotationalOrder?: AxisCount };
 const regularPolygonPath = (sides: number, radius = 35, rotation = -90) => {
   const points = regularPolygonVertices({ x: 50, y: 50 }, sides, radius, rotation);
   return `${points.map((point, index) => `${index ? "L" : "M"}${point.x.toFixed(3)} ${point.y.toFixed(3)}`).join(" ")}Z`;
 };
+const regularStarPath = () => Array.from({ length: 10 }, (_, index) => {
+  const angle = (-90 + index * 36) * Math.PI / 180;
+  const radius = index % 2 === 0 ? 38 : 16;
+  return { x: 50 + radius * Math.cos(angle), y: 50 + radius * Math.sin(angle) };
+}).map((point, index) => `${index ? "L" : "M"}${point.x.toFixed(3)} ${point.y.toFixed(3)}`).join(" ") + "Z";
 const shapes: LabShape[] = [
   { name: "پروانه", path: "M50 19 C43 5 27 10 32 27 C10 16 12 42 38 47 C15 60 23 81 42 68 C42 87 49 92 50 92 C51 92 58 87 58 68 C77 81 85 60 62 47 C88 42 90 16 68 27 C73 10 57 5 50 19Z", axes: 1, center: false, pointA: { x: 50, y: 19 }, axisDirections: [90] },
   { name: "گل", path: "M50 18 C42 28 28 28 32 45 C20 48 23 68 40 67 C40 83 60 83 60 67 C77 68 80 48 68 45 C72 28 58 28 50 18Z", axes: 1, center: false, pointA: { x: 50, y: 18 }, axisDirections: [90] },
@@ -91,7 +99,7 @@ const shapes: LabShape[] = [
   { name: "بادبادک", path: "M50 13 L82 40 L50 85 L18 40 Z", axes: 1, center: false, pointA: { x: 50, y: 13 }, axisDirections: [90] },
   { name: "مربع", path: "M25 25H75V75H25Z", axes: 4, center: true, pointA: { x: 25, y: 25 } },
   { name: "مستطیل", path: "M18 32H82V68H18Z", axes: 2, center: true, pointA: { x: 18, y: 32 } },
-  { name: "مثلث متساوی‌الساقین", path: "M50 16 L82 78 H18Z", axes: 1, center: false, pointA: { x: 50, y: 16 } },
+  { name: "مثلث متساوی‌الساقین", path: "M50 16 L82 78 H18Z", axes: 1, center: false, pointA: { x: 50, y: 16 }, axisDirections: [90] },
   { name: "شش‌ضلعی منتظم", path: regularPolygonPath(6, 35, -90), axes: 6, center: true, pointA: { x: 50, y: 15 }, regularSides: 6 },
   { name: "نامتقارن", path: "M20 20 L75 24 L63 48 L82 74 L28 80 L38 55Z", axes: 0, center: false, pointA: { x: 20, y: 20 } },
   { name: "دایره", path: "M50 12 A38 38 0 1 1 49.99 12 Z", axes: "infinite", center: true, pointA: { x: 50, y: 12 } },
@@ -104,8 +112,9 @@ const shapes: LabShape[] = [
   { name: "هشت‌ضلعی منتظم", path: regularPolygonPath(8, 37, -90), axes: 8, center: true, pointA: { x: 50, y: 13 }, regularSides: 8 },
   { name: "بیضی", path: "M50 15 A35 24 0 1 1 49.99 15 Z", axes: 2, center: true, pointA: { x: 50, y: 15 }, axisDirections: [0, 90] },
   { name: "مثلث مختلف‌الاضلاع", path: "M24 18 L83 34 L43 82 Z", axes: 0, center: false, pointA: { x: 24, y: 18 } },
+  { name: "ستارهٔ پنج‌پر", path: regularStarPath(), axes: 5, center: false, pointA: { x: 50, y: 12 }, rotationalOrder: 5 },
 ];
-const rotationalOrderFor = (item: LabShape): AxisCount => item.name === "دایره" ? "infinite" : item.name === "مربع" ? 4 : item.regularSides ?? (item.center ? 2 : 1);
+const rotationalOrderFor = (item: LabShape): AxisCount => item.rotationalOrder ?? (item.name === "دایره" ? "infinite" : item.name === "مربع" ? 4 : item.regularSides ?? (item.center ? 2 : 1));
 const rotationalSamples = ["مربع", "مستطیل", "مثلث متساوی‌الاضلاع", "پنج‌ضلعی منتظم", "شش‌ضلعی منتظم", "دایره", "متوازی‌الأضلاع"];
 const banks = symmetryQuestionBanks;
 const gridPath = (count: number) => Array.from({ length: count - 1 }, (_, i) => { const n = ((i + 1) * 100 / count).toFixed(2); return `M0 ${n}H100 M${n} 0V100`; }).join(" ");
@@ -125,10 +134,10 @@ const axisGeometry = (direction: AxisDirection, position: number, angleDegrees: 
   const line = direction === "vertical" ? [position, 0, position, 100] as [number, number, number, number] : direction === "horizontal" ? [0, position, 100, position] as [number, number, number, number] : lineSegmentInBoard(point, angle);
   return { angle, point, line };
 };
-  const shapeAxisLines = (name: string, angle: number): [number, number, number, number][] => {
+  const shapeAxisLines = (selected: LabShape, angle: number): [number, number, number, number][] => {
+  const name = selected.name;
   if (name === "مربع") return [[50, 25, 50, 75], [25, 50, 75, 50], [25, 25, 75, 75], [75, 25, 25, 75]];
   if (name === "دایره") { const a = angle * Math.PI / 180, dx = Math.cos(a) * 38, dy = Math.sin(a) * 38; return [[50 - dx, 50 - dy, 50 + dx, 50 + dy]]; }
-  const selected = shapes.find((item) => item.name === name);
   if (selected?.regularSides) return regularPolygonReflectionAxes({ x: 50, y: 50 }, selected.regularSides, 37, -90).map(({ start, end }) => [start.x, start.y, end.x, end.y]);
   if (selected?.axisDirections?.length) return selected.axisDirections.map((degrees) => { const a = degrees * Math.PI / 180, dx = Math.cos(a) * 45, dy = Math.sin(a) * 45; return [50 - dx, 50 - dy, 50 + dx, 50 + dy] as [number, number, number, number]; });
   if (name === "مثلث متساوی‌الاضلاع") return [[50, 14, 50, 78], [86, 78, 32, 46], [14, 78, 68, 46]];
@@ -158,15 +167,19 @@ export function SymmetryTool() {
   const [showMirror, setShowMirror] = useState(true);
   const [halfDrawing, setHalfDrawing] = useState(false);
   const [shape, setShape] = useState(0);
+  const [customPolygonSides, setCustomPolygonSides] = useState(5);
   const [shapeOffset, setShapeOffset] = useState({ x: 0, y: 0 });
   const [shapeScale, setShapeScale] = useState(1);
   const shapeDrag = useRef<{ x: number; y: number } | null>(null);
-  const axisDrag = useRef<"move" | "rotate" | null>(null);
+  const axisDrag = useRef<AxisDragState | null>(null);
   const centerDrag = useRef(false);
   const rotationDrag = useRef<{ lastPointerAngle: number; currentRotation: number } | null>(null);
   const [rotationDragging, setRotationDragging] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [rotationDirection, setRotationDirection] = useState<RotationDirection>("clockwise");
+  const [rotationSpeed, setRotationSpeed] = useState<"slow" | "normal" | "fast">("normal");
+  const [independentMirror, setIndependentMirror] = useState(false);
+  const [mirrorRotation, setMirrorRotation] = useState(0);
   const [rotationPlaying, setRotationPlaying] = useState(false);
   const [showRotationTrail, setShowRotationTrail] = useState(true);
   const [showRotationOrigin, setShowRotationOrigin] = useState(true);
@@ -206,9 +219,10 @@ export function SymmetryTool() {
         if (Array.isArray(data.savedAxes)) setSavedAxes(data.savedAxes.filter((item: unknown): item is SavedAxis => !!item && typeof item === "object" && ["vertical", "horizontal", "diagonal"].includes((item as SavedAxis).direction) && Number.isFinite((item as SavedAxis).position) && Number.isFinite((item as SavedAxis).angle)).slice(-12));
         if (Number.isInteger(data.grade) && data.grade >= 1 && data.grade <= 6) setGrade(data.grade);
         if (["vertical", "horizontal", "diagonal"].includes(data.axis)) setAxis(data.axis);
-        if (Number.isFinite(data.axisPosition)) setAxisPosition(Math.max(20, Math.min(80, data.axisPosition)));
+        if (Number.isFinite(data.axisPosition)) setAxisPosition(Math.max(0, Math.min(100, data.axisPosition)));
         if (Number.isFinite(data.reflectionAngle)) setReflectionAngle(data.reflectionAngle);
-        if (Number.isInteger(data.shape) && data.shape >= 0 && data.shape < shapes.length) setShape(data.shape);
+        if (Number.isInteger(data.customPolygonSides) && data.customPolygonSides >= 3 && data.customPolygonSides <= 12) setCustomPolygonSides(data.customPolygonSides);
+        if (Number.isInteger(data.shape) && data.shape >= 0 && data.shape <= shapes.length) setShape(data.shape);
         if (data.shapeOffset && Number.isFinite(data.shapeOffset.x) && Number.isFinite(data.shapeOffset.y)) setShapeOffset({ x: data.shapeOffset.x, y: data.shapeOffset.y });
         if (Number.isFinite(data.shapeScale)) setShapeScale(Math.max(.65, Math.min(1.5, data.shapeScale)));
         if (Number.isInteger(data.rotation)) setRotation(data.rotation % 360);
@@ -221,14 +235,14 @@ export function SymmetryTool() {
       }
     } catch { /* Storage is optional; the lab still works without it. */ } finally { setStorageReady(true); }
   }, []);
-  useEffect(() => { if (!storageReady) return; try { localStorage.setItem("sama-symmetry-lab-v1", JSON.stringify({ grade, section, strokes: strokes.slice(-200), savedAxes, axis, axisPosition, reflectionAngle, shape, shapeOffset, shapeScale, rotation, center, showGrid, showAxis, showMirror, gridSize })); } catch { /* Private browsing may disable storage. */ } }, [grade, section, strokes, savedAxes, axis, axisPosition, reflectionAngle, shape, shapeOffset, shapeScale, rotation, center, showGrid, showAxis, showMirror, gridSize, storageReady]);
+  useEffect(() => { if (!storageReady) return; try { localStorage.setItem("sama-symmetry-lab-v1", JSON.stringify({ grade, section, strokes: strokes.slice(-200), savedAxes, axis, axisPosition, reflectionAngle, shape, customPolygonSides, shapeOffset, shapeScale, rotation, center, showGrid, showAxis, showMirror, gridSize })); } catch { /* Private browsing may disable storage. */ } }, [grade, section, strokes, savedAxes, axis, axisPosition, reflectionAngle, shape, customPolygonSides, shapeOffset, shapeScale, rotation, center, showGrid, showAxis, showMirror, gridSize, storageReady]);
   useEffect(() => { if (section !== "discover" && halfDrawing) setHalfDrawing(false); }, [section, halfDrawing]);
   useEffect(() => {
     if (!rotationPlaying || section !== "rotation") return;
     if (rotation >= 360) { setRotationPlaying(false); setFeedback("یک دور کامل شد؛ شکل به جای آغاز برگشت."); return; }
-    const timer = window.setTimeout(() => setRotation((value) => Math.min(360, value + 90)), 850);
+    const timer = window.setTimeout(() => setRotation((value) => rotationStops.find((stop) => stop > value + .01) ?? 360), rotationPlaybackMs[rotationSpeed]);
     return () => window.clearTimeout(timer);
-  }, [rotationPlaying, section, rotation]);
+  }, [rotationPlaying, section, rotation, rotationSpeed]);
 
   const toggleHalfDrawing = () => {
     if (halfDrawing) { setHalfDrawing(false); setFeedback("حالت رسم نیمه پایان یافت؛ محور دوباره قابل تنظیم است."); return; }
@@ -242,9 +256,14 @@ export function SymmetryTool() {
     if (next === "rotational") { setRotation(0); setRotationalAngle(90); setShapeOffset({ x: 0, y: 0 }); setDrawMode("select"); }
   };
   const chooseRotation = (degrees: number) => { setRotationPlaying(false); setRotation(degrees); setFeedback(""); };
+  const chooseShape = (nextShape: number) => {
+    setShape(nextShape); setShapeOffset({ x: 0, y: 0 }); setAxisGuess(0); setRotation(0); setMirrorRotation(0); setRotationPlaying(false);
+    if (section === "rotation") { setShapeScale(1); setRotationPrediction(null); setRotationPredictionAnswered(false); }
+    setFeedback("");
+  };
   const stepRotation = (direction: -1 | 1) => {
     setRotationPlaying(false);
-    setRotation((current) => direction > 0 ? Math.min(360, (Math.floor(current / 90) + 1) * 90) : Math.max(0, Math.ceil(current / 90 - 1e-7) * 90 - 90));
+    setRotation((current) => direction > 0 ? rotationStops.find((stop) => stop > current + .01) ?? 360 : [...rotationStops].reverse().find((stop) => stop < current - .01) ?? 0);
     setFeedback("");
   };
   const toggleRotationPlayback = () => {
@@ -297,8 +316,16 @@ export function SymmetryTool() {
     }
     if (section !== "center" && showAxis && !halfDrawing && target.closest(".symmetry-board-axis")) {
       event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId);
-      axisDrag.current = target.closest(".symmetry-axis-endpoint") ? "rotate" : "move";
-      if (axisDrag.current === "rotate") setAxis("diagonal");
+      const p = point(event), axisLineAngle = axis === "vertical" ? 90 : axis === "horizontal" ? 0 : reflectionAngle;
+      if (target.closest(".symmetry-axis-endpoint")) {
+        const pivot = axisGeometry(axis, axisPosition, reflectionAngle).point;
+        const radians = axisLineAngle * Math.PI / 180, nx = -Math.sin(radians), ny = Math.cos(radians);
+        const initialPosition = Math.max(0, Math.min(100, 50 + (pivot.x - 50) * nx + (pivot.y - 50) * ny));
+        axisDrag.current = { mode: "rotate", pivot, pointerStartAngle: Math.atan2(p.y - pivot.y, p.x - pivot.x) * 180 / Math.PI, lineStartAngle: axisLineAngle };
+        setAxis("diagonal"); setReflectionAngle(axisLineAngle); setAxisPosition(initialPosition);
+      } else {
+        axisDrag.current = { mode: "move", direction: axis, startPosition: axisPosition, startPoint: p, angle: axisLineAngle };
+      }
       return;
     }
     if (drawMode === "select") { if (target.closest(".symmetry-shape")) { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); const p = point(event); shapeDrag.current = { x: p.x - shapeOffset.x, y: p.y - shapeOffset.y }; } return; }
@@ -311,10 +338,23 @@ export function SymmetryTool() {
     if (centerDrag.current) { const p = point(event); setCenter({ x: Math.max(5, Math.min(95, p.x)), y: Math.max(5, Math.min(95, p.y)) }); return; }
     if (axisDrag.current) {
       const p = point(event);
-      if (axisDrag.current === "rotate") { let degrees = Math.atan2(p.y - 50, p.x - 50) * 180 / Math.PI; degrees = (degrees + 360) % 180; setReflectionAngle(degrees); }
-      else if (axis === "vertical") setAxisPosition(Math.max(20, Math.min(80, p.x)));
-      else if (axis === "horizontal") setAxisPosition(Math.max(20, Math.min(80, p.y)));
-      else { const radians = reflectionAngle * Math.PI / 180, nx = -Math.sin(radians), ny = Math.cos(radians); setAxisPosition(Math.max(20, Math.min(80, 50 + (p.x - 50) * nx + (p.y - 50) * ny))); }
+      if (axisDrag.current.mode === "rotate") {
+        const drag = axisDrag.current;
+        const pointerAngle = Math.atan2(p.y - drag.pivot.y, p.x - drag.pivot.x) * 180 / Math.PI;
+        let delta = pointerAngle - drag.pointerStartAngle;
+        if (delta > 90) delta -= 180;
+        if (delta < -90) delta += 180;
+        const degrees = ((drag.lineStartAngle + delta) % 180 + 180) % 180;
+        const radians = degrees * Math.PI / 180, nx = -Math.sin(radians), ny = Math.cos(radians);
+        setReflectionAngle(degrees);
+        setAxisPosition(Math.max(0, Math.min(100, 50 + (drag.pivot.x - 50) * nx + (drag.pivot.y - 50) * ny)));
+      } else {
+        const { direction, startPosition, startPoint, angle } = axisDrag.current;
+        const radians = angle * Math.PI / 180, nx = -Math.sin(radians), ny = Math.cos(radians);
+        const delta = direction === "vertical" ? p.x - startPoint.x : direction === "horizontal" ? p.y - startPoint.y : (p.x - startPoint.x) * nx + (p.y - startPoint.y) * ny;
+        setAxisPosition(Math.max(0, Math.min(100, startPosition + delta)));
+        if (direction !== axis) setAxis(direction);
+      }
       return;
     }
     if (shapeDrag.current) { const p = point(event); setShapeOffset({ x: p.x - shapeDrag.current.x, y: p.y - shapeDrag.current.y }); return; }
@@ -345,14 +385,13 @@ export function SymmetryTool() {
   const redo = () => { if (!redoStack.length) return; setUndoStack((items) => [...items, strokes]); setStrokes(redoStack.at(-1)!); setRedoStack((items) => items.slice(0, -1)); };
   const checkAnswer = () => {
     if (section === "axes") {
-      const expected = shapes[shape].axes;
+      const expected = selectedShape.axes;
       const correct = axisGuess === expected;
-      setFeedback(correct ? `آفرین! ${shapes[shape].name} ${countLabel(expected)} محور تقارن دارد.` : `دوباره بررسی کن؛ ${shapes[shape].name} ${countLabel(expected)} محور تقارن دارد.`);
+      setFeedback(correct ? `آفرین! ${selectedShape.name} ${countLabel(expected)} محور تقارن دارد.` : `دوباره بررسی کن؛ ${selectedShape.name} ${countLabel(expected)} محور تقارن دارد.`);
       if (correct) awardScore(`axes:${grade}:${shape}`);
       return;
     }
     if (section === "center") {
-      const selectedShape = shapes[shape];
       const centerMatches = Math.abs(center.x - (50 + shapeOffset.x)) < .6 && Math.abs(center.y - (50 + shapeOffset.y)) < .6;
       const correct = selectedShape.center && centerMatches && rotation === 180;
       if (correct) awardScore(`center:${grade}:${shape}`);
@@ -373,7 +412,7 @@ export function SymmetryTool() {
     setFeedback(ok ? `آفرین! ${activeQuestion.explain}` : `این بار نه؛ ${activeQuestion.explain}`);
   };
   const nextQuestion = () => { setQuizIndex((i) => (i + 1) % 10); setChoice(null); setChecked(false); setFeedback(""); };
-  const restart = () => { setQuizIndex(0); setChoice(null); setChecked(false); setScore(0); scoreClaims.current.clear(); setFeedback(""); setStrokes([]); setUndoStack([]); setRedoStack([]); setSavedAxes([]); setAxis("vertical"); setAxisPosition(50); setReflectionAngle(45); setCenter({ x: 50, y: 50 }); setAxisGuess(0); setShape(0); setShapeOffset({ x: 0, y: 0 }); setShapeScale(1); setRotation(0); setRotationPlaying(false); setRotationDirection("clockwise"); setShowRotationTrail(true); setShowRotationOrigin(true); setSnapRotationStops(true); setShowPointATrace(true); setRotationPrediction(null); setRotationPredictionAnswered(false); setFolded(false); setHalfDrawing(false); };
+  const restart = () => { setQuizIndex(0); setChoice(null); setChecked(false); setScore(0); scoreClaims.current.clear(); setFeedback(""); setStrokes([]); setUndoStack([]); setRedoStack([]); setSavedAxes([]); setAxis("vertical"); setAxisPosition(50); setReflectionAngle(45); setCenter({ x: 50, y: 50 }); setAxisGuess(0); setShape(0); setCustomPolygonSides(5); setShapeOffset({ x: 0, y: 0 }); setShapeScale(1); setRotation(0); setMirrorRotation(0); setIndependentMirror(false); setRotationSpeed("normal"); setRotationPlaying(false); setRotationDirection("clockwise"); setShowRotationTrail(true); setShowRotationOrigin(true); setSnapRotationStops(true); setShowPointATrace(true); setRotationPrediction(null); setRotationPredictionAnswered(false); setFolded(false); setHalfDrawing(false); };
   const toggleFullscreen = () => { const el = svgRef.current?.closest(".symmetry-workbench"); if (!document.fullscreenElement) void el?.requestFullscreen?.(); else void document.exitFullscreen?.(); };
   const currentAxisGeometry = axisGeometry(axis, axisPosition, reflectionAngle);
   const lineAngle = currentAxisGeometry.angle;
@@ -381,15 +420,16 @@ export function SymmetryTool() {
   const axisLine = currentAxisGeometry.line;
   const savedAxisLines = savedAxes.map((item) => axisGeometry(item.direction, item.position, item.angle).line);
   const mirroredTransform = axis === "diagonal" ? reflectionMatrixTransform(reflectionLinePoint, lineAngle) : reflectionTransform(axis, axisPosition);
-  const selectedShape = shapes[shape];
+  const customPolygon: LabShape = { name: "چندضلعی دلخواه", path: regularPolygonPath(customPolygonSides), axes: customPolygonSides, center: customPolygonSides % 2 === 0, pointA: { x: 50, y: 13 }, regularSides: customPolygonSides };
+  const selectedShape = shape === shapes.length ? customPolygon : shapes[shape] ?? shapes[0];
   const appliedRotationAngle = section === "rotation" && rotationDirection === "counterclockwise" ? -rotation : rotation;
   const shapeGroupTransform = `translate(${shapeOffset.x} ${shapeOffset.y}) translate(50 50) ${section === "center" ? "" : `rotate(${appliedRotationAngle}) `}scale(${shapeScale}) translate(-50 -50)`;
   const localCenter = { x: 50 + (center.x - 50 - shapeOffset.x) / shapeScale, y: 50 + (center.y - 50 - shapeOffset.y) / shapeScale };
   const centerTransform = rotationTransform(localCenter, rotation);
-  const knownAxes = shapeAxisLines(selectedShape.name, axisAngle);
+  const knownAxes = shapeAxisLines(selectedShape, axisAngle);
   const activeSections = sections.filter((item) => (grade === 6 || item.id !== "center") && (grade === 6 || item.id !== "coordinates") && (grade === 6 || item.id !== "rotational"));
   const currentRotationalOrder = rotationalOrderFor(selectedShape);
-  const rotationMilestone = rotation === 0 ? "شکل آغازین" : rotation === 90 ? "یک‌چهارم دور" : rotation === 180 ? "نیم‌دور" : rotation === 270 ? "سه‌چهارم دور" : rotation === 360 ? "یک دور کامل؛ بازگشت به جای آغاز" : "چرخش در حال انجام";
+  const rotationMilestone = rotationStops.includes(rotation) ? rotationStopLabel(rotation) : `چرخش ${fa(rotation)} درجه`;
   const rotationTrailStops = rotationStops.filter((degrees) => degrees > 0 && degrees < rotation);
   const rotationCenter = { x: 50 + shapeOffset.x, y: 50 + shapeOffset.y };
   const transformAtRotation = (degrees: number) => `translate(${shapeOffset.x} ${shapeOffset.y}) translate(50 50) rotate(${rotationDirection === "clockwise" ? degrees : -degrees}) scale(${shapeScale}) translate(-50 -50)`;
@@ -439,11 +479,11 @@ export function SymmetryTool() {
             <button type="button" className="symmetry-rotation-prediction__check" onClick={checkRotationPrediction}>بررسی پیش‌بینی</button>
             <small>{rotationPredictionAnswered ? "پاسخ درست است؛ حالا می‌توانی دوران را پخش کنی." : "پخش پس از انتخاب و بررسی پاسخ درست فعال می‌شود."}</small>
           </div>
-          <div className="symmetry-rotation-milestones" role="group" aria-label="گام‌های کلیدی دوران">{rotationStops.map((degrees) => <button type="button" key={degrees} aria-label={`چرخش ${fa(degrees)} درجه`} aria-pressed={rotation === degrees} onClick={() => chooseRotation(degrees)}><span>{fa(degrees)}°</span><small>{degrees === 0 ? "آغاز" : degrees === 360 ? "یک دور" : `${fa(degrees / 90)}⁄۴ دور`}</small></button>)}</div>
+          <div className="symmetry-rotation-milestones" role="group" aria-label="گام‌های کلیدی دوران">{rotationStops.map((degrees) => <button type="button" key={degrees} aria-label={`چرخش ${fa(degrees)} درجه`} aria-pressed={rotation === degrees} onClick={() => chooseRotation(degrees)}><span>{fa(degrees)}°</span><small>{rotationStopLabel(degrees)}</small></button>)}</div>
           <div className="symmetry-rotation-progress"><span>{rotationMilestone}</span><div className="symmetry-rotation-progress__track" role="progressbar" aria-label="پیشرفت دوران" aria-valuemin={0} aria-valuemax={360} aria-valuenow={rotation}><i style={{ width: `${rotation / 3.6}%` }}/></div><output aria-live="polite">{fa(rotation)}°</output></div>
           <div className="symmetry-rotation-playback" role="group" aria-label="کنترل پخش دوران"><button type="button" aria-label="گام قبلی دوران" onClick={() => stepRotation(-1)} disabled={rotation === 0}>گام قبلی</button><button type="button" className="symmetry-rotation-play" aria-label={rotationPlaying ? "توقف پخش دوران" : "پخش دوران"} aria-pressed={rotationPlaying} onClick={toggleRotationPlayback}>{rotationPlaying ? "توقف پخش" : rotation >= 360 ? "پخش دوباره" : "پخش گام‌به‌گام"}</button><button type="button" aria-label="گام بعدی دوران" onClick={() => stepRotation(1)} disabled={rotation >= 360}>گام بعدی</button><label>زاویهٔ دلخواه<input aria-label="زاویه دوران" type="range" min="0" max="360" step="1" value={rotation} onChange={(event) => chooseRotation(Number(event.target.value))}/></label></div>
-          <div className="symmetry-rotation-options"><label><input type="checkbox" aria-label="جذب به زاویه‌های اصلی" checked={snapRotationStops} onChange={(event) => setSnapRotationStops(event.target.checked)}/> جذب نزدیک زاویه‌های اصلی (۰°، ۹۰°، ۱۸۰°، ۲۷۰° و ۳۶۰°)</label><label><input type="checkbox" aria-label="ردگیری نقطهٔ A" checked={showPointATrace} onChange={(event) => setShowPointATrace(event.target.checked)}/> نمایش مسیر نقطهٔ A و شعاع</label><label><input type="checkbox" aria-label="نمایش رد مسیر دوران" checked={showRotationTrail} onChange={(event) => setShowRotationTrail(event.target.checked)}/> نمایش رد موقعیت‌های قبلی</label><label><input type="checkbox" aria-label="نمایش شکل آغازین" checked={showRotationOrigin} onChange={(event) => setShowRotationOrigin(event.target.checked)}/> نمایش جای آغازین</label><div className="symmetry-rotation-legend" aria-label="راهنمای تصویر"><span><i/>شکلِ در حال دوران</span><span><i className="is-origin"/>جای آغازین</span><span><i className="is-trail"/>رد مسیر</span></div></div>
-          <p className="symmetry-rotation-rule">یک‌چهارم دور = ۹۰° · نیم‌دور = ۱۸۰° · سه‌چهارم دور = ۲۷۰° · یک دور کامل = ۳۶۰°؛ در پایان یک دور، شکل به جهت آغاز برمی‌گردد.</p>
+          <div className="symmetry-rotation-options"><label><input type="checkbox" aria-label="جذب به زاویه‌های اصلی" checked={snapRotationStops} onChange={(event) => setSnapRotationStops(event.target.checked)}/> جذب نزدیک زاویه‌های اصلی (۴۵°، ۹۰°، ۱۲۰°، ۱۸۰°، ۲۷۰° و ۳۶۰°)</label><label><input type="checkbox" aria-label="چرخش مستقل شکل و قرینه" checked={independentMirror} onChange={(event) => setIndependentMirror(event.target.checked)}/> نمایش قرینه با دوران مستقل</label>{independentMirror && <label className="symmetry-mirror-angle">زاویهٔ قرینه<input aria-label="زاویه دوران قرینه" type="range" min="0" max="360" step="1" value={mirrorRotation} onChange={(event) => setMirrorRotation(Number(event.target.value))}/><span>{fa(mirrorRotation)}°</span></label>}<label className="symmetry-speed-select">سرعت پخش<select aria-label="سرعت پخش دوران" value={rotationSpeed} onChange={(event) => setRotationSpeed(event.target.value as "slow" | "normal" | "fast")}><option value="slow">آهسته</option><option value="normal">معمولی</option><option value="fast">تند</option></select></label><label><input type="checkbox" aria-label="ردگیری نقطهٔ A" checked={showPointATrace} onChange={(event) => setShowPointATrace(event.target.checked)}/> نمایش مسیر نقطهٔ A و شعاع</label><label><input type="checkbox" aria-label="نمایش رد مسیر دوران" checked={showRotationTrail} onChange={(event) => setShowRotationTrail(event.target.checked)}/> نمایش رد موقعیت‌های قبلی</label><label><input type="checkbox" aria-label="نمایش شکل آغازین" checked={showRotationOrigin} onChange={(event) => setShowRotationOrigin(event.target.checked)}/> نمایش جای آغازین</label><div className="symmetry-rotation-legend" aria-label="راهنمای تصویر"><span><i/>شکلِ در حال دوران</span><span><i className="is-origin"/>جای آغازین</span><span><i className="is-trail"/>رد مسیر</span></div></div>
+          <p className="symmetry-rotation-rule">نیم‌دور = ۱۸۰°؛ زاویه‌های ۴۵° و ۱۲۰° هم گام‌های ویژهٔ این آزمایش‌اند. در پایان یک دور (۳۶۰°)، شکل به جهت آغاز برمی‌گردد.</p>
         </div>}
         {section === "center" && <div className="symmetry-concept-card" aria-label="درس تقارن مرکزی">
           <article><strong>مرکز تقارن چیست؟</strong><p>نقطه‌ای است که اگر شکل را ۱۸۰ درجه حول آن بچرخانیم، شکل بر تصویر خودش منطبق می‌شود.</p></article>
@@ -452,7 +492,7 @@ export function SymmetryTool() {
         </div>}
         {section === "rotational" && <div className="symmetry-rotational-panel" aria-label="آزمایش تقارن چرخشی">
           <div className="symmetry-rotational-intro"><strong>آزمایش شکل‌های نمونه</strong><span>مرکز صورتی را ثابت نگه دار. تصویرهای کم‌رنگ، جای شکل در یک دور کامل را نشان می‌دهند.</span></div>
-          <div className="symmetry-rotational-samples" role="group" aria-label="شکل‌های نمونه برای تقارن چرخشی">{rotationalSamples.map((name) => { const index = shapes.findIndex((item) => item.name === name); const sample = shapes[index]; const order = rotationalOrderFor(sample); return <button key={name} type="button" aria-pressed={shape === index} onClick={() => { setShape(index); setShapeOffset({ x: 0, y: 0 }); setFeedback(""); }}><svg viewBox="0 0 100 100" aria-hidden="true"><path d={sample.path} fill="#f6c85f" stroke="#765b31" strokeWidth="4"/></svg><span>{name}</span><small>{order === "infinite" ? "بی‌نهایت" : `مرتبهٔ ${fa(order)}`}</small></button>; })}</div>
+          <div className="symmetry-rotational-samples" role="group" aria-label="شکل‌های نمونه برای تقارن چرخشی">{rotationalSamples.map((name) => { const index = shapes.findIndex((item) => item.name === name); const sample = shapes[index]; const order = rotationalOrderFor(sample); return <button key={name} type="button" aria-pressed={shape === index} onClick={() => chooseShape(index)}><svg viewBox="0 0 100 100" aria-hidden="true"><path d={sample.path} fill="#f6c85f" stroke="#765b31" strokeWidth="4"/></svg><span>{name}</span><small>{order === "infinite" ? "بی‌نهایت" : `مرتبهٔ ${fa(order)}`}</small></button>; })}</div>
           <div className="symmetry-rotational-test"><label>زاویهٔ آزمایش <input aria-label="زاویهٔ آزمایش تقارن چرخشی" type="range" min="1" max="359" step="1" value={rotationalAngle} onChange={(event) => { setRotationalAngle(Number(event.target.value)); setFeedback(""); }}/></label><output aria-live="polite">{fa(rotationalAngle)}°</output><span>مرتبهٔ شکل: <b>{currentRotationalOrder === "infinite" ? "بی‌نهایت" : fa(currentRotationalOrder)}</b>{currentRotationalOrder !== "infinite" && currentRotationalOrder > 1 && <> · کمترین زاویه: <b>{fa(360 / currentRotationalOrder)}°</b></>}</span><button type="button" className="symmetry-check" onClick={checkAnswer}>بررسی انطباق</button></div>
           <p className="symmetry-rotational-rule">مرتبه یعنی تعداد دفعاتی که شکل در یک دور کامل بر خودش منطبق می‌شود؛ زاویهٔ کوچک‌ترین چرخش برابر است با ۳۶۰° ÷ مرتبه. دایره با هر زاویه‌ای منطبق می‌شود.</p>
         </div>}
@@ -464,7 +504,8 @@ export function SymmetryTool() {
             {showRotationTrail && rotationTrailStops.map((degrees) => <g key={`rotation-trail-${degrees}`} className="symmetry-rotation-trail" data-rotation-trail={degrees} transform={transformAtRotation(degrees)} pointerEvents="none"><path d={selectedShape.path} fill="#8ca8d8" fillOpacity=".12" stroke="#627baa" strokeWidth=".75" strokeDasharray="1.5 1"/></g>)}
             {showRotationOrigin && <g className="symmetry-rotation-origin" data-rotation-origin="true" transform={transformAtRotation(0)} pointerEvents="none"><path d={selectedShape.path} fill="none" stroke="#2f8b70" strokeWidth=".9" strokeDasharray="1.8 1.2"/></g>}
             <circle className="symmetry-rotation-handle" data-rotation-handle="true" cx={rotationRayPoint.x} cy={rotationRayPoint.y} r="3.2" role="slider" aria-label="دستگیرهٔ دوران" aria-valuemin={0} aria-valuemax={360} aria-valuenow={Math.round(rotation)} aria-valuetext={`${fa(Math.round(rotation))} درجه`} tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowRight" || event.key === "ArrowUp") { event.preventDefault(); chooseRotation(Math.min(360, Math.round(rotation) + 5)); } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") { event.preventDefault(); chooseRotation(Math.max(0, Math.round(rotation) - 5)); } else if (event.key === "Home") { event.preventDefault(); chooseRotation(0); } else if (event.key === "End") { event.preventDefault(); chooseRotation(360); } }}/>
-            <g className="symmetry-rotation-active symmetry-shape" data-rotation-active="true" data-rotation-angle={rotation} data-applied-angle={appliedRotationAngle} transform={shapeGroupTransform} style={{ transition: rotationDragging ? "none" : "transform 720ms cubic-bezier(.2,.75,.25,1)", cursor: "grab" }}><path d={selectedShape.path} fill="#f6c85f" stroke="#624a22" strokeWidth=".8"/></g>
+            {independentMirror && <g className="symmetry-rotation-mirror" data-independent-mirror="true" data-mirror-rotation={mirrorRotation} transform={`translate(${shapeOffset.x} ${shapeOffset.y}) translate(50 50) rotate(${rotationDirection === "clockwise" ? mirrorRotation : -mirrorRotation}) scale(-1 1) scale(${shapeScale}) translate(-50 -50)`} style={{ transition: rotationDragging ? "none" : `transform ${Math.round(rotationPlaybackMs[rotationSpeed] * .8)}ms cubic-bezier(.2,.75,.25,1)` }} pointerEvents="none"><path d={selectedShape.path} fill="#f29caa" fillOpacity=".55" stroke="#9c4353" strokeWidth=".8" strokeDasharray="1.8 1"/></g>}
+            <g className="symmetry-rotation-active symmetry-shape" data-rotation-active="true" data-rotation-angle={rotation} data-applied-angle={appliedRotationAngle} transform={shapeGroupTransform} style={{ transition: rotationDragging ? "none" : `transform ${Math.round(rotationPlaybackMs[rotationSpeed] * .8)}ms cubic-bezier(.2,.75,.25,1)`, cursor: "grab" }}><path d={selectedShape.path} fill="#f6c85f" stroke="#624a22" strokeWidth=".8"/></g>
             {showPointATrace && <g className="symmetry-rotation-point-trace" data-point-a-trace="true" data-rotation-radius={pointARadius.toFixed(4)} data-current-point-x={pointACurrent.x.toFixed(4)} data-current-point-y={pointACurrent.y.toFixed(4)} pointerEvents="none"><path className="symmetry-point-a-orbit" d={pointAArcPath}/><line className="symmetry-point-a-radius" x1={rotationCenter.x} y1={rotationCenter.y} x2={pointACurrent.x} y2={pointACurrent.y}/><circle className="symmetry-point-a-start" cx={pointAStart.x} cy={pointAStart.y} r="1.15"/><circle className="symmetry-point-a-marker" cx={pointACurrent.x} cy={pointACurrent.y} r="1.75"/><text className="symmetry-point-a-label" x={pointACurrent.x + 2.2} y={pointACurrent.y - 2.2}>A</text></g>}
             <circle cx={rotationCenter.x} cy={rotationCenter.y} r="2.2" fill="#d84288" stroke="#fff" strokeWidth=".7" data-rotation-center="true" aria-label="مرکز ثابت دوران" pointerEvents="none"/><text x={rotationCenter.x + 3} y={rotationCenter.y + 5} fill="#9b2c65" fontSize="3" fontWeight="800" pointerEvents="none">مرکز ثابت</text>
           </g> : section === "rotational" ? <g className="symmetry-rotational-drawing" data-rotational-order={currentRotationalOrder} data-test-angle={rotationalAngle}>
@@ -482,7 +523,8 @@ export function SymmetryTool() {
           </g>}
           {savedAxes.length > 0 && <g className="symmetry-saved-axes" aria-label={`${fa(savedAxes.length)} محور ثبت‌شده`} pointerEvents="none" data-saved-axis-count={savedAxes.length}>{savedAxisLines.map(([x1, y1, x2, y2], index) => <line key={`saved-axis-${index}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#2679bd" strokeWidth=".65" strokeDasharray="1.5 1.2" opacity=".8"/> )}</g>}
           {showAxis && section !== "center" && section !== "rotational" && <g className="symmetry-board-axis" aria-hidden="true">
-            <line x1={axisLine[0]} y1={axisLine[1]} x2={axisLine[2]} y2={axisLine[3]} stroke="#e04e69" strokeWidth="1.1" strokeDasharray="2 1" style={{ cursor: "move" }}/>
+            <path className="symmetry-axis-hit-area" d={`M${axisLine[0]} ${axisLine[1]} L${axisLine[2]} ${axisLine[3]}`} fill="none" stroke="transparent" strokeWidth="6" pointerEvents="stroke" style={{ cursor: "move" }}/>
+            <line x1={axisLine[0]} y1={axisLine[1]} x2={axisLine[2]} y2={axisLine[3]} stroke="#e04e69" strokeWidth="1.1" strokeDasharray="2 1" style={{ cursor: "move", pointerEvents: "none" }}/>
             <circle className="symmetry-axis-endpoint" data-axis-type="reflection" data-axis-direction={axis} data-axis-edge={axis === "vertical" ? "top" : axis === "horizontal" ? "left" : "start"} cx={axisLine[0]} cy={axisLine[1]} r="1.7" fill="#e04e69" stroke="#fffefa" strokeWidth=".55" pointerEvents="all" style={{ cursor: "crosshair" }}/>
             <circle className="symmetry-axis-endpoint" data-axis-type="reflection" data-axis-direction={axis} data-axis-edge={axis === "vertical" ? "bottom" : axis === "horizontal" ? "right" : "end"} cx={axisLine[2]} cy={axisLine[3]} r="1.7" fill="#e04e69" stroke="#fffefa" strokeWidth=".55" pointerEvents="all" style={{ cursor: "crosshair" }}/>
           </g>}
@@ -500,10 +542,12 @@ export function SymmetryTool() {
         </svg>{section === "coordinates" && <SymmetryCoordinateBoard />}</div>
         <div className={`symmetry-canvas-controls${section === "coordinates" ? " is-hidden" : ""}`}>{section === "fold" && <button type="button" className="symmetry-primary" aria-pressed={folded} onClick={() => { setFolded((v) => !v); setFeedback(folded ? "کاغذ باز شد؛ با انتخاب محور افقی یا عمودی، خط تا را هم عوض کن." : `کاغذ روی محور ${axis === "vertical" ? "عمودی" : "افقی"} تا شد؛ تصویر نیمهٔ رنگی به سوی دیگر بازتاب یافت.`); }}>{folded ? "بازکردن کاغذ" : "تا زدن کاغذ"}</button>}
           {section === "axes" && <div className="symmetry-axis-guess"><span>حدس تعداد محورهای شکل:</span>{selectedShape.axes === "infinite" ? <button type="button" className={axisGuess === "infinite" ? "is-active" : ""} aria-label="انتخاب بی‌شمار محور" aria-pressed={axisGuess === "infinite"} onClick={() => setAxisGuess("infinite")}>بی‌شمار</button> : <><button type="button" aria-label="کاهش تعداد محور" onClick={() => setAxisGuess((v) => typeof v === "number" ? Math.max(0, v - 1) : 0)}>−</button><output>{typeof axisGuess === "number" ? fa(axisGuess) : "بی‌شمار"}</output><button type="button" aria-label="افزایش تعداد محور" onClick={() => setAxisGuess((v) => typeof v === "number" ? Math.min(12, v + 1) : 0)}>+</button></>}<button type="button" className="symmetry-check" onClick={checkAnswer}>بررسی شمارش</button></div>}
-          <label>شکل<select aria-label="انتخاب شکل" value={shape} onChange={(e) => { setShape(Number(e.target.value)); setShapeOffset({ x: 0, y: 0 }); setAxisGuess(0); setRotation(0); setRotationPlaying(false); if (section === "rotation") { setShapeScale(1); setRotationPrediction(null); setRotationPredictionAnswered(false); } setFeedback(""); }}>{shapes.map((item, i) => <option key={item.name} value={i}>{item.name}</option>)}</select></label>
+          <label>شکل<select aria-label="انتخاب شکل" value={shape} onChange={(e) => chooseShape(Number(e.target.value))}>{shapes.map((item, i) => <option key={item.name} value={i}>{item.name}</option>)}<option value={shapes.length}>چندضلعی دلخواه</option></select></label>
+          <div className="symmetry-shape-library" role="group" aria-label="کتابخانهٔ دیداری شکل‌ها">{[...shapes.map((item, index) => ({ item, index })), { item: customPolygon, index: shapes.length }].map(({ item, index }) => <button key={item.name} type="button" aria-label={`استفاده از شکل ${item.name}`} aria-pressed={shape === index} title={item.name} onClick={() => chooseShape(index)}><svg viewBox="0 0 100 100" aria-hidden="true"><path d={item.path} fill={shape === index ? "#f6c85f" : "#eef4f1"} stroke={shape === index ? "#765b31" : "#648077"} strokeWidth="5"/></svg><span>{item.name}</span></button>)}</div>
+          {shape === shapes.length && <label className="symmetry-custom-polygon">تعداد ضلع‌های چندضلعی دلخواه<input aria-label="تعداد ضلع‌های چندضلعی" type="range" min="3" max="12" step="1" value={customPolygonSides} onChange={(event) => { setCustomPolygonSides(Number(event.target.value)); setAxisGuess(0); setFeedback(""); }}/><output>{fa(customPolygonSides)} ضلع · {customPolygonSides % 2 === 0 ? "دارای مرکز تقارن" : "بدون مرکز تقارن"}</output></label>}
           <label>اندازه شکل<input aria-label="اندازه شکل" type="range" min="0.65" max={section === "rotation" ? 1.1 : 1.5} step="0.05" value={shapeScale} onChange={(e) => setShapeScale(Number(e.target.value))}/></label>
           {section === "grid" && <><label>خانهٔ شبکه<input aria-label="اندازه شبکه" type="range" min="5" max="20" step="5" value={gridSize} onChange={(e) => setGridSize(Number(e.target.value))}/><span>{fa(gridSize)}×{fa(gridSize)}</span></label><label className="symmetry-snap-toggle"><input aria-label="جذب به شبکه" type="checkbox" checked={snapToGrid} disabled={!showGrid} onChange={(e) => setSnapToGrid(e.target.checked)}/>جذب رسم به تقاطع‌ها</label></>}
-          {section !== "center" ? <><label>جهت آینه<select aria-label="جهت محور" value={axis} disabled={halfDrawing} onChange={(e) => { setAxis(e.target.value as AxisDirection); setFolded(false); }}><option value="vertical">عمودی</option><option value="horizontal">افقی</option><option value="diagonal" disabled={section === "fold"}>مورب</option></select></label><label>جابه‌جایی محور<input aria-label="موقعیت محور" type="range" min="20" max="80" value={axisPosition} disabled={halfDrawing} onChange={(e) => { setAxisPosition(Number(e.target.value)); setFolded(false); }}/></label>{axis === "diagonal" && <label>زاویهٔ محور مورب<input aria-label="زاویه محور" type="range" min="0" max="180" step="1" value={Math.round(reflectionAngle)} onChange={(e) => setReflectionAngle(Number(e.target.value))}/><span>{fa(Math.round(reflectionAngle))}°</span></label>}</> : <><label>زاویهٔ دوران<input aria-label="زاویه دوران" type="range" min="0" max="180" step="15" value={rotation} onChange={(e) => setRotation(Number(e.target.value))}/><span>{fa(rotation)}°</span></label><label>مرکز افقی<input aria-label="مرکز افقی" type="range" min="30" max="70" value={center.x} onChange={(e) => setCenter((current) => ({ ...current, x: Number(e.target.value) }))}/></label><label>مرکز عمودی<input aria-label="مرکز عمودی" type="range" min="30" max="70" value={center.y} onChange={(e) => setCenter((current) => ({ ...current, y: Number(e.target.value) }))}/></label></>}
+          {section !== "center" ? <><label>جهت آینه<select aria-label="جهت محور" value={axis} disabled={halfDrawing} onChange={(e) => { setAxis(e.target.value as AxisDirection); setFolded(false); }}><option value="vertical">عمودی</option><option value="horizontal">افقی</option><option value="diagonal" disabled={section === "fold"}>مورب</option></select></label><label>جابه‌جایی محور<input aria-label="موقعیت محور" type="range" min="0" max="100" value={axisPosition} disabled={halfDrawing} onChange={(e) => { setAxisPosition(Number(e.target.value)); setFolded(false); }}/></label>{axis === "diagonal" && <label>زاویهٔ محور مورب<input aria-label="زاویه محور" type="range" min="0" max="180" step="1" value={Math.round(reflectionAngle)} onChange={(e) => setReflectionAngle(Number(e.target.value))}/><span>{fa(Math.round(reflectionAngle))}°</span></label>}</> : <><label>زاویهٔ دوران<input aria-label="زاویه دوران" type="range" min="0" max="180" step="15" value={rotation} onChange={(e) => setRotation(Number(e.target.value))}/><span>{fa(rotation)}°</span></label><label>مرکز افقی<input aria-label="مرکز افقی" type="range" min="30" max="70" value={center.x} onChange={(e) => setCenter((current) => ({ ...current, x: Number(e.target.value) }))}/></label><label>مرکز عمودی<input aria-label="مرکز عمودی" type="range" min="30" max="70" value={center.y} onChange={(e) => setCenter((current) => ({ ...current, y: Number(e.target.value) }))}/></label></>}
           {grade >= 3 && section !== "center" && section !== "rotation" && <label>چرخش شکل<input aria-label="چرخش شکل" type="range" min="0" max="360" step="15" value={rotation} onChange={(e) => setRotation(Number(e.target.value))}/><span>{fa(rotation)}°</span></label>}
           {section === "axes" && <button type="button" className="symmetry-reveal-axes" aria-pressed={showKnownAxes} onClick={() => setShowKnownAxes((value) => !value)}>{showKnownAxes ? "پنهان‌کردن محورهای رسم‌شده" : "رسم / نمایش همهٔ محورهای شکل"}</button>}
           {section !== "coordinates" && section !== "center" && <div className="symmetry-multiaxis-controls" role="group" aria-label="ثبت چند محور تقارن"><span>محورهای ثبت‌شده: <output aria-live="polite">{fa(savedAxes.length)}</output> از ۱۲</span><button type="button" onClick={saveCurrentAxis} disabled={savedAxes.length >= 12}>ثبت محور فعلی</button><button type="button" onClick={removeLastSavedAxis} disabled={!savedAxes.length}>حذف آخرین</button><button type="button" onClick={() => { setSavedAxes([]); setFeedback("همهٔ محورهای ثبت‌شده پاک شدند."); }} disabled={!savedAxes.length}>پاک‌کردن همه</button></div>}

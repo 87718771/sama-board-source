@@ -78,7 +78,7 @@ with sync_playwright() as p:
     assert gallery.locator("a[target='_blank']").count() == 6, "each reference image should open at full size"
     board.scroll_into_view_if_needed()
     demo = board.locator(".symmetry-rotation-demo")
-    assert rotation_panel.locator(".symmetry-rotation-milestones button").count() == 5
+    assert rotation_panel.locator(".symmetry-rotation-milestones button").count() == 7
     assert demo.get_attribute("data-rotation-angle") == "0"
     assert board.locator("[data-rotation-origin]").count() == 1
     assert board.locator("[data-rotation-center]").count() == 1
@@ -86,6 +86,15 @@ with sync_playwright() as p:
     assert point_trace.count() == 1 and point_trace.get_attribute("data-rotation-radius")
     assert board.locator(".symmetry-point-a-orbit").count() == 1 and board.locator(".symmetry-point-a-radius").count() == 1
     assert not page.get_by_label("جهت محور").is_visible(), "the rotation lesson should not show reflection-axis controls"
+    assert page.get_by_label("سرعت پخش دوران").input_value() == "normal"
+    page.get_by_label("سرعت پخش دوران").select_option("fast")
+    assert page.get_by_label("سرعت پخش دوران").input_value() == "fast"
+    page.get_by_role("checkbox", name="چرخش مستقل شکل و قرینه").check()
+    assert board.locator("[data-independent-mirror]").get_attribute("data-mirror-rotation") == "0"
+    page.get_by_label("زاویه دوران قرینه").fill("120")
+    assert board.locator("[data-independent-mirror]").get_attribute("data-mirror-rotation") == "120"
+    page.get_by_role("checkbox", name="چرخش مستقل شکل و قرینه").uncheck()
+    page.get_by_label("سرعت پخش دوران").select_option("normal")
 
     # Optional snapping catches principal angles while unchecked dragging remains fully free.
     page.get_by_label("انتخاب شکل").select_option("6")
@@ -117,7 +126,7 @@ with sync_playwright() as p:
     assert float(demo.get_attribute("data-rotation-angle")) == 90, "re-enabling snapping should catch a nearby principal angle"
     rotation_panel.get_by_role("button", name="چرخش ۰ درجه").click()
 
-    for degrees, label in [(0, "۰"), (90, "۹۰"), (180, "۱۸۰"), (270, "۲۷۰"), (360, "۳۶۰")]:
+    for degrees, label in [(0, "۰"), (45, "۴۵"), (90, "۹۰"), (120, "۱۲۰"), (180, "۱۸۰"), (270, "۲۷۰"), (360, "۳۶۰")]:
         rotation_panel.get_by_role("button", name=f"چرخش {label} درجه").click()
         assert demo.get_attribute("data-rotation-angle") == str(degrees)
         assert rotation_panel.get_by_role("button", name=f"چرخش {label} درجه").get_attribute("aria-pressed") == "true"
@@ -127,7 +136,7 @@ with sync_playwright() as p:
         assert abs(actual_radius - expected_radius) < .02, f"distance from A to the rotation center changed at {degrees}°"
         board_box, shape_box = board.bounding_box(), board.locator(".symmetry-rotation-active").bounding_box()
         assert board_box and shape_box and shape_box["x"] >= board_box["x"] - 1 and shape_box["y"] >= board_box["y"] - 1 and shape_box["x"] + shape_box["width"] <= board_box["x"] + board_box["width"] + 1 and shape_box["y"] + shape_box["height"] <= board_box["y"] + board_box["height"] + 1, f"rotated shape escaped the board at {degrees}°: {shape_box}, {board_box}"
-    assert board.locator("[data-rotation-trail]").count() == 3, "a full turn should leave the 90°, 180° and 270° positions visible"
+    assert board.locator("[data-rotation-trail]").count() == 5, "a full turn should leave every intermediate milestone visible"
 
     page.get_by_role("button", name=re.compile("پادساعت‌گرد")).click()
     rotation_panel.get_by_role("button", name="چرخش ۹۰ درجه").click()
@@ -178,6 +187,12 @@ with sync_playwright() as p:
     # Grade-specific bank has ten questions, instant explanation, scoring and restart.
     page.locator(".symmetry-gradebar button").nth(2).click()
     page.locator(".symmetry-tabs button").nth(2).click()
+    page.get_by_label("انتخاب شکل").select_option("21")
+    page.get_by_label("تعداد ضلع‌های چندضلعی").evaluate("el => { const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; s.call(el,'6'); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }")
+    for _ in range(6): page.get_by_role("button", name="افزایش تعداد محور", exact=True).click()
+    page.get_by_role("button", name="بررسی شمارش", exact=True).click()
+    assert "۶ محور تقارن" in page.locator(".symmetry-feedback").inner_text()
+    page.get_by_label("انتخاب شکل").select_option("5")
     for _ in range(4): page.get_by_role("button", name="افزایش تعداد محور", exact=True).click()
     page.get_by_role("button", name="بررسی شمارش", exact=True).click()
     assert "۴ محور تقارن" in page.locator(".symmetry-feedback").inner_text()

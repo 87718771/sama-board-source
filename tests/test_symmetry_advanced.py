@@ -9,6 +9,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1440, "height": 1000})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script("localStorage.removeItem('sama-symmetry-coordinates-v1')")
     page.goto(URL, wait_until="networkidle")
     page.wait_for_selector(".symmetry-workbench")
     assert page.locator(".symmetry-gradebar button").count() == 6
@@ -42,10 +43,31 @@ with sync_playwright() as p:
     readout = page.locator(".symmetry-coordinate-readout")
     assert "A = (۲، ۳)" in readout.inner_text(), readout.inner_text()
     assert "A′ = (۲، ۷)" in readout.inner_text(), readout.inner_text()
+    # Vertices at the positive-quadrant boundary must stay visible after entering four-quadrant mode.
+    page.get_by_label("مختصات x").fill("9")
+    page.get_by_label("مختصات y").fill("10")
+    page.get_by_role("button", name="افزودن رأس").click()
     page.get_by_role("button", name="چهار ربع").click()
+    assert "B = (۹، ۱۰)" in readout.inner_text(), readout.inner_text()
+    board_box = page.locator(".symmetry-coordinate-board").bounding_box()
+    boundary_point = page.locator(".symmetry-coordinate-board [aria-label^='نقطه B'] circle").bounding_box()
+    assert board_box and boundary_point
+    assert board_box["x"] <= boundary_point["x"] and boundary_point["x"] + boundary_point["width"] <= board_box["x"] + board_box["width"], (board_box, boundary_point)
+    assert board_box["y"] <= boundary_point["y"] and boundary_point["y"] + boundary_point["height"] <= board_box["y"] + board_box["height"], (board_box, boundary_point)
     page.get_by_role("button", name="محور x", exact=True).click()
     assert "A′ = (۲، -۳)" in readout.inner_text(), readout.inner_text()
     assert page.locator(".symmetry-coordinate-board circle").count() >= 3
+    page.get_by_role("button", name="ربع اول").click()
+    assert page.get_by_role("button", name="ربع اول").get_attribute("aria-pressed") == "true"
+    assert "B = (۹، ۱۰)" in readout.inner_text(), readout.inner_text()
+    page.get_by_role("button", name="چهار ربع").click()
+    page.get_by_label("مختصات x").fill("-5")
+    page.get_by_label("مختصات y").fill("4")
+    page.get_by_role("button", name="افزودن رأس").click()
+    page.get_by_role("button", name="ربع اول").click()
+    assert page.get_by_role("button", name="چهار ربع").get_attribute("aria-pressed") == "true"
+    assert "چهارربع حفظ شد" in page.get_by_role("status").inner_text()
+    assert "C = (-۵، ۴)" in readout.inner_text(), readout.inner_text()
 
     # Coordinate mode must remain usable on narrow screens and not create horizontal overflow.
     mobile = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)

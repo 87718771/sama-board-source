@@ -16,16 +16,19 @@ export function SymmetryCoordinateBoard() {
   const [xInput, setXInput] = useState("2");
   const [yInput, setYInput] = useState("3");
   const [showMirror, setShowMirror] = useState(true);
-  const extent = mode === "first" ? 10 : 5;
-  const min = mode === "first" ? 0 : -5;
-  const max = extent;
-  const ticks = useMemo(() => Array.from({ length: mode === "first" ? 11 : 11 }, (_, i) => min + i), [min, mode]);
+  const [modeMessage, setModeMessage] = useState("");
+  const extent = mode === "first" ? 10 : points.reduce((current, point) => Math.max(current, Math.min(10, Math.abs(point.x)) + 1, Math.min(10, Math.abs(point.y)) + 1), 5);
+  const min = mode === "first" ? 0 : -extent;
+  const max = mode === "first" ? 10 : extent;
+  const inputMin = mode === "first" ? 0 : -10;
+  const inputMax = 10;
+  const ticks = useMemo(() => Array.from({ length: max - min + 1 }, (_, i) => min + i), [min, max]);
   const axisValue = mode === "first" ? 5 : 0;
   const toSvgX = (x: number) => ((x - min) / (max - min)) * 100;
   const toSvgY = (y: number) => 100 - ((y - min) / (max - min)) * 100;
   const fromSvg = (x: number, y: number) => ({
-    x: clamp(Math.round(min + (x / 100) * (max - min)), min, max),
-    y: clamp(Math.round(min + ((100 - y) / 100) * (max - min)), min, max),
+    x: clamp(Math.round(min + (x / 100) * (max - min)), mode === "first" ? 0 : -10, 10),
+    y: clamp(Math.round(min + ((100 - y) / 100) * (max - min)), mode === "first" ? 0 : -10, 10),
   });
   const reflected = (point: CoordinatePoint): CoordinatePoint => mirrorAxis === "x"
     ? { x: point.x, y: 2 * axisValue - point.y }
@@ -40,7 +43,7 @@ export function SymmetryCoordinateBoard() {
       const stored = JSON.parse(raw) as { mode?: QuadrantMode; mirrorAxis?: MirrorAxis; points?: CoordinatePoint[]; showMirror?: boolean };
       if (stored.mode === "first" || stored.mode === "four") setMode(stored.mode);
       if (stored.mirrorAxis === "x" || stored.mirrorAxis === "y") setMirrorAxis(stored.mirrorAxis);
-      if (Array.isArray(stored.points) && stored.points.length <= 26 && stored.points.every((p) => Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= -5 && p.x <= 10 && p.y >= -5 && p.y <= 10)) setPoints(stored.points);
+      if (Array.isArray(stored.points) && stored.points.length <= 26 && stored.points.every((p) => Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= -10 && p.x <= 10 && p.y >= -10 && p.y <= 10)) setPoints(stored.points);
       if (typeof stored.showMirror === "boolean") setShowMirror(stored.showMirror);
     } catch { /* This activity still works if local storage is unavailable. */ }
   }, []);
@@ -55,7 +58,7 @@ export function SymmetryCoordinateBoard() {
   };
   const addFromInputs = () => {
     const x = Number(xInput), y = Number(yInput);
-    if (!Number.isInteger(x) || !Number.isInteger(y) || x < min || x > max || y < min || y > max) return;
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < (mode === "first" ? 0 : -10) || x > 10 || y < (mode === "first" ? 0 : -10) || y > 10) return;
     addPoint({ x, y });
   };
   const onBoardClick = (event: React.MouseEvent<SVGSVGElement>) => {
@@ -64,8 +67,12 @@ export function SymmetryCoordinateBoard() {
     addPoint(fromSvg((event.clientX - box.left) / box.width * 100, (event.clientY - box.top) / box.height * 100));
   };
   const resetForMode = (next: QuadrantMode) => {
+    if (next === "first" && points.some((point) => point.x < 0 || point.y < 0)) {
+      setModeMessage("برای حفظ همهٔ رأس‌ها، ابتدا رأس‌های دارای مختصات منفی را حذف کنید؛ حالت چهارربع حفظ شد.");
+      return;
+    }
     setMode(next);
-    setPoints((current) => current.filter((p) => p.x >= (next === "first" ? 0 : -5) && p.y >= (next === "first" ? 0 : -5) && p.x <= 10 && p.y <= 10));
+    setModeMessage("");
   };
   const originalAxis = mirrorAxis === "x" ? { x1: 0, y1: toSvgY(axisValue), x2: 100, y2: toSvgY(axisValue) } : { x1: toSvgX(axisValue), y1: 0, x2: toSvgX(axisValue), y2: 100 };
   const reflectedAxisLabel = mode === "first" ? (mirrorAxis === "x" ? "y = ۵" : "x = ۵") : (mirrorAxis === "x" ? "محور x (y = ۰)" : "محور y (x = ۰)");
@@ -76,6 +83,7 @@ export function SymmetryCoordinateBoard() {
       <button type="button" className={mode === "first" ? "is-active" : ""} aria-pressed={mode === "first"} onClick={() => resetForMode("first")}>ربع اول</button>
       <button type="button" className={mode === "four" ? "is-active" : ""} aria-pressed={mode === "four"} onClick={() => resetForMode("four")}>چهار ربع</button>
     </div></div>
+    {modeMessage && <p className="symmetry-coordinate-tip" role="status">{modeMessage}</p>}
     <div className="symmetry-coordinate-layout">
       <div className="symmetry-coordinate-board-wrap">
         <svg className="symmetry-coordinate-board" viewBox="0 0 100 100" role="application" aria-label="شبکهٔ مختصات؛ برای افزودن رأس کلیک کن" onClick={onBoardClick}>
@@ -93,7 +101,7 @@ export function SymmetryCoordinateBoard() {
       </div>
       <div className="symmetry-coordinate-controls">
         <div className="symmetry-coordinate-axis-choice"><strong>محور بازتاب</strong><div role="group" aria-label="انتخاب محور مختصات"><button type="button" className={mirrorAxis === "x" ? "is-active" : ""} aria-pressed={mirrorAxis === "x"} onClick={() => setMirrorAxis("x")}>{mode === "first" ? "افقی · y=۵" : "محور x"}</button><button type="button" className={mirrorAxis === "y" ? "is-active" : ""} aria-pressed={mirrorAxis === "y"} onClick={() => setMirrorAxis("y")}>{mode === "first" ? "عمودی · x=۵" : "محور y"}</button></div></div>
-        <div className="symmetry-coordinate-inputs"><label>x<input aria-label="مختصات x" type="number" min={min} max={max} step="1" value={xInput} onChange={(e) => setXInput(e.target.value)}/></label><label>y<input aria-label="مختصات y" type="number" min={min} max={max} step="1" value={yInput} onChange={(e) => setYInput(e.target.value)}/></label><button type="button" onClick={addFromInputs} disabled={points.length >= 26}>افزودن رأس</button></div>
+        <div className="symmetry-coordinate-inputs"><label>x<input aria-label="مختصات x" type="number" min={inputMin} max={inputMax} step="1" value={xInput} onChange={(e) => setXInput(e.target.value)}/></label><label>y<input aria-label="مختصات y" type="number" min={inputMin} max={inputMax} step="1" value={yInput} onChange={(e) => setYInput(e.target.value)}/></label><button type="button" onClick={addFromInputs} disabled={points.length >= 26}>افزودن رأس</button></div>
         <div className="symmetry-coordinate-actions"><button type="button" aria-pressed={showMirror} onClick={() => setShowMirror((v) => !v)}>{showMirror ? "پنهان‌کردن قرینه" : "نمایش قرینه"}</button><button type="button" onClick={() => setPoints((current) => current.slice(0, -1))} disabled={!points.length}>حذف رأس آخر</button><button type="button" onClick={() => setPoints([])} disabled={!points.length}>پاک‌کردن شکل</button></div>
         <div className="symmetry-coordinate-readout" aria-live="polite"><strong>مختصات رأس‌ها</strong>{points.length ? points.map((p, i) => <div key={`readout-${i}`}><span>{labels[i]} = {coordsLabel(p)}</span>{showMirror && <span className="is-mirror">{labels[i]}′ = {coordsLabel(reflected(p))}</span>}</div>) : <p>هنوز رأسی ثبت نشده؛ روی شبکه کلیک کن یا مختصات را وارد کن.</p>}</div>
         <p className="symmetry-coordinate-tip">هر قرینه با حفظ فاصله از محور ساخته می‌شود. در حالت ربع اول، محور تمرین از وسط شبکه می‌گذرد؛ در حالت چهارربع، محورهای مختصات از مبدأ عبور می‌کنند.</p>
