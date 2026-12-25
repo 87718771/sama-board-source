@@ -349,10 +349,11 @@ export function WhiteboardPage() {
     const fractionMate = kind === "fraction" ? instruments.find((item) => item.kind === "fractionCalculator") : kind === "fractionCalculator" ? instruments.find((item) => item.kind === "fraction") : undefined;
     const sideBySide = (box?.width ?? window.innerWidth) >= 1180;
     const tabletCanvas = (box?.width ?? window.innerWidth) >= 560 && !sideBySide;
-    const compactCalculatorY = tabletCanvas ? 88 : 82;
-    const pairedPosition = fractionMate ? { x: sideBySide ? kind === "fraction" ? 26 : 78 : 50, y: sideBySide ? 50 : kind === "fraction" ? 22 : compactCalculatorY } : undefined;
+    const compactCalculatorY = tabletCanvas ? 88 : 0;
+    const compactCalculatorX = tabletCanvas ? 50 : 72;
+    const pairedPosition = fractionMate ? { x: sideBySide ? kind === "fraction" ? 26 : 78 : kind === "fraction" ? 50 : compactCalculatorX, y: sideBySide ? 50 : kind === "fraction" ? 22 : compactCalculatorY } : undefined;
     if (fractionMate) {
-      const matePosition = { x: sideBySide ? fractionMate.kind === "fraction" ? 26 : 78 : 50, y: sideBySide ? 50 : fractionMate.kind === "fraction" ? 22 : compactCalculatorY };
+      const matePosition = { x: sideBySide ? fractionMate.kind === "fraction" ? 26 : 78 : fractionMate.kind === "fraction" ? 50 : compactCalculatorX, y: sideBySide ? 50 : fractionMate.kind === "fraction" ? 22 : compactCalculatorY };
       setInstruments((items) => items.map((item) => item.id === fractionMate.id ? { ...item, ...matePosition } : item));
     }
     const makeInstrument = (suffix: string, index = offset, cuisenaireBlocks?: number[]): BoardInstrumentState => ({
@@ -360,7 +361,7 @@ export function WhiteboardPage() {
       kind,
       x: kind === "cuisenaire" ? [16, 84, 16, 84][index] : pairedPosition?.x ?? Math.max(edge, Math.min(100 - edge, 22 + index * 18)),
       y: kind === "cuisenaire" ? [16, 16, 84, 84][index] : pairedPosition?.y ?? 50,
-      scale: kind === "cuisenaire" ? Math.min(initialScale, .58) : kind === "fraction" && sideBySide ? Math.min(initialScale, .74) : kind === "fraction" && tabletCanvas ? Math.min(initialScale, .8) : initialScale,
+      scale: kind === "cuisenaire" ? Math.min(initialScale, .58) : kind === "fraction" && sideBySide ? Math.min(initialScale, .88) : kind === "fraction" && tabletCanvas ? Math.min(initialScale, .8) : initialScale,
       rotation: 0,
       compassAngle: 60,
       measurementAngle: 60,

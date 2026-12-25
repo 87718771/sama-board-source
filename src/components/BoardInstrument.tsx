@@ -134,18 +134,19 @@ export function BoardInstrument({ instrument, selected, onSelect, onChange, onRe
     if (!root || !host || !box || !host.width || !host.height || !box.width || !box.height) {
       return { x: safeX, y: safeY, scale: clampScale(requestedScale) };
     }
+    const boardMargin = kind === "fraction" || kind === "fractionCalculator" ? 0 : BOARD_MARGIN;
     const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
     const boxes = [box, ...Array.from(root.querySelectorAll<HTMLElement>(".board-instrument__rotating-visual, .board-instrument__move-handle, .board-instrument__resize, .board-instrument__rotate-handle, .board-instrument__remove-handle"), (element) => element.getBoundingClientRect())];
     const left = (cx - Math.min(...boxes.map((rect) => rect.left))) / displayScale;
     const right = (Math.max(...boxes.map((rect) => rect.right)) - cx) / displayScale;
     const top = (cy - Math.min(...boxes.map((rect) => rect.top))) / displayScale;
     const bottom = (Math.max(...boxes.map((rect) => rect.bottom)) - cy) / displayScale;
-    const fitScale = Math.min((host.width - BOARD_MARGIN * 2) / (left + right), (host.height - BOARD_MARGIN * 2) / (top + bottom));
+    const fitScale = Math.min((host.width - boardMargin * 2) / (left + right), (host.height - boardMargin * 2) / (top + bottom));
     const nextScale = clampScale(Math.min(clampScale(requestedScale), fitScale));
-    const minX = (left * nextScale + BOARD_MARGIN) / host.width * 100;
-    const maxX = 100 - (right * nextScale + BOARD_MARGIN) / host.width * 100;
-    const minY = (top * nextScale + BOARD_MARGIN) / host.height * 100;
-    const maxY = 100 - (bottom * nextScale + BOARD_MARGIN) / host.height * 100;
+    const minX = (left * nextScale + boardMargin) / host.width * 100;
+    const maxX = 100 - (right * nextScale + boardMargin) / host.width * 100;
+    const minY = (top * nextScale + boardMargin) / host.height * 100;
+    const maxY = 100 - (bottom * nextScale + boardMargin) / host.height * 100;
     return {
       x: minX <= maxX ? Math.max(minX, Math.min(maxX, safeX)) : 50,
       y: minY <= maxY ? Math.max(minY, Math.min(maxY, safeY)) : 50,

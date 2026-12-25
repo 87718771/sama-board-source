@@ -147,13 +147,18 @@
 .board-instrument--fraction>.board-instrument__head{display:none;}
 .board-instrument--fraction .board-instrument__rotating-visual{width:min(760px,calc(100vw - 40px));max-width:100%;box-sizing:border-box;}
 .board-instrument--fraction .fraction-instrument{
-  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(158px,.45fr);
-  grid-template-areas:"heading switch" "diagram settings";
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"heading switch" "size size" "diagram diagram";
   align-items:center;gap:10px;width:100%;padding:12px;box-sizing:border-box;
 }
 .board-instrument--fraction .fraction-instrument__heading{grid-area:heading;}
+.fraction-instrument__settings-toggle{display:inline-flex;align-items:center;min-height:30px;margin-inline-start:auto;padding:4px 8px;border:1px solid #dcd8eb;border-radius:8px;background:#fff;color:#514687;font:inherit;font-size:.62rem;font-weight:800;cursor:pointer;}
+.board-instrument--fraction .fraction-instrument__size-control{grid-area:size;display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;color:#5d6680;font-size:.68rem;font-weight:800;}
+.fraction-instrument__size-control button{display:grid;place-items:center;width:30px;height:30px;border:1px solid #dcd8eb;border-radius:8px;background:#fff;color:#514687;font-size:1.05rem;font-weight:900;cursor:pointer;}
+.fraction-instrument__size-control button:disabled{opacity:.4;cursor:not-allowed;}
+.fraction-instrument__size-control output{min-width:74px;color:#514687;text-align:center;font-variant-numeric:tabular-nums;}
 .board-instrument--fraction .fraction-instrument__model-switch{grid-area:switch;justify-content:center;}
-.board-instrument--fraction .fraction-instrument__diagram{position:relative;grid-area:diagram;display:grid;justify-items:center;align-content:center;gap:8px;width:100%;min-width:0;padding:9px 7px;border:1px solid #ece9f7;border-radius:12px;background:linear-gradient(145deg,#fcfbff,#f8fbff);box-sizing:border-box;}
+.board-instrument--fraction .fraction-instrument__diagram{position:relative;grid-area:diagram;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;justify-items:center;align-content:center;gap:8px;width:100%;min-width:0;padding:9px 7px;border:1px solid #ece9f7;border-radius:12px;background:linear-gradient(145deg,#fcfbff,#f8fbff);box-sizing:border-box;}
 .board-instrument--fraction .fraction-instrument__circle,
 .board-instrument--fraction .fraction-instrument__rectangle{justify-self:center;width:min(560px,100%);max-width:100%;}
 .board-instrument--fraction .fraction-instrument__rectangle{height:130px;}
@@ -161,9 +166,11 @@
 .board-instrument--fraction .fraction-instrument__diagram .fraction-instrument__value{display:none;}
 .board-instrument--fraction .fraction-instrument__diagram .board-instrument__resize{right:2px;bottom:2px;}
 .board-instrument--fraction .fraction-instrument__settings{
-  grid-area:settings;grid-template-columns:minmax(0,1fr);align-content:center;gap:7px;
+  display:none;grid-area:settings;grid-template-columns:minmax(0,1fr);align-content:center;gap:7px;
   width:100%;box-sizing:border-box;padding:10px;border:1px solid #ece9f7;border-radius:11px;background:#fff;
 }
+.board-instrument--fraction .fraction-instrument.is-settings-open{grid-template-columns:minmax(0,1.55fr) minmax(158px,.45fr);grid-template-areas:"heading switch" "size size" "diagram settings";}
+.board-instrument--fraction .fraction-instrument.is-settings-open .fraction-instrument__settings{display:grid;}
 .board-instrument--fraction .fraction-instrument__setting{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 8px;min-width:0;padding:8px 10px;border:1px solid #edf0f5;border-radius:9px;background:#f8fafc;color:#5f6b7d;font-size:.72rem;font-weight:800;}
 .board-instrument--fraction .fraction-instrument__setting output{color:#514687;font-size:.78rem;font-weight:900;}
 .board-instrument--fraction .fraction-instrument__setting input[type=range]{grid-column:1/-1;width:100%;min-width:0;accent-color:#6b58c9;}
@@ -189,15 +196,20 @@
 .fraction-operation__answer.is-invalid{background:#fff0ed;color:#9b4a3e;}
 @media(max-width:560px){
   .board-instrument--fraction .board-instrument__rotating-visual{width:min(400px,calc(100vw - 32px));}
-  .board-instrument--fraction .fraction-instrument{grid-template-columns:minmax(0,2.4fr) minmax(86px,.7fr);grid-template-areas:"heading heading" "switch switch" "diagram settings";gap:7px;padding:8px;}
-  .board-instrument--fraction .fraction-instrument__circle{width:min(340px,100%);}
+  .board-instrument--fraction .fraction-instrument{position:relative;grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "switch" "size" "diagram";gap:5px;padding:7px;}
+  .board-instrument--fraction .fraction-instrument__heading{display:flex;align-items:center;gap:6px;}
+  .fraction-instrument__settings-toggle{min-height:28px;padding:3px 7px;font-size:.58rem;}
+  .board-instrument--fraction .fraction-instrument__circle{width:min(560px,100%);}
   .board-instrument--fraction .fraction-instrument__rectangle{width:100%;height:104px;}
-  .board-instrument--fraction .fraction-instrument__diagram{padding:9px 7px;}
-  .board-instrument--fraction .fraction-instrument__settings{gap:5px;padding:6px;}
+  .board-instrument--fraction .fraction-instrument__diagram{padding:4px;gap:3px;}
+  .board-instrument--fraction .fraction-instrument.is-settings-open{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "switch" "size" "diagram";}
+  .board-instrument--fraction .fraction-instrument__settings{position:absolute;top:75px;inset-inline:8px;z-index:12;grid-template-columns:1fr 1fr;gap:5px;padding:7px;box-shadow:0 8px 24px #28354b38;}
   .board-instrument--fraction .fraction-instrument__setting{padding:6px;font-size:.62rem;}
   .board-instrument--fraction .fraction-instrument__orientation{flex-wrap:wrap;gap:3px;font-size:.58rem;}
   .board-instrument--fraction .fraction-instrument__orientation span{width:100%;text-align:center;}
-  .board-instrument--fractionCalculator .board-instrument__rotating-visual{width:min(420px,calc(100vw - 32px));}
+  .board-instrument--fractionCalculator .board-instrument__rotating-visual{width:min(180px,calc(100vw - 32px));}
+  .board-instrument--fractionCalculator{z-index:10;}
+  .whiteboard-canvas-wrap:has(.board-instrument--fractionCalculator) .whiteboard-canvas__hint{display:none;}
   .fraction-operation{padding:9px;}
   .fraction-operation__header{gap:5px;}
   .fraction-operation__title{font-size:.7rem;}
@@ -205,8 +217,12 @@
   .fraction-operation__body{grid-template-columns:minmax(0,1fr);gap:7px;}
   .fraction-operation__operand label{font-size:.66rem;}
   .fraction-operation__sign{justify-self:center;min-width:88px;}
+  .board-instrument--fractionCalculator .fraction-operation.is-collapsed{gap:0;padding:2px;border:0;background:transparent;}
+  .fraction-operation.is-collapsed .fraction-operation__title{display:none;}
+  .fraction-operation.is-collapsed .fraction-operation__header{justify-content:center;}
+  .fraction-operation.is-compact-expanded .fraction-operation__body{right:auto;left:50%;width:min(340px,calc(100vw - 24px));transform:translateX(-50%);}
 }
-@media(max-width:370px){.board-instrument--fraction .fraction-instrument{grid-template-columns:minmax(0,1.6fr) minmax(90px,.8fr);}}
+@media(max-width:370px){.board-instrument--fraction .fraction-instrument__heading{gap:4px}.fraction-instrument__size-control{gap:4px;font-size:.6rem}.fraction-instrument__size-control button{width:27px;height:27px}}
 @media(max-width:1179px){
   .fraction-operation.is-compact-expanded{z-index:12;}
   .fraction-operation.is-compact-expanded .fraction-operation__body{position:absolute;right:0;bottom:calc(100% + 7px);left:0;z-index:13;width:100%;max-height:min(52vh,420px);overflow:auto;padding:10px;border:1px solid #d9d5e8;border-radius:12px;background:#fff;box-shadow:0 10px 28px #24324a30;box-sizing:border-box;}

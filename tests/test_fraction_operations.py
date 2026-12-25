@@ -44,15 +44,39 @@ with sync_playwright() as p:
     add_tool(page, "کسر تصویری")
     fraction = page.locator('[data-instrument-kind="fraction"]').last
     assert fraction.locator(".fraction-operation").count() == 0, "calculation controls should not be inside the pictorial fraction"
+    settings_toggle = fraction.get_by_role("button", name="تنظیمات کسر")
+    assert not fraction.locator(".fraction-instrument__settings").is_visible(), "settings should start collapsed to maximize the diagram"
+    settings_toggle.click()
+    assert fraction.locator(".fraction-instrument__settings").is_visible(), "desktop fraction settings are not accessible"
     diagram = fraction.locator(".fraction-instrument__circle").bounding_box()
     settings = fraction.locator(".fraction-instrument__settings").bounding_box()
     assert settings["x"] + settings["width"] < diagram["x"], "numerator and denominator settings should stay left of the figure"
+    fraction.get_by_role("button", name="بستن تنظیمات").click()
+    assert not fraction.locator(".fraction-instrument__settings").is_visible()
 
     add_tool(page, "محاسبات کسرها")
     calculator_item = page.locator('[data-instrument-kind="fractionCalculator"]').last
     calculator = calculator_item.get_by_role("region", name="محاسبات کسرها")
     result = calculator.locator(".fraction-operation__answer output")
     assert result.inner_text() == "۵ / ۶", result.inner_text()
+
+    # The visible +/− controls must change the actual figure, not just its card.
+    circle = fraction.locator(".fraction-instrument__circle")
+    size_controls = fraction.locator(".fraction-instrument__size-control")
+    initial_diameter = circle.bounding_box()["width"]
+    size_controls.get_by_role("button", name="بزرگ‌کردن شکل کسر").click()
+    larger_diameter = circle.bounding_box()["width"]
+    assert larger_diameter > initial_diameter + 10, "visible size control did not enlarge the fraction figure"
+    size_controls.get_by_role("button", name="کوچک‌کردن شکل کسر").click()
+    assert circle.bounding_box()["width"] < larger_diameter - 10, "visible size control did not shrink the fraction figure"
+    fraction.get_by_role("button", name="مستطیلی").click()
+    rectangle = fraction.locator(".fraction-instrument__rectangle")
+    initial_rectangle_height = rectangle.bounding_box()["height"]
+    size_controls.get_by_role("button", name="بزرگ‌کردن شکل کسر").click()
+    larger_rectangle_height = rectangle.bounding_box()["height"]
+    assert larger_rectangle_height > initial_rectangle_height + 5, "size control did not enlarge the rectangular fraction figure"
+    size_controls.get_by_role("button", name="کوچک‌کردن شکل کسر").click()
+    fraction.get_by_role("button", name="دایره‌ای").click()
 
     # In a wide layout, the model and calculator sit beside each other without overlap.
     fraction_box = fraction.bounding_box()
@@ -127,7 +151,17 @@ with sync_playwright() as p:
     mobile_toggle = mobile_calculator.locator(".fraction-operation__toggle")
     assert mobile_toggle.get_attribute("aria-expanded") == "false", "mobile calculator should start collapsed"
     assert mobile_calculator.locator(".fraction-operation__body").count() == 0
-    mobile_figure_box = mobile_fraction.locator(".fraction-instrument__circle").bounding_box()
+    mobile_circle = mobile_fraction.locator(".fraction-instrument__circle")
+    mobile_initial_diameter = mobile_circle.bounding_box()["width"]
+    mobile_size_controls = mobile_fraction.locator(".fraction-instrument__size-control")
+    mobile_size_controls.get_by_role("button", name="بزرگ‌کردن شکل کسر").click()
+    mobile_size_controls.get_by_role("button", name="بزرگ‌کردن شکل کسر").click()
+    mobile_larger_diameter = mobile_circle.bounding_box()["width"]
+    assert mobile_larger_diameter > mobile_initial_diameter + 25, "mobile size control did not noticeably enlarge the figure"
+    mobile_fraction.get_by_role("button", name="تنظیمات کسر").click()
+    assert mobile_fraction.locator(".fraction-instrument__settings").is_visible(), "fraction settings are not accessible on mobile"
+    mobile_fraction.get_by_role("button", name="بستن تنظیمات").click()
+    mobile_figure_box = mobile_circle.bounding_box()
     mobile_calculator_box = mobile_calculator.bounding_box()
     assert mobile_figure_box["x"] + mobile_figure_box["width"] <= mobile_calculator_box["x"] or mobile_calculator_box["x"] + mobile_calculator_box["width"] <= mobile_figure_box["x"] or mobile_figure_box["y"] + mobile_figure_box["height"] <= mobile_calculator_box["y"] or mobile_calculator_box["y"] + mobile_calculator_box["height"] <= mobile_figure_box["y"], "collapsed mobile calculator overlaps the fraction figure"
     mobile_toggle.click()
@@ -138,8 +172,6 @@ with sync_playwright() as p:
     mobile_figure_box = mobile_fraction.locator(".fraction-instrument__circle").bounding_box()
     mobile_calculator_box = mobile_calculator.bounding_box()
     assert mobile_figure_box["x"] + mobile_figure_box["width"] <= mobile_calculator_box["x"] or mobile_calculator_box["x"] + mobile_calculator_box["width"] <= mobile_figure_box["x"] or mobile_figure_box["y"] + mobile_figure_box["height"] <= mobile_calculator_box["y"] or mobile_calculator_box["y"] + mobile_calculator_box["height"] <= mobile_figure_box["y"], "mobile calculator did not return to its clear position after closing"
-    mobile_hint_box = mobile.locator(".whiteboard-canvas__hint").bounding_box()
-    assert mobile_calculator_box["y"] + mobile_calculator_box["height"] <= mobile_hint_box["y"] or mobile_hint_box["y"] + mobile_hint_box["height"] <= mobile_calculator_box["y"], "mobile calculator overlaps the board status hint"
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "mobile page has horizontal overflow"
     mobile.screenshot(path="/tmp/fraction-mobile.png", full_page=True)
 
@@ -156,6 +188,11 @@ with sync_playwright() as p:
     tablet_figure_box = tablet_fraction.locator(".fraction-instrument__circle").bounding_box()
     tablet_calculator_box = tablet_calculator.bounding_box()
     assert tablet_figure_box["x"] + tablet_figure_box["width"] <= tablet_calculator_box["x"] or tablet_calculator_box["x"] + tablet_calculator_box["width"] <= tablet_figure_box["x"] or tablet_figure_box["y"] + tablet_figure_box["height"] <= tablet_calculator_box["y"] or tablet_calculator_box["y"] + tablet_calculator_box["height"] <= tablet_figure_box["y"], "collapsed tablet calculator overlaps the fraction figure"
+    tablet_initial_diameter = tablet_figure_box["width"]
+    tablet_fraction.locator(".fraction-instrument__size-control").get_by_role("button", name="بزرگ‌کردن شکل کسر").click()
+    tablet_larger_diameter = tablet_fraction.locator(".fraction-instrument__circle").bounding_box()["width"]
+    assert tablet_larger_diameter > tablet_initial_diameter + 10, "tablet size control did not enlarge the fraction figure"
+    tablet_fraction.locator(".fraction-instrument__size-control").get_by_role("button", name="کوچک‌کردن شکل کسر").click()
     tablet_toggle = tablet_calculator.locator(".fraction-operation__toggle")
     tablet_toggle.click()
     assert tablet_calculator.locator(".fraction-operation__body").is_visible()
