@@ -7,11 +7,12 @@ import { scaleForPhysicalCalibration } from "../lib/rulerMath";
 import { baseTenBlocksForLevel, splitBaseTenBlock } from "../lib/baseTen";
 import type { ClockTime } from "../lib/clockMath";
 import { FractionInstrument, type FractionModel, type FractionOrientation } from "./FractionInstrument";
+import { FractionOperationsInstrument } from "./FractionOperationsInstrument";
 import { BoardClock } from "./BoardClock";
 
 export { splitBaseTenBlock } from "../lib/baseTen";
 
-export type InstrumentKind = "ruler" | "rulerCm" | "rulerMm" | "protractor" | "triangle" | "triangle3060" | "compass" | "numberLine" | "pattern" | "shapes" | "cube" | "cuisenaire" | "placeValue" | "text" | "division" | "clock" | "fraction";
+export type InstrumentKind = "ruler" | "rulerCm" | "rulerMm" | "protractor" | "triangle" | "triangle3060" | "compass" | "numberLine" | "pattern" | "shapes" | "cube" | "cuisenaire" | "placeValue" | "text" | "division" | "clock" | "fraction" | "fractionCalculator";
 export type PlaceValueModel = "onesTens" | "hundreds" | "thousands" | "millions" | "billions";
 
 export type BoardInstrumentState = {
@@ -83,6 +84,7 @@ const labels: Record<InstrumentKind, string> = {
   division: "تقسیم چکشی",
   clock: "ساعت آموزشی",
   fraction: "کسر تصویری",
+  fractionCalculator: "محاسبات کسرها",
 };
 
 const fa = (value: number) => Math.round(value).toLocaleString("fa-IR", { useGrouping: false });
@@ -402,6 +404,7 @@ function InstrumentVisual({ kind, rulerOrientation = "horizontal", compassAngle,
   if (kind === "division") return <DivisionTool dividend={divisionDividend} divisor={divisionDivisor} notes={divisionNotes} onChange={onDivisionChange} />;
   if (kind === "clock") return <BoardClock time={clockTime} onChange={onClockChange ?? (() => {})} showHands={clockShowHands} showDigital={clockShowDigital} onToggle={(patch) => onClockToggle?.(patch)} minuteStep={clockMinuteStep} running={clockRunning} hourColor={clockHourColor} minuteColor={clockMinuteColor} />;
   if (kind === "fraction") return <FractionInstrument model={fractionModel} numerator={fractionNumerator} denominator={fractionDenominator} filled={fractionFilled} color={fractionColor} orientation={fractionOrientation} moveHandle={moveHandle} rotateHandle={rotateHandle} removeHandle={removeHandle} resizeHandle={resizeHandle} onChange={(patch) => onFractionChange?.(patch)} />;
+  if (kind === "fractionCalculator") return <FractionOperationsInstrument />;
   if (kind === "protractor" || kind === "compass" || kind === "triangle" || kind === "triangle3060") return <GeometryVisual kind={kind} compassAngle={compassAngle} angle={measurementAngle} />;
   if (kind === "rulerCm") return <RulerVisual kind="cm" orientation={rulerOrientation} />;
   if (kind === "rulerMm") return <RulerVisual kind="mm" orientation={rulerOrientation} />;

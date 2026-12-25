@@ -18,8 +18,11 @@ with sync_playwright() as p:
     circle = fraction.locator('.fraction-instrument__circle')
     circle_before = circle.bounding_box()
     assert circle_before['width'] >= 250, 'fraction diagram should be prominent before any manual resizing'
+    settings_before = fraction.locator('.fraction-instrument__settings').bounding_box()
+    assert settings_before['x'] + settings_before['width'] < circle_before['x'], 'fraction controls should stay to the left of the figure'
     fraction.hover()
     grip = fraction.locator('.board-instrument__resize').bounding_box()
+    assert grip['width'] <= 16 and grip['height'] <= 16, 'fraction resize grip should be visually compact'
     assert abs(grip['x'] + grip['width'] - (circle_before['x'] + circle_before['width'])) < 70, 'fraction grip should sit beside its visible diagram'
     x, y = grip['x'] + grip['width']/2, grip['y'] + grip['height']/2
     page.mouse.move(x, y); page.mouse.down(); page.mouse.move(x+45, y+45, steps=8); page.mouse.up()

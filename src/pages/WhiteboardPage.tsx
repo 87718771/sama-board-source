@@ -390,7 +390,7 @@ export function WhiteboardPage() {
     setSelectedInstrumentId(added[0].id);
     setInstrumentsOpen(false);
     setMode("pointer");
-    const names: Record<InstrumentKind, string> = { ruler: "خط‌کش", rulerCm: "خط‌کش سانتی‌متری", rulerMm: "خط‌کش میلی‌متری", protractor: "نقاله", triangle: "گونیا ۴۵–۴۵–۹۰", triangle3060: "گونیا ۳۰–۶۰–۹۰", compass: "پرگار", numberLine: "محور اعداد", pattern: "الگوی شکل‌ها", shapes: "مجموعه شکل‌ها", cube: "مکعب سه‌بعدی", cuisenaire: `کوییزنر ${cuisenaireValue ? cuisenaireValue.toLocaleString("fa-IR") : ""}`, placeValue: "جدول ارزش مکانی", text: "متن", division: "تقسیم چکشی", clock: "ساعت آموزشی", fraction: "کسر تصویری" };
+    const names: Record<InstrumentKind, string> = { ruler: "خط‌کش", rulerCm: "خط‌کش سانتی‌متری", rulerMm: "خط‌کش میلی‌متری", protractor: "نقاله", triangle: "گونیا ۴۵–۴۵–۹۰", triangle3060: "گونیا ۳۰–۶۰–۹۰", compass: "پرگار", numberLine: "محور اعداد", pattern: "الگوی شکل‌ها", shapes: "مجموعه شکل‌ها", cube: "مکعب سه‌بعدی", cuisenaire: `کوییزنر ${cuisenaireValue ? cuisenaireValue.toLocaleString("fa-IR") : ""}`, placeValue: "جدول ارزش مکانی", text: "متن", division: "تقسیم چکشی", clock: "ساعت آموزشی", fraction: "کسر تصویری", fractionCalculator: "محاسبات کسرها" };
     setStatus(`${names[kind]} روی تخته قرار گرفت؛ دستگیره‌های اندازه، چرخش و حذف فقط روی وسیلهٔ انتخاب‌شده دیده می‌شوند`);
   };
 
@@ -504,6 +504,7 @@ export function WhiteboardPage() {
               <button type="button" onClick={() => addInstrument("division")}><Calculator size={21} /><span>تقسیم چکشی</span></button>
               <button type="button" onClick={() => addInstrument("clock")}><Clock3 size={21} /><span>ساعت آموزشی تعاملی</span></button>
               <button type="button" onClick={() => addInstrument("fraction")}><Shapes size={21} /><span>کسر تصویری</span></button>
+              <button type="button" onClick={() => addInstrument("fractionCalculator")}><Calculator size={21} /><span>محاسبات کسرها</span></button>
             </div>
             {instruments.some((item) => item.kind === "rulerCm" || item.kind === "rulerMm") && <div className="ruler-manager" aria-label="مدیریت خط‌کش‌ها">
               <h3>نمایش خط‌کش‌ها</h3>

@@ -1,5 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { calculateFraction, parseFractionInteger, type FractionOperation } from "../lib/fractionMath";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 
 export type FractionModel = "circle" | "rectangle";
 export type FractionOrientation = "horizontal" | "vertical";
@@ -22,16 +21,6 @@ const fa = (value: number) => value.toLocaleString("fa-IR", { useGrouping: false
 
 export function FractionInstrument({ model, numerator, denominator, filled, color, orientation, moveHandle, rotateHandle, removeHandle, resizeHandle, onChange }: Props) {
   const filledSet = useMemo(() => new Set(filled), [filled]);
-  const [operation, setOperation] = useState<FractionOperation>("add");
-  const [left, setLeft] = useState({ numerator: "1", denominator: "2" });
-  const [right, setRight] = useState({ numerator: "1", denominator: "3" });
-  const leftNumerator = parseFractionInteger(left.numerator);
-  const leftDenominator = parseFractionInteger(left.denominator);
-  const rightNumerator = parseFractionInteger(right.numerator);
-  const rightDenominator = parseFractionInteger(right.denominator);
-  const operandsValid = leftNumerator !== null && leftDenominator !== null && leftDenominator > 0 && rightNumerator !== null && rightDenominator !== null && rightDenominator > 0;
-  const result = operandsValid ? calculateFraction(leftNumerator, leftDenominator, rightNumerator, rightDenominator, operation) : null;
-  const resultLabel = !operandsValid ? "صورت و مخرج معتبر وارد کنید" : result === null ? "تقسیم بر صفر تعریف نشده است" : "پاسخ ساده‌شده";
   const updateDenominator = (next: number) => {
     const safe = Math.max(1, Math.min(12, next));
     const nextFilled = filled.filter((index) => index < safe);
@@ -81,27 +70,5 @@ export function FractionInstrument({ model, numerator, denominator, filled, colo
       <label className="fraction-instrument__color"><span>رنگ قسمت‌ها</span><input aria-label="رنگ قسمت‌های رنگ‌شده" type="color" value={color} onChange={(event) => onChange({ color: event.target.value })} /></label>
       <button className="fraction-instrument__clear" type="button" onClick={() => onChange({ filled: [], numerator: 0 })}>پاک کردن رنگ‌ها</button>
     </div>
-    <details className="fraction-operation" data-instrument-no-drag data-export-ignore role="region" aria-label="ماشین حساب چهار عمل کسر">
-      <summary className="fraction-operation__summary"><span>تمرین محاسبهٔ کسرها</span><small>چهار عمل و پاسخ ساده‌شده</small></summary>
-      <div className="fraction-operation__body">
-        <div className="fraction-operation__operand">
-          <label>صورت کسر اول<input aria-label="صورت کسر اول" type="text" inputMode="numeric" value={left.numerator} onChange={(event) => setLeft((current) => ({ ...current, numerator: event.target.value }))} /></label>
-          <i className="fraction-operation__divider" aria-hidden="true" />
-          <label>مخرج کسر اول<input aria-label="مخرج کسر اول" type="text" inputMode="numeric" value={left.denominator} onChange={(event) => setLeft((current) => ({ ...current, denominator: event.target.value }))} /></label>
-        </div>
-        <select className="fraction-operation__sign" aria-label="عملیات کسر" value={operation} onChange={(event) => setOperation(event.target.value as FractionOperation)}>
-          <option value="add">+ جمع</option><option value="subtract">− تفریق</option><option value="multiply">× ضرب</option><option value="divide">÷ تقسیم</option>
-        </select>
-        <div className="fraction-operation__operand">
-          <label>صورت کسر دوم<input aria-label="صورت کسر دوم" type="text" inputMode="numeric" value={right.numerator} onChange={(event) => setRight((current) => ({ ...current, numerator: event.target.value }))} /></label>
-          <i className="fraction-operation__divider" aria-hidden="true" />
-          <label>مخرج کسر دوم<input aria-label="مخرج کسر دوم" type="text" inputMode="numeric" value={right.denominator} onChange={(event) => setRight((current) => ({ ...current, denominator: event.target.value }))} /></label>
-        </div>
-        <div className={`fraction-operation__answer ${result ? "" : "is-invalid"}`} role="status" aria-live="polite">
-          <span>{resultLabel}</span>
-          <output>{result ? result.denominator === 1 ? fa(result.numerator) : `${fa(result.numerator)} / ${fa(result.denominator)}` : "—"}</output>
-        </div>
-      </div>
-    </details>
   </div>;
 }

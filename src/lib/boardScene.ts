@@ -11,7 +11,7 @@ export type BoardScene = {
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const id = (value: unknown) => typeof value === 'string' && value.length > 0 && value.length < 200;
-const kinds = ['ruler', 'rulerCm', 'rulerMm', 'protractor', 'triangle', 'triangle3060', 'compass', 'numberLine', 'pattern', 'shapes', 'cube', 'cuisenaire', 'placeValue', 'text', 'division', 'clock', 'fraction'];
+const kinds = ['ruler', 'rulerCm', 'rulerMm', 'protractor', 'triangle', 'triangle3060', 'compass', 'numberLine', 'pattern', 'shapes', 'cube', 'cuisenaire', 'placeValue', 'text', 'division', 'clock', 'fraction', 'fractionCalculator'];
 const precisionRulers = new Set(['rulerCm', 'rulerMm']);
 
 function validRulerState(tool: Record<string, unknown>) {
