@@ -346,12 +346,21 @@ export function WhiteboardPage() {
     const box = canvasRef.current?.getBoundingClientRect();
     const edge = box?.width ? Math.min(50, 160 / box.width * 100) : 25;
     const initialScale = box?.height ? Math.max(.55, Math.min(1, (box.height - 36) / 420)) : 1;
+    const fractionMate = kind === "fraction" ? instruments.find((item) => item.kind === "fractionCalculator") : kind === "fractionCalculator" ? instruments.find((item) => item.kind === "fraction") : undefined;
+    const sideBySide = (box?.width ?? window.innerWidth) >= 1180;
+    const tabletCanvas = (box?.width ?? window.innerWidth) >= 560 && !sideBySide;
+    const compactCalculatorY = tabletCanvas ? 88 : 82;
+    const pairedPosition = fractionMate ? { x: sideBySide ? kind === "fraction" ? 26 : 78 : 50, y: sideBySide ? 50 : kind === "fraction" ? 22 : compactCalculatorY } : undefined;
+    if (fractionMate) {
+      const matePosition = { x: sideBySide ? fractionMate.kind === "fraction" ? 26 : 78 : 50, y: sideBySide ? 50 : fractionMate.kind === "fraction" ? 22 : compactCalculatorY };
+      setInstruments((items) => items.map((item) => item.id === fractionMate.id ? { ...item, ...matePosition } : item));
+    }
     const makeInstrument = (suffix: string, index = offset, cuisenaireBlocks?: number[]): BoardInstrumentState => ({
       id: `${kind}-${Date.now()}-${suffix}`,
       kind,
-      x: kind === "cuisenaire" ? [16, 84, 16, 84][index] : Math.max(edge, Math.min(100 - edge, 22 + index * 18)),
-      y: kind === "cuisenaire" ? [16, 16, 84, 84][index] : 50,
-      scale: kind === "cuisenaire" ? Math.min(initialScale, .58) : initialScale,
+      x: kind === "cuisenaire" ? [16, 84, 16, 84][index] : pairedPosition?.x ?? Math.max(edge, Math.min(100 - edge, 22 + index * 18)),
+      y: kind === "cuisenaire" ? [16, 16, 84, 84][index] : pairedPosition?.y ?? 50,
+      scale: kind === "cuisenaire" ? Math.min(initialScale, .58) : kind === "fraction" && sideBySide ? Math.min(initialScale, .74) : kind === "fraction" && tabletCanvas ? Math.min(initialScale, .8) : initialScale,
       rotation: 0,
       compassAngle: 60,
       measurementAngle: 60,
