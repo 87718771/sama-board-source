@@ -15,6 +15,8 @@ with sync_playwright() as p:
     page.locator(".whiteboard-instrument-list").get_by_role("button", name="کسر تصویری", exact=True).click()
 
     calculator = page.get_by_role("region", name="ماشین حساب چهار عمل کسر")
+    assert calculator.evaluate("el => el.open") is False
+    calculator.locator("summary").click()
     result = calculator.locator(".fraction-operation__answer output")
     assert result.inner_text() == "۵ / ۶", result.inner_text()
 

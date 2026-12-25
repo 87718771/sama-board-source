@@ -19,7 +19,6 @@ type Props = {
 };
 
 const fa = (value: number) => value.toLocaleString("fa-IR", { useGrouping: false });
-const operationSymbols: Record<FractionOperation, string> = { add: "+", subtract: "−", multiply: "×", divide: "÷" };
 
 export function FractionInstrument({ model, numerator, denominator, filled, color, orientation, moveHandle, rotateHandle, removeHandle, resizeHandle, onChange }: Props) {
   const filledSet = useMemo(() => new Set(filled), [filled]);
@@ -76,31 +75,33 @@ export function FractionInstrument({ model, numerator, denominator, filled, colo
       <div className="fraction-instrument__value" aria-live="polite"><span>{fa(filledSet.size)}</span><i /><span>{fa(denominator)}</span></div>
     </div>
     <div className="fraction-instrument__settings" data-export-ignore>
-      <label>مخرج <output>{fa(denominator)}</output><input aria-label="مخرج کسر" type="range" min="1" max="12" step="1" value={denominator} onChange={(event) => updateDenominator(Number(event.target.value))} /></label>
-      <label>صورت <output>{fa(filledSet.size)}</output><input aria-label="صورت کسر" type="range" min="0" max={denominator} step="1" value={Math.min(filledSet.size, denominator)} onChange={(event) => fillTo(Number(event.target.value))} /></label>
-      {model === "rectangle" && <div className="fraction-instrument__orientation"><span>تقسیم‌بندی</span><button type="button" aria-pressed={orientation === "horizontal"} onClick={() => onChange({ orientation: "horizontal" })}>افقی</button><button type="button" aria-pressed={orientation === "vertical"} onClick={() => onChange({ orientation: "vertical" })}>عمودی</button></div>}
-      <label className="fraction-instrument__color">رنگ <input aria-label="رنگ قسمت‌های رنگ‌شده" type="color" value={color} onChange={(event) => onChange({ color: event.target.value })} /></label>
+      <label className="fraction-instrument__setting"><span>مخرج</span><output>{fa(denominator)}</output><input aria-label="مخرج کسر" type="range" min="1" max="12" step="1" value={denominator} onChange={(event) => updateDenominator(Number(event.target.value))} /></label>
+      <label className="fraction-instrument__setting"><span>صورت</span><output>{fa(filledSet.size)}</output><input aria-label="صورت کسر" type="range" min="0" max={denominator} step="1" value={Math.min(filledSet.size, denominator)} onChange={(event) => fillTo(Number(event.target.value))} /></label>
+      {model === "rectangle" && <div className="fraction-instrument__orientation"><span>جهت تقسیم‌بندی</span><button type="button" aria-pressed={orientation === "horizontal"} onClick={() => onChange({ orientation: "horizontal" })}>افقی</button><button type="button" aria-pressed={orientation === "vertical"} onClick={() => onChange({ orientation: "vertical" })}>عمودی</button></div>}
+      <label className="fraction-instrument__color"><span>رنگ قسمت‌ها</span><input aria-label="رنگ قسمت‌های رنگ‌شده" type="color" value={color} onChange={(event) => onChange({ color: event.target.value })} /></label>
       <button className="fraction-instrument__clear" type="button" onClick={() => onChange({ filled: [], numerator: 0 })}>پاک کردن رنگ‌ها</button>
     </div>
-    <section className="fraction-operation" data-instrument-no-drag data-export-ignore aria-label="ماشین حساب چهار عمل کسر">
-      <h3 className="fraction-operation__title">جمع، تفریق، ضرب و تقسیم کسرها</h3>
-      <div className="fraction-operation__operand">
-        <label>صورت کسر اول<input aria-label="صورت کسر اول" type="text" inputMode="numeric" value={left.numerator} onChange={(event) => setLeft((current) => ({ ...current, numerator: event.target.value }))} /></label>
-        <i className="fraction-operation__divider" aria-hidden="true" />
-        <label>مخرج کسر اول<input aria-label="مخرج کسر اول" type="text" inputMode="numeric" value={left.denominator} onChange={(event) => setLeft((current) => ({ ...current, denominator: event.target.value }))} /></label>
+    <details className="fraction-operation" data-instrument-no-drag data-export-ignore role="region" aria-label="ماشین حساب چهار عمل کسر">
+      <summary className="fraction-operation__summary"><span>تمرین محاسبهٔ کسرها</span><small>چهار عمل و پاسخ ساده‌شده</small></summary>
+      <div className="fraction-operation__body">
+        <div className="fraction-operation__operand">
+          <label>صورت کسر اول<input aria-label="صورت کسر اول" type="text" inputMode="numeric" value={left.numerator} onChange={(event) => setLeft((current) => ({ ...current, numerator: event.target.value }))} /></label>
+          <i className="fraction-operation__divider" aria-hidden="true" />
+          <label>مخرج کسر اول<input aria-label="مخرج کسر اول" type="text" inputMode="numeric" value={left.denominator} onChange={(event) => setLeft((current) => ({ ...current, denominator: event.target.value }))} /></label>
+        </div>
+        <select className="fraction-operation__sign" aria-label="عملیات کسر" value={operation} onChange={(event) => setOperation(event.target.value as FractionOperation)}>
+          <option value="add">+ جمع</option><option value="subtract">− تفریق</option><option value="multiply">× ضرب</option><option value="divide">÷ تقسیم</option>
+        </select>
+        <div className="fraction-operation__operand">
+          <label>صورت کسر دوم<input aria-label="صورت کسر دوم" type="text" inputMode="numeric" value={right.numerator} onChange={(event) => setRight((current) => ({ ...current, numerator: event.target.value }))} /></label>
+          <i className="fraction-operation__divider" aria-hidden="true" />
+          <label>مخرج کسر دوم<input aria-label="مخرج کسر دوم" type="text" inputMode="numeric" value={right.denominator} onChange={(event) => setRight((current) => ({ ...current, denominator: event.target.value }))} /></label>
+        </div>
+        <div className={`fraction-operation__answer ${result ? "" : "is-invalid"}`} role="status" aria-live="polite">
+          <span>{resultLabel}</span>
+          <output>{result ? result.denominator === 1 ? fa(result.numerator) : `${fa(result.numerator)} / ${fa(result.denominator)}` : "—"}</output>
+        </div>
       </div>
-      <select className="fraction-operation__sign" aria-label="عملیات کسر" value={operation} onChange={(event) => setOperation(event.target.value as FractionOperation)}>
-        <option value="add">+ جمع</option><option value="subtract">− تفریق</option><option value="multiply">× ضرب</option><option value="divide">÷ تقسیم</option>
-      </select>
-      <div className="fraction-operation__operand">
-        <label>صورت کسر دوم<input aria-label="صورت کسر دوم" type="text" inputMode="numeric" value={right.numerator} onChange={(event) => setRight((current) => ({ ...current, numerator: event.target.value }))} /></label>
-        <i className="fraction-operation__divider" aria-hidden="true" />
-        <label>مخرج کسر دوم<input aria-label="مخرج کسر دوم" type="text" inputMode="numeric" value={right.denominator} onChange={(event) => setRight((current) => ({ ...current, denominator: event.target.value }))} /></label>
-      </div>
-      <div className={`fraction-operation__answer ${result ? "" : "is-invalid"}`} role="status" aria-live="polite">
-        <span>{resultLabel}</span>
-        <output>{result ? result.denominator === 1 ? fa(result.numerator) : `${fa(result.numerator)} / ${fa(result.denominator)}` : "—"}</output>
-      </div>
-    </section>
+    </details>
   </div>;
 }

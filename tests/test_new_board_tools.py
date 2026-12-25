@@ -17,6 +17,7 @@ with sync_playwright() as p:
     assert fraction.locator('.fraction-instrument__circle path').count() == 4
     circle = fraction.locator('.fraction-instrument__circle')
     circle_before = circle.bounding_box()
+    assert circle_before['width'] >= 250, 'fraction diagram should be prominent before any manual resizing'
     fraction.hover()
     grip = fraction.locator('.board-instrument__resize').bounding_box()
     assert abs(grip['x'] + grip['width'] - (circle_before['x'] + circle_before['width'])) < 70, 'fraction grip should sit beside its visible diagram'
