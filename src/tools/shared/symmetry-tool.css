@@ -413,3 +413,14 @@
   .symmetry-shape-picker .symmetry-shape-library{grid-template-columns:repeat(4,minmax(0,1fr));max-height:220px}
   .symmetry-mirror-toggle{grid-column:1/-1}
 }
+
+.symmetry-stage-card:not(.is-rotation-playing) .symmetry-rotation-active,
+.symmetry-stage-card:not(.is-rotation-playing) .symmetry-rotation-mirror{transition:none!important}
+.symmetry-canvas-controls>label:has([aria-label="موقعیت محور"])::after{content:"محدودهٔ حرکت طوری تنظیم می‌شود که قرینهٔ کامل از کادر بیرون نرود.";color:#7c8d86;font-size:9px;font-weight:500;line-height:1.5}
+
+.symmetry-center-animate{grid-column:1/-1;justify-self:center;min-height:42px;padding:8px 15px;border:1px solid #b593dd;border-radius:11px;background:linear-gradient(120deg,#f5efff,#edf5ff);color:#563b81;font:inherit;font-size:12px;font-weight:850;cursor:pointer;touch-action:manipulation}
+.symmetry-center-animate:disabled{opacity:.7;cursor:wait}
+.symmetry-axis-angle-presets{display:flex;align-items:center;gap:5px}
+.symmetry-axis-angle-presets button{min-width:48px;min-height:38px;padding:6px 9px;border:1px solid #c8d9e9;border-radius:9px;background:#f7fbff;color:#315f8d;font:inherit;font-size:11px;font-weight:850;cursor:pointer;touch-action:manipulation}
+.symmetry-axis-angle-presets button[aria-pressed=true]{border-color:#477eaf;background:#e5f1fc;box-shadow:inset 0 -2px #477eaf}
+@media(prefers-reduced-motion:reduce){.symmetry-center-mirror{transition:none!important}}

@@ -97,8 +97,52 @@ with sync_playwright() as p:
 
     # A diagonal axis is rendered through the requested angle; its matrix does exact reflection.
     open_section(page, "تقارن محوری", "کشف تقارن")
+    page.get_by_label("جهت محور").select_option("vertical")
+    choose_shape(page, "مستطیل")
+    # Preset shapes are rendered as complete source and reflection copies; only the half-draw activity clips them.
+    source_copy = page.locator('[data-shape-copy="source"]')
+    mirror_copy = page.locator('[data-shape-copy="mirror"]')
+    assert source_copy.count() == 1 and mirror_copy.count() == 1
+    assert source_copy.get_attribute("clip-path") is None and mirror_copy.get_attribute("clip-path") is None
+    assert page.locator(".symmetry-rotation-trail").count() == 0, "reflection view must not retain rotation trails"
+    axis_slider = page.get_by_label("موقعیت محور")
+    safe_min, safe_max = float(axis_slider.get_attribute("min")), float(axis_slider.get_attribute("max"))
+    assert safe_min > 0 and safe_max < 100, (safe_min, safe_max)
+    axis_slider.fill("100")
+    assert float(axis_slider.input_value()) <= safe_max + .11, "an out-of-range request must clamp to the safe edge"
+    page.wait_for_timeout(50)
+    bounds = page.evaluate("""() => {
+      const svg=document.querySelector('svg.symmetry-board').getBoundingClientRect();
+      const source=document.querySelector('[data-symmetry-half="source"] .symmetry-shape path').getBoundingClientRect();
+      const mirror=document.querySelector('[data-symmetry-half="mirror"] path').getBoundingClientRect();
+      const line=document.querySelector('.symmetry-board-axis line');
+      const vertical=line.getAttribute('x1') === line.getAttribute('x2');
+      const axisPixel=vertical ? svg.left + svg.width * Number(line.getAttribute('x1')) / 100 : svg.top + svg.height * Number(line.getAttribute('y1')) / 100;
+      return {svg:{left:svg.left,top:svg.top,right:svg.right,bottom:svg.bottom},source:{left:source.left,top:source.top,right:source.right,bottom:source.bottom},mirror:{left:mirror.left,top:mirror.top,right:mirror.right,bottom:mirror.bottom},vertical,axisPixel};
+    }""")
+    for shape_box in (bounds["source"], bounds["mirror"]):
+        assert shape_box["left"] >= bounds["svg"]["left"] - 1 and shape_box["top"] >= bounds["svg"]["top"] - 1 and shape_box["right"] <= bounds["svg"]["right"] + 1 and shape_box["bottom"] <= bounds["svg"]["bottom"] + 1, bounds
+    assert bounds["vertical"] and bounds["source"]["right"] < bounds["axisPixel"] < bounds["mirror"]["left"], bounds
+    page.get_by_label("جهت محور").select_option("horizontal")
+    page.get_by_label("موقعیت محور").fill("35")
+    page.wait_for_timeout(50)
+    horizontal_bounds = page.evaluate("""() => {
+      const svg=document.querySelector('svg.symmetry-board').getBoundingClientRect();
+      const source=document.querySelector('[data-symmetry-half="source"] .symmetry-shape path').getBoundingClientRect();
+      const mirror=document.querySelector('[data-symmetry-half="mirror"] path').getBoundingClientRect();
+      const line=document.querySelector('.symmetry-board-axis line');
+      return {svg:{left:svg.left,top:svg.top,right:svg.right,bottom:svg.bottom},source:{left:source.left,top:source.top,right:source.right,bottom:source.bottom},mirror:{left:mirror.left,top:mirror.top,right:mirror.right,bottom:mirror.bottom},axisPixel:svg.top+svg.height*Number(line.getAttribute('y1'))/100};
+    }""")
+    assert horizontal_bounds["source"]["bottom"] < horizontal_bounds["axisPixel"] < horizontal_bounds["mirror"]["top"], horizontal_bounds
+    for shape_box in (horizontal_bounds["source"], horizontal_bounds["mirror"]):
+        assert shape_box["left"] >= horizontal_bounds["svg"]["left"] - 1 and shape_box["top"] >= horizontal_bounds["svg"]["top"] - 1 and shape_box["right"] <= horizontal_bounds["svg"]["right"] + 1 and shape_box["bottom"] <= horizontal_bounds["svg"]["bottom"] + 1, horizontal_bounds
     page.get_by_label("جهت محور").select_option("diagonal")
-    page.get_by_label("زاویه محور").fill("45")
+    page.get_by_label("موقعیت محور").fill("50")
+    page.get_by_role("button", name="۴۵°", exact=True).click()
+    assert page.get_by_label("زاویه محور").input_value() == "45"
+    page.get_by_role("button", name="۱۳۵°", exact=True).click()
+    assert page.get_by_label("زاویه محور").input_value() == "135"
+    page.get_by_role("button", name="۴۵°", exact=True).click()
     axis_line = page.locator(".symmetry-board-axis line")
     coords = [float(axis_line.get_attribute(key)) for key in ("x1", "y1", "x2", "y2")]
     assert abs(coords[0] - coords[1]) < 0.01 and abs(coords[2] - coords[3]) < 0.01, coords
@@ -153,7 +197,7 @@ with sync_playwright() as p:
     assert page.locator(".symmetry-tabs button").count() == 4
     assert page.locator(".symmetry-rotational-panel").is_visible()
     page.locator(".symmetry-shape-picker summary").click()
-    assert page.locator(".symmetry-shape-library button").count() == 22
+    assert page.locator(".symmetry-shape-library button").count() == 32
     choose_shape(page, "مربع")
     assert page.locator(".symmetry-rotational-drawing").get_attribute("data-rotational-order") == "4"
     assert page.locator("[data-rotation-copy]").count() == 4

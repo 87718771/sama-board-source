@@ -97,7 +97,13 @@ with sync_playwright() as p:
     demo = board.locator(".symmetry-rotation-demo")
     assert rotation_panel.locator(".symmetry-rotation-milestones button").count() == 7
     assert demo.get_attribute("data-rotation-angle") == "0"
-    assert board.locator("[data-rotation-origin]").count() == 1
+    assert board.locator("[data-rotation-origin]").count() == 0, "the old starting position must stay hidden by default"
+    assert board.locator("[data-rotation-trail]").count() == 0, "angle ghosts must stay hidden by default"
+    page.get_by_label("زاویه دوران").fill("73")
+    assert demo.get_attribute("data-rotation-angle") == "73"
+    assert board.locator("[data-rotation-origin], [data-rotation-trail]").count() == 0, "direct angle changes must not leave the previous image visible"
+    assert page.evaluate("getComputedStyle(document.querySelector('[data-rotation-active]')).transitionDuration") == "0s", "manual angle changes should not animate through stale positions"
+    page.get_by_label("زاویه دوران").fill("0")
     assert board.locator("[data-rotation-center]").count() == 1
     point_trace = board.locator("[data-point-a-trace]")
     assert point_trace.count() == 1 and point_trace.get_attribute("data-rotation-radius")
@@ -156,7 +162,15 @@ with sync_playwright() as p:
         assert abs(actual_radius - expected_radius) < .02, f"distance from A to the rotation center changed at {degrees}°"
         board_box, shape_box = board.bounding_box(), board.locator(".symmetry-rotation-active").bounding_box()
         assert board_box and shape_box and shape_box["x"] >= board_box["x"] - 1 and shape_box["y"] >= board_box["y"] - 1 and shape_box["x"] + shape_box["width"] <= board_box["x"] + board_box["width"] + 1 and shape_box["y"] + shape_box["height"] <= board_box["y"] + board_box["height"] + 1, f"rotated shape escaped the board at {degrees}°: {shape_box}, {board_box}"
-    assert board.locator("[data-rotation-trail]").count() == 5, "a full turn should leave every intermediate milestone visible"
+    assert board.locator("[data-rotation-trail]").count() == 0, "manual angle selection should never accumulate old images"
+    page.get_by_role("checkbox", name="نمایش رد مسیر دوران").check()
+    assert board.locator("[data-rotation-trail]").count() == 5, "the optional trail remains available when explicitly enabled"
+    page.get_by_role("checkbox", name="نمایش رد مسیر دوران").uncheck()
+    assert board.locator("[data-rotation-trail]").count() == 0
+    page.get_by_role("checkbox", name="نمایش شکل آغازین").check()
+    assert board.locator("[data-rotation-origin]").count() == 1
+    page.get_by_role("checkbox", name="نمایش شکل آغازین").uncheck()
+    assert board.locator("[data-rotation-origin]").count() == 0
 
     page.get_by_role("button", name=re.compile("پادساعت‌گرد")).click()
     rotation_panel.get_by_role("button", name="چرخش ۹۰ درجه").click()
@@ -186,6 +200,7 @@ with sync_playwright() as p:
     for grade in range(1, 7):
         choose_grade(page, grade)
     assert page.locator(".symmetry-tabs button").count() == 4
+    assert page.get_by_label("زاویه دوران").input_value() == "180", "central symmetry must reset to a half-turn after earlier rotations"
     open_section(page, "تقارن مرکزی")
     assert "تقارن مرکزی" in page.locator(".symmetry-stage-heading").inner_text()
     assert page.locator(".symmetry-example-gallery figure").count() == 6, "the same examples should be available in the central-symmetry lesson"
@@ -194,6 +209,7 @@ with sync_playwright() as p:
     assert [center_vertical_caps.nth(i).get_attribute("data-axis-edge") for i in range(2)] == ["top", "bottom"]
     assert [center_vertical_caps.nth(i).get_attribute("cy") for i in range(2)] == ["0", "100"]
     choose_shape(page, "مربع")
+    assert page.get_by_label("زاویه دوران").input_value() == "180", "choosing another shape must preserve the central-symmetry starting angle"
     page.get_by_role("slider", name="زاویه دوران").fill("180")
     page.get_by_role("slider", name="مرکز افقی").fill("50")
     page.get_by_role("slider", name="مرکز عمودی").fill("50")

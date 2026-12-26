@@ -69,12 +69,30 @@ with sync_playwright() as p:
     choose_shape(page, "متوازی‌الأضلاع")
     page.get_by_role("button", name="رسم / نمایش همهٔ محورهای شکل", exact=True).click()
     assert page.locator(".symmetry-known-axes line").count() == 0
+    page.get_by_role("button", name="پنهان‌کردن محورهای رسم‌شده", exact=True).click()
+    requested_shapes = [
+        ("مثلث قائم‌الزاویه", 0), ("مثلث قائم‌الزاویهٔ متساوی‌الساقین", 1), ("نیم‌دایره", 1),
+        ("فلش", 1), ("+", 4), ("T", 1), ("L", 0), ("ستارهٔ چهارپر", 4),
+        ("ستارهٔ شش‌پر", 6), ("ستارهٔ هشت‌پر", 8), ("ذوزنقه با یک جفت ضلع موازی", 0),
+    ]
+    for name, count in requested_shapes:
+        choose_shape(page, name)
+        page.get_by_role("button", name="رسم / نمایش همهٔ محورهای شکل", exact=True).click()
+        assert page.locator(".symmetry-known-axes line").count() == count, (name, count)
+        page.get_by_role("button", name="پنهان‌کردن محورهای رسم‌شده", exact=True).click()
 
     # Check actual 180-degree overlay and distinguish shapes without central symmetry.
     choose_grade(page, 6)
     open_section(page, "تقارن مرکزی")
     angle = page.get_by_label("زاویه دوران")
     center_x, center_y = page.get_by_label("مرکز افقی"), page.get_by_label("مرکز عمودی")
+    assert angle.input_value() == "180", "central symmetry should open at a half-turn"
+    choose_shape(page, "مربع")
+    assert angle.input_value() == "180", "changing the selected shape should keep the half-turn"
+    page.get_by_role("button", name="نمایش انیمیشنی تقارن مرکزی").click()
+    page.wait_for_function("document.querySelector('[data-center-mirror]')?.getAttribute('data-center-angle') === '0'", timeout=1000)
+    page.wait_for_function("document.querySelector('[data-center-mirror]')?.getAttribute('data-center-angle') === '180'", timeout=2000)
+    assert page.evaluate("getComputedStyle(document.querySelector('[data-center-mirror]')).transitionDuration") == "0.85s"
     for name in ["مربع", "دایره", "مستطیل", "متوازی‌الأضلاع"]:
         choose_shape(page, name)
         angle.fill("180")
