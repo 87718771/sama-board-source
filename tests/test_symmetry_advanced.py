@@ -21,6 +21,33 @@ def choose_shape(page, name):
         picker.locator("summary").click()
     picker.get_by_role("button", name=f"استفاده از شکل {name}", exact=True).click()
 
+def measure_axis_gaps(page):
+    return page.evaluate("""() => {
+      const svg = document.querySelector('svg.symmetry-board');
+      const source = document.querySelector('[data-symmetry-half="source"] .symmetry-shape path');
+      const mirror = document.querySelector('[data-symmetry-half="mirror"] path');
+      const line = document.querySelector('.symmetry-board-axis line');
+      const vertical = line.getAttribute('x1') === line.getAttribute('x2');
+      const axis = Number(vertical ? line.getAttribute('x1') : line.getAttribute('y1'));
+      const bounds = (path) => {
+        const box = path.getBBox(), matrix = svg.getScreenCTM().inverse().multiply(path.getScreenCTM());
+        const points = [
+          new DOMPoint(box.x, box.y), new DOMPoint(box.x + box.width, box.y),
+          new DOMPoint(box.x, box.y + box.height), new DOMPoint(box.x + box.width, box.y + box.height),
+        ].map((point) => point.matrixTransform(matrix));
+        return {
+          minX: Math.min(...points.map((point) => point.x)), maxX: Math.max(...points.map((point) => point.x)),
+          minY: Math.min(...points.map((point) => point.y)), maxY: Math.max(...points.map((point) => point.y)),
+        };
+      };
+      const a = bounds(source), b = bounds(mirror);
+      return {
+        vertical, sourceGap: vertical ? axis - a.maxX : axis - a.maxY,
+        mirrorGap: vertical ? b.minX - axis : b.minY - axis,
+        source: a, mirror: b,
+      };
+    }""")
+
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/chromium", headless=True, args=["--no-sandbox"])
     page = browser.new_page(viewport={"width": 1440, "height": 1000})
@@ -136,12 +163,44 @@ with sync_playwright() as p:
     assert horizontal_bounds["source"]["bottom"] < horizontal_bounds["axisPixel"] < horizontal_bounds["mirror"]["top"], horizontal_bounds
     for shape_box in (horizontal_bounds["source"], horizontal_bounds["mirror"]):
         assert shape_box["left"] >= horizontal_bounds["svg"]["left"] - 1 and shape_box["top"] >= horizontal_bounds["svg"]["top"] - 1 and shape_box["right"] <= horizontal_bounds["svg"]["right"] + 1 and shape_box["bottom"] <= horizontal_bounds["svg"]["bottom"] + 1, horizontal_bounds
+    shape_picker = page.locator(".symmetry-shape-picker")
+    if shape_picker.get_attribute("open") is None:
+        shape_picker.locator("summary").click()
+    shape_names = shape_picker.locator(".symmetry-shape-library button").evaluate_all("buttons => buttons.map(button => button.getAttribute('aria-label').replace('استفاده از شکل ', ''))")
+    assert len(shape_names) == 32, f"expected every library shape, found {len(shape_names)}"
+    gap_selector = page.get_by_label("فاصله شکل از محور")
+    for direction in ("vertical", "horizontal"):
+        page.get_by_label("جهت محور").select_option(direction)
+        for gap_cells in (0, 1, 2):
+            gap_selector.select_option(str(gap_cells))
+            page.get_by_label("موقعیت محور").fill("50")
+            page.wait_for_timeout(40)
+            axis_slider = page.get_by_label("موقعیت محور")
+            safe_min, safe_max = float(axis_slider.get_attribute("min")), float(axis_slider.get_attribute("max"))
+            assert safe_max - safe_min > 5, (direction, gap_cells, safe_min, safe_max)
+            moved_position = safe_min + (safe_max - safe_min) * .35
+            axis_slider.fill(str(moved_position))
+            page.wait_for_timeout(30)
+            assert abs(float(axis_slider.input_value()) - moved_position) < .2, (direction, gap_cells, axis_slider.input_value(), moved_position)
+            expected_gap = gap_cells * 10
+            moved_gaps = measure_axis_gaps(page)
+            assert abs(moved_gaps["sourceGap"] - expected_gap) < .05 and abs(moved_gaps["mirrorGap"] - expected_gap) < .05, (direction, gap_cells, moved_gaps)
+            axis_slider.fill("50")
+            page.wait_for_timeout(30)
+            for name in shape_names:
+                choose_shape(page, name)
+                gaps = measure_axis_gaps(page)
+                assert gaps["vertical"] == (direction == "vertical"), (name, direction, gap_cells, gaps)
+                assert abs(gaps["sourceGap"] - expected_gap) < 0.05 and abs(gaps["mirrorGap"] - expected_gap) < 0.05, (name, direction, gap_cells, gaps)
+                assert min(gaps["source"]["minX"], gaps["source"]["minY"], gaps["mirror"]["minX"], gaps["mirror"]["minY"]) >= -0.5, (name, direction, gap_cells, gaps)
+                assert max(gaps["source"]["maxX"], gaps["source"]["maxY"], gaps["mirror"]["maxX"], gaps["mirror"]["maxY"]) <= 100.5, (name, direction, gap_cells, gaps)
+    choose_shape(page, "مستطیل")
     page.get_by_label("جهت محور").select_option("diagonal")
     page.get_by_label("موقعیت محور").fill("50")
     page.get_by_role("button", name="۴۵°", exact=True).click()
-    assert page.get_by_label("زاویه محور").input_value() == "45"
+    assert page.get_by_label("زاویه محور", exact=True).input_value() == "45"
     page.get_by_role("button", name="۱۳۵°", exact=True).click()
-    assert page.get_by_label("زاویه محور").input_value() == "135"
+    assert page.get_by_label("زاویه محور", exact=True).input_value() == "135"
     page.get_by_role("button", name="۴۵°", exact=True).click()
     axis_line = page.locator(".symmetry-board-axis line")
     coords = [float(axis_line.get_attribute(key)) for key in ("x1", "y1", "x2", "y2")]
@@ -190,6 +249,16 @@ with sync_playwright() as p:
     page.mouse.up()
     after_center = float(page.locator("[data-center-handle]").get_attribute("cx"))
     assert after_center > before_center + 2, (before_center, after_center)
+    page.get_by_role("button", name="بازگرداندن مرکز").click()
+    assert float(page.locator("[data-center-handle]").get_attribute("cx")) == 50
+    assert float(page.locator("[data-center-handle]").get_attribute("cy")) == 50
+    page.get_by_role("button", name="انتخاب مرکز با کلیک روی بوم").click()
+    center_board = page.locator("svg.symmetry-board").bounding_box()
+    assert center_board
+    page.mouse.click(center_board["x"] + center_board["width"] * .62, center_board["y"] + center_board["height"] * .38)
+    assert abs(float(page.locator("[data-center-handle]").get_attribute("cx")) - 62) < 1
+    assert abs(float(page.locator("[data-center-handle]").get_attribute("cy")) - 38) < 1
+    page.get_by_role("button", name="بازگرداندن مرکز").click()
 
     # Rotational symmetry is distinct from central symmetry and uses shape-specific orders.
     open_section(page, "دوران", "تقارن چرخشی")
@@ -232,12 +301,104 @@ with sync_playwright() as p:
     page.get_by_role("button", name="بررسی شمارش").click()
     assert "امتیاز: ۳" in page.locator(".symmetry-status").last.inner_text()
 
+    # Exact diagonal-angle input is limited to 0..179 and the focused reset preserves drawings.
+    open_section(page, "تقارن محوری", "کشف تقارن")
+    page.get_by_label("جهت محور").select_option("diagonal")
+    angle_input = page.get_by_label("زاویه محور", exact=True)
+    assert angle_input.get_attribute("min") == "0" and angle_input.get_attribute("max") == "179"
+    angle_input.fill("179")
+    assert angle_input.input_value() == "179"
+    angle_input.fill("180")
+    assert angle_input.input_value() == "179", "180° duplicates the 0° reflection line"
+    page.get_by_role("button", name="بازگرداندن محور به مرکز").click()
+    assert page.get_by_label("جهت محور").input_value() == "vertical"
+    assert page.locator("[data-drawing-stroke]").count() == 0
+
+    # Random challenges require a prediction before execution, reveal the result, and update metrics.
+    open_section(page, "تقارن محوری", "محورهای شکل")
+    attempts_before = int(page.locator(".symmetry-performance").get_attribute("data-attempts"))
+    page.get_by_role("button", name="چالش تازه").click()
+    first_challenge = page.locator(".symmetry-random-challenge__heading span").inner_text()
+    page.get_by_role("radio", name="بله، منطبق می‌شود").click()
+    page.get_by_role("button", name="اجرای آزمایش").click()
+    assert page.locator(".symmetry-random-challenge__result").is_visible()
+    assert int(page.locator(".symmetry-performance").get_attribute("data-attempts")) == attempts_before + 1
+    page.get_by_role("button", name="چالش تازه").click()
+    assert page.locator(".symmetry-random-challenge__heading span").inner_text() != first_challenge, "do not repeat the immediately previous scenario"
+
+    # A and A′ are geometrically paired across the active axis and point A can be dragged.
+    choose_shape(page, "مربع")
+    page.get_by_label("نمایش نقاط متناظر A و A′").check()
+    pair = page.locator("[data-point-pair]")
+    assert pair.is_visible()
+    measures = page.locator(".symmetry-point-measures")
+    distance_a = float(measures.get_attribute("data-distance-a"))
+    distance_aprime = float(measures.get_attribute("data-distance-aprime"))
+    assert abs(distance_a - distance_aprime) < .01, (distance_a, distance_aprime)
+    old_a_x = float(pair.get_attribute("data-a-x"))
+    marker = page.locator("[data-point-a-handle]")
+    marker_box = marker.bounding_box()
+    assert marker_box
+    page.mouse.move(marker_box["x"] + marker_box["width"] / 2, marker_box["y"] + marker_box["height"] / 2)
+    page.mouse.down()
+    page.mouse.move(marker_box["x"] + marker_box["width"] / 2 + 36, marker_box["y"] + marker_box["height"] / 2 + 18, steps=4)
+    page.mouse.up()
+    assert abs(float(pair.get_attribute("data-a-x")) - old_a_x) > 1
+    page.get_by_label("نمایش نقاط متناظر A و A′").uncheck()
+
+    # The five requested regular-polygon presets reuse the existing parametric polygon.
+    choose_shape(page, "چندضلعی دلخواه")
+    page.get_by_role("button", name="۹ ضلعی").click()
+    assert "۹ ضلع" in page.locator(".symmetry-custom-polygon output").inner_text()
+    assert "محورهای بازتاب: ۹" in page.locator(".symmetry-shape-facts").inner_text()
+
+    # Draw a stroke, reset only the axis, and verify no user work was cleared.
+    open_section(page, "تقارن محوری", "کشف تقارن")
+    page.get_by_role("button", name="رسم آزاد").click()
+    board = page.locator("svg.symmetry-board").bounding_box()
+    assert board
+    page.mouse.move(board["x"] + board["width"] * .25, board["y"] + board["height"] * .35)
+    page.mouse.down()
+    page.mouse.move(board["x"] + board["width"] * .32, board["y"] + board["height"] * .42, steps=4)
+    page.mouse.up()
+    assert page.locator("[data-drawing-stroke]").count() == 1
+    page.get_by_label("جهت محور").select_option("diagonal")
+    page.get_by_label("زاویه محور", exact=True).fill("37")
+    page.get_by_role("button", name="بازگرداندن محور به مرکز").click()
+    assert page.get_by_label("جهت محور").input_value() == "vertical"
+    assert page.locator("[data-drawing-stroke]").count() == 1, "axis reset must preserve drawing history"
+
+    # Restart must restore fit-to-board placement and keep the requested clearance.
+    choose_shape(page, "مستطیل")
+    page.get_by_role("button", name="شروع دوبارهٔ فعالیت").click()
+    page.wait_for_timeout(100)
+    restarted_gaps = measure_axis_gaps(page)
+    assert abs(restarted_gaps["sourceGap"] - 20) < .1 and abs(restarted_gaps["mirrorGap"] - 20) < .1, restarted_gaps
+
     # The missing-half game launches its live drawing activity rather than only a quiz prompt.
     open_section(page, "تمرین‌ها", "بازی‌ها")
     page.get_by_role("button", name=re.compile("نیمهٔ گمشده")).click()
     assert page.locator(".symmetry-game-launch").is_visible()
     page.get_by_role("button", name="شروع فعالیت", exact=True).click()
     assert page.get_by_role("button", name="پایان رسم نیمه").is_visible()
+    page.get_by_role("button", name="پایان رسم نیمه").click()
+    page.get_by_label("جهت محور").select_option("diagonal")
+    page.get_by_label("زاویه محور", exact=True).fill("45")
+    page.get_by_role("button", name="قفل محور و رسم نیمه").click()
+    assert page.get_by_label("جهت محور").is_disabled()
+    assert page.get_by_label("موقعیت محور").is_disabled()
+    source_clip = page.locator("#symmetry-source-half path")
+    mirror_clip = page.locator("#symmetry-mirror-half path")
+    assert source_clip.count() == 1 and mirror_clip.count() == 1
+    assert "L" in source_clip.get_attribute("d") and "L" in mirror_clip.get_attribute("d")
+    page.locator("svg.symmetry-board").scroll_into_view_if_needed()
+    diagonal_board = page.locator("svg.symmetry-board").bounding_box()
+    assert diagonal_board
+    page.mouse.move(diagonal_board["x"] + diagonal_board["width"] * .2, diagonal_board["y"] + diagonal_board["height"] * .7)
+    page.mouse.down()
+    page.mouse.move(diagonal_board["x"] + diagonal_board["width"] * .3, diagonal_board["y"] + diagonal_board["height"] * .75, steps=3)
+    page.mouse.up()
+    assert page.locator("[data-drawing-stroke]").count() >= 1
     assert not errors, errors
     browser.close()
 print("PASS coordinates, diagonal and saved axes, center dragging, regular-shape axes, score cap, game launch and responsive layout.")
