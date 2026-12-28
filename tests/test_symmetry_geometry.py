@@ -102,7 +102,28 @@ with sync_playwright() as p:
     open_section(page, "تقارن مرکزی")
     angle = page.get_by_label("زاویه دوران")
     center_x, center_y = page.get_by_label("مرکز افقی"), page.get_by_label("مرکز عمودی")
+    page.evaluate("""() => localStorage.setItem('sama-symmetry-lab-v1', JSON.stringify({grade:6,section:'center',shape:5,shapeOffset:{x:0,y:0},shapeScale:.3,shapePlacementVersion:4,rotation:0,center:{x:50,y:50},showMirror:true}))""")
+    page.reload(wait_until="networkidle")
+    page.wait_for_selector(".symmetry-workbench")
+    page.wait_for_function("JSON.parse(localStorage.getItem('sama-symmetry-lab-v1')).centerLayoutVersion === 1 && JSON.parse(localStorage.getItem('sama-symmetry-lab-v1')).shapeOffset.x === -24")
+    central_layout = page.evaluate("""() => {
+      const svg=document.querySelector('svg.symmetry-board'), source=svg.querySelector('.symmetry-shape > path'), image=svg.querySelector('[data-center-mirror]'), marker=svg.querySelector('[data-center-handle]');
+      const center={x:Number(marker.getAttribute('cx')),y:Number(marker.getAttribute('cy'))};
+      const midpoint=(element)=>{const box=element.getBoundingClientRect();return new DOMPoint((box.left+box.right)/2,(box.top+box.bottom)/2).matrixTransform(svg.getScreenCTM().inverse())};
+      const a=midpoint(source), b=midpoint(image);
+      return {source:{x:a.x,y:a.y},image:{x:b.x,y:b.y},center,stored:JSON.parse(localStorage.getItem('sama-symmetry-lab-v1'))};
+    }""")
+    assert central_layout["source"]["x"] < central_layout["center"]["x"] and central_layout["source"]["y"] < central_layout["center"]["y"], central_layout
+    assert central_layout["image"]["x"] > central_layout["center"]["x"] and central_layout["image"]["y"] > central_layout["center"]["y"], central_layout
+    assert abs((central_layout["source"]["x"]+central_layout["image"]["x"])/2-central_layout["center"]["x"]) < .1, central_layout
+    assert abs((central_layout["source"]["y"]+central_layout["image"]["y"])/2-central_layout["center"]["y"]) < .1, central_layout
+    assert central_layout["stored"]["shapeScale"] == .45 and central_layout["stored"]["rotation"] == 180, central_layout["stored"]
     assert angle.input_value() == "180", "central symmetry should open at a half-turn"
+    page.get_by_role("button", name="شروع دوبارهٔ فعالیت").click()
+    page.wait_for_function("JSON.parse(localStorage.getItem('sama-symmetry-lab-v1')).shapeOffset.x === -24 && JSON.parse(localStorage.getItem('sama-symmetry-lab-v1')).rotation === 180")
+    restarted_layout = page.evaluate("""() => {const svg=document.querySelector('svg.symmetry-board'),a=svg.querySelector('.symmetry-shape > path').getBoundingClientRect(),b=svg.querySelector('[data-center-mirror]').getBoundingClientRect(),board=svg.getBoundingClientRect(),center=svg.querySelector('[data-center-handle]');return {source:{right:(a.right-board.left)/board.width*100,bottom:(a.bottom-board.top)/board.height*100},image:{left:(b.left-board.left)/board.width*100,top:(b.top-board.top)/board.height*100},center:{x:Number(center.getAttribute('cx')),y:Number(center.getAttribute('cy'))}}}""")
+    assert restarted_layout["source"]["right"] < restarted_layout["center"]["x"] and restarted_layout["source"]["bottom"] < restarted_layout["center"]["y"], restarted_layout
+    assert restarted_layout["image"]["left"] > restarted_layout["center"]["x"] and restarted_layout["image"]["top"] > restarted_layout["center"]["y"], restarted_layout
     choose_shape(page, "مربع")
     assert angle.input_value() == "180", "changing the selected shape should keep the half-turn"
     page.get_by_role("button", name="نمایش انیمیشنی تقارن مرکزی").click()
@@ -120,7 +141,7 @@ with sync_playwright() as p:
     choose_shape(page, "مربع")
     center_x.fill("60")
     page.get_by_role("button", name="بررسی پاسخ", exact=True).last.click()
-    assert "این نقطه مرکز شکل نیست" in page.locator(".symmetry-feedback").inner_text()
+    assert "درست است" in page.locator(".symmetry-feedback").inner_text()
     center_x.fill("50")
     center_y.fill("50")
     angle.fill("180")

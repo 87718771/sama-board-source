@@ -34,7 +34,8 @@ const sections: { id: Section; title: string; icon: string }[] = [
 const sectionGroups: { id: string; title: string; icon: string; sectionIds: Section[] }[] = [
   { id: "axial", title: "تقارن محوری", icon: "↔", sectionIds: ["discover", "fold", "axes", "pattern", "grid"] },
   { id: "central", title: "تقارن مرکزی", icon: "◎", sectionIds: ["center"] },
-  { id: "rotation", title: "دوران", icon: "↻", sectionIds: ["rotation", "rotational"] },
+  { id: "rotation", title: "دوران", icon: "↻", sectionIds: ["rotation"] },
+  { id: "rotational", title: "تقارن چرخشی", icon: "⟳", sectionIds: ["rotational"] },
   { id: "practice", title: "تمرین‌ها", icon: "✦", sectionIds: ["games", "quiz", "coordinates"] },
 ];
 const symmetryImageExamples = [
@@ -132,6 +133,8 @@ const shapes: LabShape[] = [
   { name: "ستارهٔ هشت‌پر", path: regularStarPath(8, 38, 22), axes: 8, center: true, pointA: { x: 50, y: 12 }, axisDirections: [0, 22.5, 45, 67.5, 90, 112.5, 135, 157.5], rotationalOrder: 8 },
 ];
 const rotationalOrderFor = (item: LabShape): AxisCount => item.rotationalOrder ?? (item.name === "دایره" ? "infinite" : item.name === "مربع" ? 4 : item.regularSides ?? (item.center ? 2 : 1));
+const centralShapeScale = .45;
+const centralQuarterOffset = (point: { x: number; y: number }) => ({ x: point.x - 74, y: point.y - 74 });
 const banks = symmetryQuestionBanks;
 const gridPath = (count: number) => Array.from({ length: count - 1 }, (_, i) => { const n = ((i + 1) * 100 / count).toFixed(2); return `M0 ${n}H100 M${n} 0V100`; }).join(" ");
 const fa = (n: number) => toPersianNumber(n);
@@ -334,7 +337,7 @@ export function SymmetryTool() {
     shapePlacementPending.current = true;
     setGrade(nextGrade);
     setSection(nextGrade === 5 ? "grid" : nextGrade === 6 ? "center" : "discover");
-    if (nextGrade === 6) setRotation(180);
+    if (nextGrade === 6) { setCenter({ x: 50, y: 50 }); setRotation(180); setShapeScale(centralShapeScale); setShapeOffset(centralQuarterOffset({ x: 50, y: 50 })); setShowMirror(true); }
     setQuizIndex(0); setChoice(null); setChecked(false); setFeedback("");
   };
   useEffect(() => {
@@ -342,6 +345,7 @@ export function SymmetryTool() {
       const stored = localStorage.getItem("sama-symmetry-lab-v1");
       if (stored) {
         const data = JSON.parse(stored);
+        const restoredCenter = data.center && Number.isFinite(data.center.x) && Number.isFinite(data.center.y) ? data.center : { x: 50, y: 50 };
         if (Array.isArray(data.strokes)) setStrokes(data.strokes.slice(-200));
         if (Array.isArray(data.savedAxes)) setSavedAxes(data.savedAxes.filter((item: unknown): item is SavedAxis => !!item && typeof item === "object" && ["vertical", "horizontal", "diagonal"].includes((item as SavedAxis).direction) && Number.isFinite((item as SavedAxis).position) && Number.isFinite((item as SavedAxis).angle)).slice(-12));
         if (Number.isInteger(data.grade) && data.grade >= 1 && data.grade <= 6) setGrade(data.grade);
@@ -361,7 +365,13 @@ export function SymmetryTool() {
         if (typeof data.showMirror === "boolean") setShowMirror(data.showMirror);
         if ([5, 10, 15, 20].includes(data.gridSize)) setGridSize(data.gridSize);
         if (Number.isInteger(data.reflectionGapCells) && data.reflectionGapCells >= 0 && data.reflectionGapCells <= 2) setReflectionGapCells(data.reflectionGapCells);
-        if (typeof data.section === "string" && sections.some((item) => item.id === data.section) && (data.section !== "center" && data.section !== "coordinates" && data.section !== "rotational" || data.grade === 6)) { setSection(data.section); if (data.section === "center") setRotation(180); }
+        if (typeof data.section === "string" && sections.some((item) => item.id === data.section) && (data.section !== "center" && data.section !== "coordinates" && data.section !== "rotational" || data.grade === 6)) {
+          setSection(data.section);
+          if (data.section === "center") {
+            setRotation(180);
+            if (data.centerLayoutVersion !== 1) { setShapeScale(centralShapeScale); setShapeOffset(centralQuarterOffset(restoredCenter)); setShowMirror(true); }
+          }
+        }
       }
     } catch { /* Storage is optional; the lab still works without it. */ } finally { setStorageReady(true); }
   }, []);
@@ -386,7 +396,7 @@ export function SymmetryTool() {
   useEffect(() => {
     if (Math.abs(requestedAxisPosition - axisPosition) > .05) setAxisPosition(axisPosition);
   }, [requestedAxisPosition, axisPosition]);
-  useEffect(() => { if (!storageReady) return; try { localStorage.setItem("sama-symmetry-lab-v1", JSON.stringify({ grade, section, strokes: strokes.slice(-200), savedAxes, axis, axisPosition, reflectionAngle, shape, customPolygonSides, shapeOffset, shapeScale, shapePlacementVersion: 4, rotation, center, showGrid, showAxis, showMirror, gridSize, reflectionGapCells })); } catch { /* Private browsing may disable the lab without persistence. */ } }, [grade, section, strokes, savedAxes, axis, axisPosition, reflectionAngle, shape, customPolygonSides, shapeOffset, shapeScale, rotation, center, showGrid, showAxis, showMirror, gridSize, reflectionGapCells, storageReady]);
+  useEffect(() => { if (!storageReady) return; try { localStorage.setItem("sama-symmetry-lab-v1", JSON.stringify({ grade, section, strokes: strokes.slice(-200), savedAxes, axis, axisPosition, reflectionAngle, shape, customPolygonSides, shapeOffset, shapeScale, shapePlacementVersion: 4, centerLayoutVersion: 1, rotation, center, showGrid, showAxis, showMirror, gridSize, reflectionGapCells })); } catch { /* Private browsing may disable the lab without persistence. */ } }, [grade, section, strokes, savedAxes, axis, axisPosition, reflectionAngle, shape, customPolygonSides, shapeOffset, shapeScale, rotation, center, showGrid, showAxis, showMirror, gridSize, reflectionGapCells, storageReady]);
   useEffect(() => { if (section !== "discover" && halfDrawing) setHalfDrawing(false); }, [section, halfDrawing]);
   useEffect(() => {
     if (!rotationPlaying || section !== "rotation") return;
@@ -407,7 +417,7 @@ export function SymmetryTool() {
     if (centerAnimationTimer.current !== null) window.clearTimeout(centerAnimationTimer.current);
     centerAnimationTimer.current = null; setCenterAnimationPlaying(false);
     if (next !== "rotation") setRotationPlaying(false);
-    if (next === "center") setRotation(180);
+    if (next === "center") { setRotation(180); setShapeScale(centralShapeScale); setShapeOffset(centralQuarterOffset(center)); setShowMirror(true); }
     if (next === "rotation") { setAxis("vertical"); setAxisPosition(50); setRotation(0); setRotationPlaying(false); setShowRotationTrail(false); setShowRotationOrigin(false); setShapeOffset({ x: 0, y: 0 }); setShapeScale(1); setRotationCenterOverride(null); setSelectingCenter(false); setDrawMode("select"); setRotationPrediction(null); setRotationPredictionAnswered(false); }
     if (next === "fold") { setAxis("vertical"); setAxisPosition(50); }
     if (next === "rotational") { setRotation(0); setRotationalAngle(90); setShapeOffset({ x: 0, y: 0 }); setDrawMode("select"); }
@@ -425,8 +435,9 @@ export function SymmetryTool() {
     shapePlacementPending.current = true;
     if (centerAnimationTimer.current !== null) window.clearTimeout(centerAnimationTimer.current);
     centerAnimationTimer.current = null; setCenterAnimationPlaying(false);
-    setShape(nextShape); setShapeOffset({ x: 0, y: 0 }); setAxisGuess(0); setRotation(section === "center" ? 180 : 0); setRotationCenterOverride(null); setShowCorrespondingPoints(false); setMirrorRotation(0); setRotationPlaying(false);
+    setShape(nextShape); setShapeOffset(section === "center" ? centralQuarterOffset(center) : { x: 0, y: 0 }); setAxisGuess(0); setRotation(section === "center" ? 180 : 0); setRotationCenterOverride(null); setShowCorrespondingPoints(false); setMirrorRotation(0); setRotationPlaying(false);
     if (section === "rotation") { setShapeScale(1); setRotationPrediction(null); setRotationPredictionAnswered(false); }
+    else if (section === "center") setShapeScale(centralShapeScale);
     else if (isSeparateReflectionSection(section)) setShapeScale(.3);
     setFeedback("");
   };
@@ -602,11 +613,11 @@ export function SymmetryTool() {
       return;
     }
     if (section === "center") {
-      const centerMatches = Math.abs(center.x - (50 + shapeOffset.x)) < .6 && Math.abs(center.y - (50 + shapeOffset.y)) < .6;
+      const centerMatches = Math.abs(center.x - (pointAForPair.x + pointAPrime.x) / 2) < .6 && Math.abs(center.y - (pointAForPair.y + pointAPrime.y) / 2) < .6;
       const correct = selectedShape.center && centerMatches && rotation === 180;
       recordAttempt(correct);
       if (correct) awardScore(`center:${grade}:${shape}`);
-      setFeedback(correct ? "درست است؛ دوران ۱۸۰ درجه حول مرکز شکل، دو تصویر را دقیقاً منطبق می‌کند." : !selectedShape.center ? `${selectedShape.name} مرکز تقارن ندارد؛ بازتاب محوری با دوران نیم‌دور فرق می‌کند.` : !centerMatches ? "این نقطه مرکز شکل نیست؛ مرکز را به نقطهٔ میانی شکل منتقل کن." : "شکل مرکز تقارن دارد؛ تصویر را دقیقاً ۱۸۰ درجه بچرخان.");
+      setFeedback(correct ? "درست است؛ دوران ۱۸۰ درجه حول مرکز انتخاب‌شده، هر نقطه را به نقطهٔ متناظرِ طرف مقابل می‌رساند و مرکز میان آن دو است." : !selectedShape.center ? `${selectedShape.name} مرکز تقارن ندارد؛ بازتاب محوری با دوران نیم‌دور فرق می‌کند.` : !centerMatches ? "مرکز باید دقیقاً وسط دو نقطهٔ متناظر باشد؛ شکل را ۱۸۰ درجه بچرخان." : "شکل مرکز تقارن دارد؛ تصویر را دقیقاً ۱۸۰ درجه بچرخان.");
       return;
     }
     if (section === "rotational") {
@@ -625,7 +636,7 @@ export function SymmetryTool() {
     setFeedback(ok ? `آفرین! ${activeQuestion.explain}` : `این بار نه؛ ${activeQuestion.explain}`);
   };
   const nextQuestion = () => { setQuizIndex((i) => (i + 1) % 10); setChoice(null); setChecked(false); setFeedback(""); };
-  const restart = () => { shapePlacementPending.current = true; setQuizIndex(0); setChoice(null); setChecked(false); setScore(0); setAttempts(0); setCorrectPredictions(0); scoreClaims.current.clear(); setRandomChallenge(null); setChallengePrediction(null); setChallengeChecked(false); setFeedback(""); setStrokes([]); setUndoStack([]); setRedoStack([]); setSavedAxes([]); setAxis("vertical"); setAxisPosition(50); setReflectionAngle(45); setCenter({ x: 50, y: 50 }); setRotationCenterOverride(null); setSelectingCenter(false); setPointAOverride(null); setAxisGuess(0); setShape(0); setCustomPolygonSides(5); setShapeOffset({ x: 0, y: 0 }); setShapeScale(isSeparateReflectionSection(section) ? .3 : 1); setRotation(section === "center" ? 180 : 0); setMirrorRotation(0); setIndependentMirror(false); setRotationSpeed("normal"); setRotationPlaying(false); setRotationDirection("clockwise"); setShowRotationTrail(false); setShowRotationOrigin(false); setSnapRotationStops(true); setShowPointATrace(true); setRotationPrediction(null); setRotationPredictionAnswered(false); setFolded(false); setHalfDrawing(false); };
+  const restart = () => { shapePlacementPending.current = true; setQuizIndex(0); setChoice(null); setChecked(false); setScore(0); setAttempts(0); setCorrectPredictions(0); scoreClaims.current.clear(); setRandomChallenge(null); setChallengePrediction(null); setChallengeChecked(false); setFeedback(""); setStrokes([]); setUndoStack([]); setRedoStack([]); setSavedAxes([]); setAxis("vertical"); setAxisPosition(50); setReflectionAngle(45); setCenter({ x: 50, y: 50 }); setRotationCenterOverride(null); setSelectingCenter(false); setPointAOverride(null); setAxisGuess(0); setShape(0); setCustomPolygonSides(5); setShapeOffset(section === "center" ? centralQuarterOffset({ x: 50, y: 50 }) : { x: 0, y: 0 }); setShapeScale(section === "center" ? centralShapeScale : isSeparateReflectionSection(section) ? .3 : 1); setRotation(section === "center" ? 180 : 0); setMirrorRotation(0); setIndependentMirror(false); setRotationSpeed("normal"); setRotationPlaying(false); setRotationDirection("clockwise"); setShowRotationTrail(false); setShowRotationOrigin(false); setSnapRotationStops(true); setShowPointATrace(true); setRotationPrediction(null); setRotationPredictionAnswered(false); setFolded(false); setHalfDrawing(false); };
   const toggleFullscreen = () => { const el = svgRef.current?.closest(".symmetry-workbench"); if (!document.fullscreenElement) void el?.requestFullscreen?.(); else void document.exitFullscreen?.(); };
   const currentAxisGeometry = axisGeometry(axis, axisPosition, reflectionAngle);
   const lineAngle = currentAxisGeometry.angle;
@@ -679,7 +690,7 @@ export function SymmetryTool() {
 
   return <div className="tool-workbench symmetry-workbench" dir="rtl">
     <div className="symmetry-hero"><div><span className="symmetry-eyebrow">تختهٔ هوشمند ریاضی · سما سروستان</span><h2>آزمایشگاه تعاملی تقارن</h2><p>ببین، رسم کن، تا بزن و قرینه‌ها را کشف کن.</p></div><button className="symmetry-icon-btn" type="button" aria-label="نمایش تمام‌صفحه" title="تمام‌صفحه" onClick={toggleFullscreen}><Expand size={19}/></button></div>
-    <div className="symmetry-gradebar" role="group" aria-label="انتخاب پایه"><label className="symmetry-grade-select"><span>پایهٔ تحصیلی</span><select aria-label="انتخاب پایه" value={grade} onChange={(event) => changeGrade(Number(event.target.value))}>{grades.map((label, index) => <option key={label} value={index + 1}>پایهٔ {fa(index + 1)} · {label}</option>)}</select></label><span className="symmetry-active-lesson" aria-live="polite">{currentSectionGroup.title} · {sections.find((item) => item.id === section)?.title}</span></div>
+    <div className="symmetry-gradebar" role="group" aria-label="انتخاب پایه"><label className="symmetry-grade-select"><span>پایهٔ تحصیلی</span><select aria-label="انتخاب پایه" value={grade} onChange={(event) => changeGrade(Number(event.target.value))}>{grades.map((label, index) => <option key={label} value={index + 1}>پایهٔ {fa(index + 1)} · {label}</option>)}</select></label><span className="symmetry-active-lesson" aria-live="polite">{currentSectionGroup.title === sections.find((item) => item.id === section)?.title ? currentSectionGroup.title : `${currentSectionGroup.title} · ${sections.find((item) => item.id === section)?.title}`}</span></div>
     <div className="symmetry-tabs" role="tablist" aria-label="موضوع‌های اصلی آزمایشگاه">{visibleSectionGroups.map((group) => <button type="button" role="tab" aria-selected={currentSectionGroup.id === group.id} key={group.id} className={currentSectionGroup.id === group.id ? "is-active" : ""} onClick={() => openSection(group.sections.some((item) => item.id === section) ? section : group.sections[0].id)}>{group.icon} <span>{group.title}</span></button>)}</div>
     {currentSectionGroup.sections.length > 1 && <div className="symmetry-subtabs" role="tablist" aria-label={`زیربخش‌های ${currentSectionGroup.title}`}>{currentSectionGroup.sections.map((item) => <button type="button" role="tab" aria-selected={section === item.id} key={item.id} className={section === item.id ? "is-active" : ""} onClick={() => openSection(item.id)}>{item.icon} <span>{item.title}</span></button>)}</div>}
     <div className={`symmetry-toolbar${section === "coordinates" || section === "rotational" || section === "rotation" ? " is-hidden" : ""}`} aria-label="ابزارهای رسم">

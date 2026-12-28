@@ -211,7 +211,7 @@ with sync_playwright() as p:
     # All six grades are selectable; grade six exposes the dedicated central-symmetry activity.
     for grade in range(1, 7):
         choose_grade(page, grade)
-    assert page.locator(".symmetry-tabs button").count() == 4
+    assert page.locator(".symmetry-tabs button").count() == 5
     assert page.get_by_label("زاویه دوران").input_value() == "180", "central symmetry must reset to a half-turn after earlier rotations"
     open_section(page, "تقارن مرکزی")
     assert "تقارن مرکزی" in page.locator(".symmetry-stage-heading").inner_text()
@@ -226,9 +226,10 @@ with sync_playwright() as p:
     page.get_by_role("slider", name="مرکز افقی").fill("50")
     page.get_by_role("slider", name="مرکز عمودی").fill("50")
     page.get_by_role("button", name="بررسی پاسخ", exact=True).last.click()
-    assert "منطبق می‌کند" in page.locator(".symmetry-feedback").inner_text()
-    open_section(page, "دوران", "تقارن چرخشی")
+    assert "درست است" in page.locator(".symmetry-feedback").inner_text()
+    open_section(page, "تقارن چرخشی")
     assert page.locator(".symmetry-rotational-panel").is_visible()
+    assert page.locator(".symmetry-tabs button").filter(has_text="تقارن چرخشی").count() == 1, "rotational symmetry should be directly accessible as a unique grade-six tab"
     assert page.locator(".symmetry-example-gallery figure").count() == 6, "examples should also be available in rotational symmetry"
     assert page.locator(".symmetry-rotational-drawing [data-rotation-copy]").count() >= 1
 
@@ -295,7 +296,7 @@ with sync_playwright() as p:
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "rotation controls must fit the mobile viewport"
     mobile.get_by_role("button", name="چرخش ۲۷۰ درجه").click()
     choose_grade(mobile, 6)
-    open_section(mobile, "دوران", "تقارن چرخشی")
+    open_section(mobile, "تقارن چرخشی")
     assert mobile.locator(".symmetry-rotational-panel").is_visible()
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "rotational examples must fit the mobile viewport"
     open_section(mobile, "تقارن محوری", "کشف تقارن")

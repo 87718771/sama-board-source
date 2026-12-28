@@ -261,9 +261,8 @@ with sync_playwright() as p:
     page.get_by_role("button", name="بازگرداندن مرکز").click()
 
     # Rotational symmetry is distinct from central symmetry and uses shape-specific orders.
-    open_section(page, "دوران", "تقارن چرخشی")
-    assert page.locator(".symmetry-subtabs button").filter(has_text="تقارن چرخشی").is_visible()
-    assert page.locator(".symmetry-tabs button").count() == 4
+    open_section(page, "تقارن چرخشی")
+    assert page.locator(".symmetry-tabs button").count() == 5
     assert page.locator(".symmetry-rotational-panel").is_visible()
     page.locator(".symmetry-shape-picker summary").click()
     assert page.locator(".symmetry-shape-library button").count() == 32
