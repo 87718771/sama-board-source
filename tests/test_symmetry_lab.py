@@ -42,9 +42,21 @@ with sync_playwright() as p:
     assert [vertical_caps.nth(i).get_attribute("cy") for i in range(2)] == ["0", "100"]
     assert board.locator(".symmetry-shape path").count() == 1, "the sample shape should be ready before choosing an activity"
     assert page.locator(".symmetry-practice-actions").is_visible(), "both practice actions should be offered at the start"
+    mirror_toggle = page.locator(".symmetry-mirror-toggle")
+    if mirror_toggle.get_attribute("aria-pressed") != "true":
+        mirror_toggle.click()
+    assert board.locator('[data-shape-copy="mirror"]').count() == 1, "the discovery activity should retain its optional mirror"
     page.locator(".symmetry-fold-start").click()
     assert page.locator(".symmetry-fold-overlay").get_attribute("data-fold-state") == "folded", "one click should run the paper-folding activity"
+    assert board.locator('[data-shape-copy="source"]').count() == 1
+    assert board.locator('[data-shape-copy="mirror"]').count() == 0, "folding should not retain the discovery mirror as another shape"
+    assert board.locator('[data-shape-copy="source"]').get_attribute("clip-path") == "url(#symmetry-mirror-half)", "the moved half must leave its original position"
+    assert board.locator("[data-fold-shape]").count() == 1, "the animated sheet should be one transformed layer, not a third shape"
+    fold_sizes = page.evaluate("""() => { const a=document.querySelector('[data-shape-copy="source"] .symmetry-shape path').getBoundingClientRect(), b=document.querySelector('[data-fold-shape]').getBoundingClientRect(); return [a.width,a.height,b.width,b.height]; }""")
+    assert abs(fold_sizes[0]-fold_sizes[2]) < 0.5 and abs(fold_sizes[1]-fold_sizes[3]) < 0.5, f"the folded layer must match the original scale: {fold_sizes}"
     open_section(page, "تقارن محوری", "کشف تقارن")
+    assert board.locator('[data-shape-copy="mirror"]').count() == 1, "returning to discovery should restore its selected mirror setting"
+    assert board.locator('[data-shape-copy="source"]').get_attribute("clip-path") is None, "returning to discovery should restore the complete base shape"
     page.get_by_role("button", name="قفل محور و رسم نیمه", exact=True).click()
     axis_line = board.locator(".symmetry-board-axis line")
     assert axis_line.get_attribute("x1") == "50" and axis_line.get_attribute("x2") == "50"

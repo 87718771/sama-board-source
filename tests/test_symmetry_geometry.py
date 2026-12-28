@@ -31,17 +31,33 @@ with sync_playwright() as p:
     # Fold the actual selected half on either axis and reopen it.
     open_section(page, "تقارن محوری", "تا زدن کاغذ")
     axis = page.get_by_label("جهت محور")
+    overlay = page.locator(".symmetry-fold-overlay")
+    assert page.locator('[data-shape-copy="source"]').count() == 1
+    assert page.locator('[data-shape-copy="mirror"]').count() == 0, "folding should not start with a separate reflected duplicate"
+    assert page.locator("[data-fold-shape]").count() == 1
+    open_overlay = page.evaluate("""() => { const a=document.querySelector('[data-shape-copy="source"] .symmetry-shape path').getBoundingClientRect(), b=document.querySelector('[data-fold-shape]').getBoundingClientRect(); return {source:[a.width,a.height], fold:[b.width,b.height], opacity:getComputedStyle(document.querySelector('.symmetry-fold-overlay')).opacity}; }""")
+    assert open_overlay["opacity"] == "0", "the fold sheet should remain hidden until the learner folds it"
+    assert all(abs(a-b) < 0.5 for a,b in zip(open_overlay["source"], open_overlay["fold"])), f"the fold overlay must use the selected shape's transform: {open_overlay}"
     fold = page.get_by_role("button", name="تا زدن کاغذ", exact=True)
     fold.click()
-    overlay = page.locator(".symmetry-fold-overlay")
     assert overlay.get_attribute("data-fold-state") == "folded"
     assert "scaleX(-1)" in overlay.get_attribute("style")
+    assert page.locator('[data-shape-copy="mirror"]').count() == 0
+    assert page.locator('[data-shape-copy="source"]').get_attribute("clip-path") == "url(#symmetry-mirror-half)", "the folded half should disappear from its original side"
+    page.wait_for_function("getComputedStyle(document.querySelector('.symmetry-fold-overlay')).opacity === '1'", timeout=1000)
+    folded_overlay = page.evaluate("""() => { const a=document.querySelector('[data-shape-copy="source"] .symmetry-shape path').getBoundingClientRect(), b=document.querySelector('[data-fold-shape]').getBoundingClientRect(); return {source:[a.width,a.height], fold:[b.width,b.height], opacity:getComputedStyle(document.querySelector('.symmetry-fold-overlay')).opacity}; }""")
+    assert folded_overlay["opacity"] == "1"
+    assert all(a <= b + 0.5 for a,b in zip(folded_overlay["fold"], folded_overlay["source"])), f"vertical folding should clip and flip the selected half without enlarging it: {folded_overlay}"
     page.wait_for_timeout(700)
+    page.get_by_role("button", name="بازکردن کاغذ", exact=True).click()
+    assert overlay.get_attribute("data-fold-state") == "open"
+    assert page.locator('[data-shape-copy="source"]').get_attribute("clip-path") is None, "opening the sheet should restore the whole original shape"
     axis.select_option("horizontal")
-    page.wait_for_timeout(50)
     page.get_by_role("button", name="تا زدن کاغذ", exact=True).click()
-    overlay = page.locator(".symmetry-fold-overlay")
     assert "scaleY(-1)" in overlay.get_attribute("style")
+    page.wait_for_function("getComputedStyle(document.querySelector('.symmetry-fold-overlay')).opacity === '1'", timeout=1000)
+    horizontal_overlay = page.evaluate("""() => { const a=document.querySelector('[data-shape-copy="source"] .symmetry-shape path').getBoundingClientRect(), b=document.querySelector('[data-fold-shape]').getBoundingClientRect(); return {source:[a.width,a.height], fold:[b.width,b.height]}; }""")
+    assert all(a <= b + 0.5 for a,b in zip(horizontal_overlay["fold"], horizontal_overlay["source"])), f"horizontal folding should clip and flip the selected half without enlarging it: {horizontal_overlay}"
     page.get_by_role("button", name="بازکردن کاغذ", exact=True).click()
     assert overlay.get_attribute("data-fold-state") == "open"
 
